@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Support tickets (#51)
+
+### Added
+- Customers can open support tickets from Help → Contact us, follow them under
+  My tickets, reply and close them. Help also has a Quick answers FAQ.
+- The Ops Console has a Support queue (admin and compliance workspaces) with
+  status and assignee filters, assign-to-me, reply and resolve.
+- notifications owns tickets (`/support/tickets*` for customers,
+  `/support/queue*` for staff). A staff reply sends a `support.reply`
+  notification. Status changes are compare-and-set and logged in the thread.
+- New permissions: `support:write:own` (customer, company) and `support:manage`
+  (admin, compliance). The realm regen also restored the `ledger.pricing` and
+  `ledger.treasury` client roles, which had drifted out of damp-realm.json.
+
 ## 2026-12-07 — Account center (#61)
 
 ### Added

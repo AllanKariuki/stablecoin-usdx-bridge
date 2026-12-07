@@ -10,6 +10,8 @@ import { OutboxConsumer } from './ingest/outbox-consumer';
 import { OutboxHandler } from './ingest/outbox-handler';
 import { NatsService } from './nats/nats.service';
 import { NotificationsController } from './notifications.controller';
+import { SupportController } from './support/support.controller';
+import { SupportService } from './support/support.service';
 import { WebhooksService } from './webhooks/webhooks.service';
 import { LiveFanout } from './ws/live-fanout';
 import { WsAuth } from './ws/ws.auth';
@@ -22,7 +24,7 @@ import { WsGateway } from './ws/ws.gateway';
  */
 @Global()
 @Module({
-  controllers: [NotificationsController, IngestController],
+  controllers: [NotificationsController, IngestController, SupportController],
   providers: [
     NatsService,
     WsGateway,
@@ -31,6 +33,7 @@ import { WsGateway } from './ws/ws.gateway';
     EmailTransport,
     WebhooksService,
     DeliveryService,
+    SupportService,
     OutboxHandler,
     OutboxConsumer,
     // WsAuth calls identity's /internal/parties/by-subject with

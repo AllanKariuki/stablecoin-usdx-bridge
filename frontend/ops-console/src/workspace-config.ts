@@ -9,6 +9,7 @@ import {
   FileCheck2,
   Gavel,
   LayoutDashboard,
+  LifeBuoy,
   Link2,
   ListChecks,
   Radar,
@@ -49,6 +50,8 @@ const lookup: NavGroup = {
   ],
 };
 
+const support: NavItem = { to: '/support', label: 'Support', icon: LifeBuoy, anyOf: ['support:manage'] };
+
 const approvals: NavItem = { to: '/approvals', label: 'Approvals', icon: ListChecks, anyOf: ['approvals:decide', 'approvals:propose'] };
 
 export const WORKSPACE_NAV: Record<Workspace, NavGroup[]> = {
@@ -62,6 +65,7 @@ export const WORKSPACE_NAV: Record<Workspace, NavGroup[]> = {
         { to: '/cases', label: 'Cases', icon: FileCheck2, anyOf: ['compliance:cases:manage'] },
         { to: '/enforcement', label: 'Enforcement', icon: Gavel, anyOf: ['compliance:cases:manage', 'compliance:blacklist:manage'] },
         { to: '/screening', label: 'Screening', icon: Radar, anyOf: ['compliance:cases:manage'] },
+        support,
         approvals,
       ],
     },
@@ -90,6 +94,7 @@ export const WORKSPACE_NAV: Record<Workspace, NavGroup[]> = {
       label: 'Operations',
       items: [
         { to: '/directory', label: 'Users & orgs', icon: Users, anyOf: ['admin:users:manage'] },
+        support,
         approvals,
         { to: '/reconciliation', label: 'Reconciliation', icon: Activity, anyOf: ['reserves:read'] },
         { to: '/reports', label: 'Reports', icon: FileBarChart, anyOf: ['reports:read'] },

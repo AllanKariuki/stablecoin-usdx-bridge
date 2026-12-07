@@ -1,4 +1,4 @@
-# Single source of truth for DAMP's RBAC model: 6 roles, 33 permissions.
+# Single source of truth for DAMP's RBAC model: 6 roles, 35 permissions.
 #
 # Generates (see shared/authz/gen, `make authz-gen`):
 #   - shared/authz/generated/permissions.go   — services/auth-proxy's role→permission
@@ -89,6 +89,12 @@ permissions:
   notifications:webhooks:manage:
     description: Register and remove outbound webhook endpoints.
 
+  # --- Support (services/notifications) ---
+  support:write:own:
+    description: Open support tickets and converse on the caller's own tickets.
+  support:manage:
+    description: Work the support queue — read all tickets, assign, reply and resolve.
+
   # --- KYC (services/kyc, P5) ---
   kyc:submit:
     description: Submit KYC documents and profile information.
@@ -143,6 +149,7 @@ roles:
       - payments:write:own
       - kyc:submit
       - notifications:read:own
+      - support:write:own
       - notifications:webhooks:manage
 
   company:
@@ -161,6 +168,7 @@ roles:
       - payments:manage:any
       - kyc:submit
       - notifications:read:own
+      - support:write:own
       - notifications:webhooks:manage
 
   admin:
@@ -188,6 +196,7 @@ roles:
       - payments:manage:any
       - kyc:submit
       - notifications:read:own
+      - support:manage
       - notifications:webhooks:manage
       - approvals:propose
       - approvals:decide
@@ -206,6 +215,7 @@ roles:
       - compliance:cases:manage
       - compliance:blacklist:manage
       - notifications:read:own
+      - support:manage
       - approvals:propose
       - approvals:decide
       - reserves:read

@@ -239,6 +239,19 @@ var Default = Table{
 	compile("GET", "/notification-preferences", authz.PermissionNotificationsReadOwn),
 	compile("PUT", "/notification-preferences", authz.PermissionNotificationsReadOwn),
 
+	// Support tickets: customers act on their own party's tickets; staff work
+	// the queue across all parties.
+	compile("GET", "/support/tickets", authz.PermissionSupportWriteOwn),
+	compile("POST", "/support/tickets", authz.PermissionSupportWriteOwn),
+	compile("GET", "/support/tickets/:ticketId", authz.PermissionSupportWriteOwn),
+	compile("POST", "/support/tickets/:ticketId/messages", authz.PermissionSupportWriteOwn),
+	compile("POST", "/support/tickets/:ticketId/close", authz.PermissionSupportWriteOwn),
+	compile("GET", "/support/queue", authz.PermissionSupportManage),
+	compile("GET", "/support/queue/:ticketId", authz.PermissionSupportManage),
+	compile("POST", "/support/queue/:ticketId/assign", authz.PermissionSupportManage),
+	compile("POST", "/support/queue/:ticketId/messages", authz.PermissionSupportManage),
+	compile("POST", "/support/queue/:ticketId/resolve", authz.PermissionSupportManage),
+
 	// The account centre: every route acts on the caller's own party (the
 	// X-User-Id this proxy sets), so the own-scope notifications permission
 	// every customer holds is the gate.
