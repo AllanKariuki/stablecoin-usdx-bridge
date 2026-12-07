@@ -125,6 +125,9 @@ func (h *Handlers) Register(app *fiber.App) {
 	// Fund holds — see holds.go.
 	h.registerHolds(app)
 
+	// Product movements — see products.go.
+	h.registerProducts(app)
+
 	// Reserves and reconciliation (P3) — see reserves.go.
 	h.registerReserves(app)
 

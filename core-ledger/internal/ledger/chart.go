@@ -21,11 +21,15 @@ import (
 //	  1200 FX position                  1200.<CCY>
 //	  1300 USD-X in circulation         (USDX, leaf)
 //	  1400 Crypto at custodian          1400.<CCY>
+//	  1500 Loans receivable             1500.<CCY>
+//	  1600 Insurer receivable           1600.<CCY>
 //	2000 Liabilities
 //	  2100 Customer wallets             2100.<CCY> -> 2100.<CCY>.<walletID>
 //	  2200 Reserve backing              2200.<CCY>
 //	  2300 Suspense                     2300.BRIDGE, 2300.FIAT.<CCY>, 2300.CRYPTO.<CCY>
 //	  2400 Customer funds on hold       2400.<CCY>
+//	  2500 Insurer payable              2500.<CCY>
+//	  2600 Broker clearing              2600.<CCY>
 //	3000 Equity
 //	  3100 Retained earnings
 //	4000 Revenue
@@ -33,9 +37,12 @@ import (
 //	  4200 Redemption fees              4200.<CCY>
 //	  4300 FX spread                    4300.<CCY>
 //	  4400 Transfer fees                4400.<CCY>
+//	  4500 Loan interest income         4500.<CCY>
+//	  4600 Loan fee income              4600.<CCY>
 //	5000 Expenses
 //	  5100 On-chain gas                 5100.<CCY>
 //	  5200 Bank charges                 5200.<CCY>
+//	  5300 Loan losses                  5300.<CCY>
 // ---------------------------------------------------------------------------
 
 const (
@@ -44,6 +51,8 @@ const (
 	GLFxPosHd         = "1200"
 	GLCirculation     = "1300"
 	GLCryptoCustodyHd = "1400"
+	GLLoansRecvHd     = "1500"
+	GLInsurerRecvHd   = "1600"
 
 	GLLiabilities    = "2000"
 	GLWalletsHd      = "2100"
@@ -51,6 +60,8 @@ const (
 	GLSuspenseHd     = "2300"
 	GLBridgeSuspense = "2300.BRIDGE"
 	GLHeldFundsHd    = "2400"
+	GLInsurerPayHd   = "2500"
+	GLBrokerClearHd  = "2600"
 
 	GLEquity   = "3000"
 	GLRetained = "3100"
@@ -60,10 +71,13 @@ const (
 	GLRedemptionHd = "4200"
 	GLFxSpreadHd   = "4300"
 	GLTransferHd   = "4400"
+	GLLoanInterHd  = "4500"
+	GLLoanFeesHd   = "4600"
 
 	GLExpenses    = "5000"
 	GLGasHd       = "5100"
 	GLBankChrgsHd = "5200"
+	GLLoanLossHd  = "5300"
 )
 
 // Per-currency leaf codes.
@@ -75,13 +89,20 @@ func GLFiatSuspense(ccy string) string   { return GLSuspenseHd + ".FIAT." + ccy 
 func GLCryptoInTransit(ccy string) string {
 	return GLSuspenseHd + ".CRYPTO." + ccy
 }
-func GLHeldFunds(ccy string) string     { return GLHeldFundsHd + "." + ccy }
-func GLIssuanceFee(ccy string) string   { return GLIssuanceHd + "." + ccy }
-func GLRedemptionFee(ccy string) string { return GLRedemptionHd + "." + ccy }
-func GLFxSpread(ccy string) string      { return GLFxSpreadHd + "." + ccy }
-func GLTransferFee(ccy string) string   { return GLTransferHd + "." + ccy }
-func GLGas(ccy string) string           { return GLGasHd + "." + ccy }
-func GLBankCharges(ccy string) string   { return GLBankChrgsHd + "." + ccy }
+func GLHeldFunds(ccy string) string         { return GLHeldFundsHd + "." + ccy }
+func GLLoansReceivable(ccy string) string   { return GLLoansRecvHd + "." + ccy }
+func GLInsurerReceivable(ccy string) string { return GLInsurerRecvHd + "." + ccy }
+func GLInsurerPayable(ccy string) string    { return GLInsurerPayHd + "." + ccy }
+func GLBrokerClearing(ccy string) string    { return GLBrokerClearHd + "." + ccy }
+func GLLoanInterest(ccy string) string      { return GLLoanInterHd + "." + ccy }
+func GLLoanFees(ccy string) string          { return GLLoanFeesHd + "." + ccy }
+func GLLoanLosses(ccy string) string        { return GLLoanLossHd + "." + ccy }
+func GLIssuanceFee(ccy string) string       { return GLIssuanceHd + "." + ccy }
+func GLRedemptionFee(ccy string) string     { return GLRedemptionHd + "." + ccy }
+func GLFxSpread(ccy string) string          { return GLFxSpreadHd + "." + ccy }
+func GLTransferFee(ccy string) string       { return GLTransferHd + "." + ccy }
+func GLGas(ccy string) string               { return GLGasHd + "." + ccy }
+func GLBankCharges(ccy string) string       { return GLBankChrgsHd + "." + ccy }
 
 // GLWalletParent is the per-currency rollup every user wallet in that currency
 // hangs off, so "total owed to customers in KES" is one subtree sum.
@@ -123,6 +144,11 @@ var baseChart = []accountSpec{
 	{code: GLCryptoCustodyHd, name: "Crypto at custodian", parent: GLAssets, typ: ASSET, usage: UsageHeader,
 		desc: "BTC/ETH/SOL the platform holds keys for; the liability side is the customer wallets below."},
 
+	{code: GLLoansRecvHd, name: "Loans receivable", parent: GLAssets, typ: ASSET, usage: UsageHeader,
+		desc: "Principal customers owe on loans. Moves only through product movements (LOAN_*), never by hand."},
+	{code: GLInsurerRecvHd, name: "Insurer receivable", parent: GLAssets, typ: ASSET, usage: UsageHeader,
+		desc: "Claim payouts advanced to customers that the insurer is to reimburse."},
+
 	{code: GLLiabilities, name: "Liabilities", typ: LIABILITY, usage: UsageHeader},
 	{code: GLWalletsHd, name: "Customer wallets", parent: GLLiabilities, typ: LIABILITY, usage: UsageHeader,
 		desc: "What the platform owes its users. Every user balance is a liability, never an asset."},
@@ -132,6 +158,10 @@ var baseChart = []accountSpec{
 		desc: "Value in flight between two settled states."},
 	{code: GLHeldFundsHd, name: "Customer funds on hold", parent: GLLiabilities, typ: LIABILITY, usage: UsageHeader,
 		desc: "Customer money set aside for an order or goal. Still owed to the customer, but out of the wallet balance so it cannot be spent twice."},
+	{code: GLInsurerPayHd, name: "Insurer payable", parent: GLLiabilities, typ: LIABILITY, usage: UsageHeader,
+		desc: "Premiums collected from customers and owed on to the insurer."},
+	{code: GLBrokerClearHd, name: "Broker clearing", parent: GLLiabilities, typ: LIABILITY, usage: UsageHeader,
+		desc: "Customer cash in flight to or from the broker for investment buys and sells. May run negative after a sell until the broker settles."},
 	{code: GLBridgeSuspense, name: "Bridge in transit", parent: GLSuspenseHd, typ: LIABILITY, currency: USDXCode, usage: UsageDetail,
 		desc: "USD-X burned on a source chain but not yet minted on the destination. Its balance at any instant is live cross-chain exposure."},
 
@@ -144,9 +174,13 @@ var baseChart = []accountSpec{
 	{code: GLFxSpreadHd, name: "FX spread", parent: GLRevenue, typ: REVENUE, usage: UsageHeader},
 	{code: GLTransferHd, name: "Transfer fees", parent: GLRevenue, typ: REVENUE, usage: UsageHeader},
 
+	{code: GLLoanInterHd, name: "Loan interest income", parent: GLRevenue, typ: REVENUE, usage: UsageHeader},
+	{code: GLLoanFeesHd, name: "Loan fee income", parent: GLRevenue, typ: REVENUE, usage: UsageHeader},
+
 	{code: GLExpenses, name: "Expenses", typ: EXPENSE, usage: UsageHeader},
 	{code: GLGasHd, name: "On-chain gas", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
 	{code: GLBankChrgsHd, name: "Bank charges", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
+	{code: GLLoanLossHd, name: "Loan losses", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
 }
 
 // perCurrencyChart returns the leaves a currency needs. Fiat, custodial
@@ -163,6 +197,22 @@ func perCurrencyChart(c Currency) []accountSpec {
 		// Every currency a wallet can hold can be held, USD-X included.
 		{code: GLHeldFunds(c.Code), name: "Customer funds on hold — " + c.Code, parent: GLHeldFundsHd,
 			typ: LIABILITY, currency: c.Code, usage: UsageDetail},
+		// Product accounts (see products.go) exist for every currency a wallet
+		// can hold, so a product movement never fails for a missing account.
+		{code: GLLoansReceivable(c.Code), name: "Loans receivable — " + c.Code, parent: GLLoansRecvHd,
+			typ: ASSET, currency: c.Code, usage: UsageDetail},
+		{code: GLInsurerReceivable(c.Code), name: "Insurer receivable — " + c.Code, parent: GLInsurerRecvHd,
+			typ: ASSET, currency: c.Code, usage: UsageDetail},
+		{code: GLInsurerPayable(c.Code), name: "Insurer payable — " + c.Code, parent: GLInsurerPayHd,
+			typ: LIABILITY, currency: c.Code, usage: UsageDetail},
+		{code: GLBrokerClearing(c.Code), name: "Broker clearing — " + c.Code, parent: GLBrokerClearHd,
+			typ: LIABILITY, currency: c.Code, usage: UsageDetail},
+		{code: GLLoanInterest(c.Code), name: "Loan interest income — " + c.Code, parent: GLLoanInterHd,
+			typ: REVENUE, currency: c.Code, usage: UsageDetail},
+		{code: GLLoanFees(c.Code), name: "Loan fee income — " + c.Code, parent: GLLoanFeesHd,
+			typ: REVENUE, currency: c.Code, usage: UsageDetail},
+		{code: GLLoanLosses(c.Code), name: "Loan losses — " + c.Code, parent: GLLoanLossHd,
+			typ: EXPENSE, currency: c.Code, usage: UsageDetail},
 	}
 
 	if c.Kind == CurrencyCrypto {
