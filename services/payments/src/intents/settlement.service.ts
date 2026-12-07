@@ -9,6 +9,7 @@ import { RailCallback } from '../rails/rail-provider';
 import { BanksRepository } from '../banks/banks.repository';
 import { InvoicesRepository } from '../invoices/invoices.repository';
 import { decimalsFor, toScaled } from '../money/money';
+import { enqueueBudgetAlerts } from '../planning/spend';
 import { IntentsRepository, PaymentIntent } from './intents.repository';
 
 /**
@@ -472,6 +473,16 @@ export class SettlementService {
           ledgerTxId,
         },
       });
+      // A budget alert is advisory: a savepoint keeps any failure in it from
+      // rolling back the settlement the money already made.
+      await q.query('SAVEPOINT budget_alerts');
+      try {
+        await enqueueBudgetAlerts(q, this.outbox, intent);
+        await q.query('RELEASE SAVEPOINT budget_alerts');
+      } catch (err) {
+        await q.query('ROLLBACK TO SAVEPOINT budget_alerts');
+        this.logger.error(`budget alert check for ${intent.id} failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
       return true;
     });
     if (!first) {

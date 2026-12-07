@@ -38,6 +38,17 @@ export interface LedgerWallet {
   balance?: string;
 }
 
+/** The subset of a core-ledger fund hold payments reads (savings goals). */
+export interface LedgerHold {
+  id: string;
+  wallet_id: string;
+  user_id: string;
+  currency: string;
+  amount: string;
+  remaining: string;
+  status: 'ACTIVE' | 'RELEASED' | 'CAPTURED';
+}
+
 /** The subset of POST /redemptions' 202 response payments reads. */
 export interface LedgerRedemption {
   id: string;
@@ -180,6 +191,34 @@ export class CoreLedgerClient {
       fiat_wallet_id: input.fiatWalletId,
       amount: input.amount,
     });
+  }
+
+  /** Earmarks `amount` of a wallet for a savings goal; `reference` is the goal id. */
+  async createHold(input: { walletId: string; amount: string; reference: string; idempotencyKey: string; actor: string }): Promise<LedgerHold> {
+    return this.post('/holds', input.idempotencyKey, input.actor, {
+      wallet_id: input.walletId,
+      amount: input.amount,
+      purpose: 'GOAL',
+      reference: input.reference,
+    });
+  }
+
+  async topUpHold(input: { holdId: string; amount: string; idempotencyKey: string; actor: string }): Promise<LedgerHold> {
+    return this.post(`/holds/${encodeURIComponent(input.holdId)}/top-up`, input.idempotencyKey, input.actor, { amount: input.amount });
+  }
+
+  /** Releases `amount` back to the wallet, or everything remaining when omitted. */
+  async releaseHold(input: { holdId: string; amount?: string; idempotencyKey: string; actor: string }): Promise<LedgerHold> {
+    return this.post(
+      `/holds/${encodeURIComponent(input.holdId)}/release`,
+      input.idempotencyKey,
+      input.actor,
+      input.amount === undefined ? {} : { amount: input.amount },
+    );
+  }
+
+  async getHold(holdId: string, actor: string): Promise<LedgerHold | null> {
+    return this.get(`/holds/${encodeURIComponent(holdId)}`, actor, (json) => json as LedgerHold);
   }
 
   /** Reads one wallet by id; null when the ledger has never seen it. */

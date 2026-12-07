@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Financial planning (#57)
+
+### Added
+- Planning (`/planning`) has Overview, Budgets, Goals, Insights and
+  Transactions tabs. Transactions are auto-categorised from the merchant,
+  invoice or payee, and you can recategorise any of them.
+- Budgets set a monthly limit per category and currency. Spend counts settled
+  outflows in the payee-side currency, and crossing 80% and 100% sends
+  `budget.threshold` once each. The check runs in a savepoint inside
+  settlement, so it can never undo a settled payment.
+- Savings goals are core-ledger holds (purpose GOAL). Contributing and
+  withdrawing are real ledger movements; svc-payments is granted `ledger.holds`.
+- Insights show monthly spend and inflows, the category breakdown and top
+  counterparties. Inflows count deposits only, because the payee side of a
+  wallet transfer has no intent.
+- payments migration 009 and notifications migration 007.
+
 ## 2026-12-07 — Trading: limit and stop orders (#56)
 
 ### Added

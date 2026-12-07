@@ -107,7 +107,8 @@ function harness(over: { current?: PaymentIntent; settleWins?: boolean } = {}) {
   // tests can assert that every write which must commit together was handed
   // the same one. The real rollback behaviour is covered against Postgres in
   // outbox.e2e-spec.ts.
-  const tx = { query: jest.fn() };
+  // Empty rows: the planning budget check inside finalize finds no budget.
+  const tx = { query: jest.fn(async () => ({ rows: [] })) };
   const db = { transaction: jest.fn(async (fn: (q: unknown) => Promise<unknown>) => fn(tx)) };
   const outbox = { enqueue: jest.fn(async () => 'evt_1') };
   const relay = { kick: jest.fn() };

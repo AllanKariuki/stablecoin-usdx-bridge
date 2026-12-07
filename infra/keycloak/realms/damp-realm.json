@@ -117,7 +117,7 @@
         },
         {
           "name": "ledger.holds",
-          "description": "services/pricing: fund holds (POST /holds, /holds/:id/top-up, /holds/:id/release, GET /holds) and POST /fx/conversions funded from a hold",
+          "description": "services/pricing and services/payments: fund holds (POST /holds, /holds/:id/top-up, /holds/:id/release, GET /holds) and POST /fx/conversions funded from a hold",
           "composite": false,
           "clientRole": true
         },
@@ -1229,7 +1229,8 @@
       {
         "client": "svc-payments",
         "roles": [
-          "ledger.settlement"
+          "ledger.settlement",
+          "ledger.holds"
         ]
       },
       {
@@ -1563,7 +1564,8 @@
       "serviceAccountClientId": "svc-payments",
       "clientRoles": {
         "core-ledger": [
-          "ledger.settlement"
+          "ledger.settlement",
+          "ledger.holds"
         ],
         "kyc": [
           "kyc.tier-read"

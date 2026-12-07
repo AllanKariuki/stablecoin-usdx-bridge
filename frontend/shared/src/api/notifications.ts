@@ -39,6 +39,7 @@ export const NOTIFICATION_EVENTS: Array<{ event: string; label: string; descript
   { event: 'payment_request.created', label: 'Payment request', description: 'Someone asked you to pay them.' },
   { event: 'payment_request.declined', label: 'Request declined', description: 'Someone declined a payment request you sent.' },
   { event: 'scheduled_payment.failed', label: 'Scheduled payment failed', description: 'A scheduled payment could not be made after several attempts.' },
+  { event: 'budget.threshold', label: 'Budget alert', description: 'You have used 80% or 100% of a monthly budget.' },
   { event: 'damp.ledger.transaction_posted.v1', label: 'Account activity', description: 'Any posting to one of your wallets.' },
 ];
 

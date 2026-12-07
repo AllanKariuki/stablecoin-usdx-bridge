@@ -40,6 +40,11 @@ export class PaymentsProxyController {
     return this.proxy.forward(this.baseUrl, req, res);
   }
 
+  @All(['planning', 'planning/*path'])
+  planning(@Req() req: Request, @Res() res: Response) {
+    return this.proxy.forward(this.baseUrl, req, res);
+  }
+
   @All(['invoices', 'invoices/*path'])
   invoices(@Req() req: Request, @Res() res: Response) {
     return this.proxy.forward(this.baseUrl, req, res);

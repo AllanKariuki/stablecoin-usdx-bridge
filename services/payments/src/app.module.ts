@@ -11,6 +11,7 @@ import { IntentsModule } from './intents/intents.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { MerchantsModule } from './merchants/merchants.module';
 import { OutboxModule } from './outbox/outbox.module';
+import { PlanningModule } from './planning/planning.module';
 import { RailsModule } from './rails/rails.module';
 import { ScheduledModule } from './scheduled/scheduled.module';
 
@@ -37,6 +38,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       MerchantsModule,
       IntentsModule,
       ScheduledModule,
+      PlanningModule,
     ],
     // In the root module, beside workflow's, kyc's and compliance's.
     providers: [
