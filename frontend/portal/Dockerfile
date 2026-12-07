@@ -5,10 +5,7 @@ FROM node:lts-slim
 WORKDIR /app
 
 # Install a lightweight static file server globally
-RUN npm install -g pnpm@11.21.0
-ENV PNPM_HOME=/pnpm
-ENV PATH=$PNPM_HOME:$PATH
-RUN pnpm add -g serve
+RUN npm install -g serve
 
 # Copy the build output from the builder stage
 COPY dist/ /app/
