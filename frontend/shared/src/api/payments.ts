@@ -31,7 +31,7 @@ export interface PaymentIntent {
   sourceAmount?: string;
 }
 
-export type InvoiceKind = 'INVOICE' | 'REQUEST';
+export type InvoiceKind = 'INVOICE' | 'REQUEST' | 'CHARGE';
 
 export interface Invoice {
   id: string;
@@ -65,6 +65,8 @@ export interface PublicInvoice {
   dueDate: string | null;
   lineItems: unknown[];
   payerName: string;
+  /** Set on a POS charge: who is being paid. */
+  merchantName?: string | null;
 }
 
 export interface Bank {

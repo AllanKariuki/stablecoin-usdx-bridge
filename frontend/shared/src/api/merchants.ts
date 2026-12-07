@@ -1,5 +1,5 @@
 import { del, get, post, qs, withIdempotency } from './client';
-import type { PaymentIntent } from './payments';
+import type { Invoice, PaymentIntent } from './payments';
 
 /** The merchant directory in services/payments, via bff. Shapes mirror merchants.controller.ts. */
 export type MerchantCategory = 'UTILITIES' | 'AIRTIME' | 'INTERNET_TV' | 'STREAMING' | 'SHOPPING' | 'EDUCATION' | 'GOVERNMENT' | 'OTHER';
@@ -52,6 +52,9 @@ export interface MerchantApplication {
   referencePattern?: string;
 }
 
+/** A POS charge: an invoice of kind CHARGE; `payLink` is what the till's QR encodes. */
+export type Charge = Pick<Invoice, 'id' | 'number' | 'amount' | 'status' | 'expiresAt' | 'description' | 'payLink' | 'paidAt' | 'createdAt'>;
+
 /** Whether `reference` satisfies the merchant's pattern (the server checks again). */
 export const referenceValid = (m: Pick<Merchant, 'referencePattern'>, reference: string) => {
   try {
@@ -77,6 +80,12 @@ export const merchantsApi = {
 
   apply: (input: MerchantApplication) => post<Merchant>('/merchants/apply', input),
   mine: async () => (await get<{ merchants: Merchant[] }>('/merchants/mine')).merchants,
+
+  createCharge: (merchantId: string, input: { amount: string; description?: string; expiresInMinutes?: number }) =>
+    post<Charge>(`/merchants/${encodeURIComponent(merchantId)}/charges`, input),
+  listCharges: async (merchantId: string) => (await get<{ charges: Charge[] }>(`/merchants/${encodeURIComponent(merchantId)}/charges`)).charges,
+  getCharge: (merchantId: string, invoiceId: string) =>
+    get<Charge>(`/merchants/${encodeURIComponent(merchantId)}/charges/${encodeURIComponent(invoiceId)}`),
 
   review: async (status: MerchantStatus = 'PENDING') => (await get<{ merchants: Merchant[] }>(`/merchants/review${qs({ status })}`)).merchants,
   approve: (id: string) => post<Merchant>(`/merchants/${encodeURIComponent(id)}/approve`),

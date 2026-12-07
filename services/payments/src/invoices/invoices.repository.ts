@@ -11,7 +11,9 @@ export interface Invoice {
   payerName: string;
   amount: string;
   currency: string;
-  kind: 'INVOICE' | 'REQUEST';
+  kind: 'INVOICE' | 'REQUEST' | 'CHARGE';
+  merchantId: string | null;
+  merchantName: string | null;
   status: 'DRAFT' | 'OPEN' | 'PAID' | 'VOID' | 'OVERDUE' | 'DECLINED';
   expiresAt: Date | null;
   dueDate: Date | null;
@@ -44,16 +46,17 @@ export class InvoicesRepository {
       dueDate?: string | null;
       description?: string;
       lineItems?: unknown[];
-      kind?: 'INVOICE' | 'REQUEST';
+      kind?: 'INVOICE' | 'REQUEST' | 'CHARGE';
       expiresAt?: Date | null;
+      merchantId?: string;
     },
     q: Queryable = this.db,
   ): Promise<Invoice> {
     const { rows } = await q.query<Record<string, any>>(
       `INSERT INTO invoices
          (id, number, issuer_party_id, payer_party_id, payer_email, payer_name,
-          amount, currency, status, due_date, description, line_items, pay_token, kind, expires_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14)
+          amount, currency, status, due_date, description, line_items, pay_token, kind, expires_at, merchant_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14,$15)
        RETURNING *`,
       [
         `inv_${randomUUID()}`,
@@ -74,6 +77,7 @@ export class InvoicesRepository {
         randomBytes(24).toString('base64url'),
         input.kind ?? 'INVOICE',
         input.expiresAt ?? null,
+        input.merchantId ?? null,
       ],
     );
     return toInvoice(rows[0]);
@@ -93,17 +97,26 @@ export class InvoicesRepository {
    */
   async findByToken(token: string): Promise<Invoice | null> {
     const { rows } = await this.db.query<Record<string, any>>(
-      `SELECT * FROM invoices WHERE pay_token = $1 AND status = 'OPEN' AND (expires_at IS NULL OR expires_at > now())`,
+      `SELECT i.*, m.name AS merchant_name FROM invoices i LEFT JOIN merchants m ON m.id = i.merchant_id
+        WHERE i.pay_token = $1 AND i.status = 'OPEN' AND (i.expires_at IS NULL OR i.expires_at > now())`,
       [token],
     );
     return rows[0] ? toInvoice(rows[0]) : null;
   }
 
-  /** `kind` omitted lists both: a request is an invoice with a different kind. */
+  /** `kind` omitted lists invoices and requests; POS charges have their own list. */
   async listIssued(partyId: string, kind?: string, limit = 50): Promise<Invoice[]> {
     const { rows } = await this.db.query<Record<string, any>>(
-      'SELECT * FROM invoices WHERE issuer_party_id = $1 AND ($3::text IS NULL OR kind = $3) ORDER BY created_at DESC LIMIT $2',
+      "SELECT * FROM invoices WHERE issuer_party_id = $1 AND (kind = $3 OR ($3::text IS NULL AND kind <> 'CHARGE')) ORDER BY created_at DESC LIMIT $2",
       [partyId, limit, kind ?? null],
+    );
+    return rows.map(toInvoice);
+  }
+
+  async listForMerchant(merchantId: string, limit = 50): Promise<Invoice[]> {
+    const { rows } = await this.db.query<Record<string, any>>(
+      'SELECT * FROM invoices WHERE merchant_id = $1 ORDER BY created_at DESC LIMIT $2',
+      [merchantId, limit],
     );
     return rows.map(toInvoice);
   }
@@ -189,6 +202,8 @@ function toInvoice(row: Record<string, any>): Invoice {
     amount: row.amount,
     currency: row.currency,
     kind: row.kind,
+    merchantId: row.merchant_id ?? null,
+    merchantName: row.merchant_name ?? null,
     status: row.status,
     expiresAt: row.expires_at,
     dueDate: row.due_date,

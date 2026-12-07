@@ -49,6 +49,12 @@ describe('paying a merchant', () => {
     expect(h.created).toHaveLength(0);
   });
 
+  it('skips the reference pattern when paying an invoice (a charge), crediting the settlement wallet', async () => {
+    const h = harness(merchant());
+    await h.service.create({ ...base, direction: 'TRANSFER', billReference: 'INV-2026-0001', invoiceId: 'inv_1' });
+    expect(h.created[0]).toMatchObject({ merchantId: 'mer_1', invoiceId: 'inv_1', metadata: { payeeWalletId: 'wal_acme' } });
+  });
+
   it('is 400 naming the reference label for a bad bill reference', async () => {
     const h = harness(merchant());
     const err = await h.service.create({ ...base, direction: 'TRANSFER', billReference: 'abc' }).catch((e: unknown) => e);

@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { IntentsModule } from '../intents/intents.module';
+import { ChargesController } from './charges.controller';
 import { InvoicesController } from './invoices.controller';
 import { InvoicesRepository } from './invoices.repository';
 
@@ -10,7 +11,7 @@ import { InvoicesRepository } from './invoices.repository';
 @Global()
 @Module({
   imports: [IntentsModule],
-  controllers: [InvoicesController],
+  controllers: [InvoicesController, ChargesController],
   providers: [InvoicesRepository],
   exports: [InvoicesRepository],
 })

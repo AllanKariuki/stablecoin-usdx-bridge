@@ -240,6 +240,7 @@ export class InvoicesController {
       dueDate: invoice.dueDate?.toISOString().slice(0, 10) ?? null,
       lineItems: invoice.lineItems,
       payerName: invoice.payerName,
+      merchantName: invoice.merchantName,
     };
   }
 
@@ -276,7 +277,12 @@ export class InvoicesController {
       currency: invoice.currency,
       invoiceId: invoice.id,
       beneficiaryId: body?.beneficiaryId,
-      description: `${invoice.kind === 'REQUEST' ? 'Request' : 'Invoice'} ${invoice.number}`,
+      // A charge is paid to its merchant, so it lands in the merchant's
+      // settlement wallet and shows in merchant history; the invoice number
+      // is the bill reference.
+      merchantId: invoice.merchantId ?? undefined,
+      billReference: invoice.merchantId ? invoice.number : undefined,
+      description: `${{ INVOICE: 'Invoice', REQUEST: 'Request', CHARGE: 'Charge' }[invoice.kind]} ${invoice.number}`,
       idempotencyKey,
       sourceWalletId: body?.sourceWalletId,
       sourceAmount: body?.sourceAmount,

@@ -5,3 +5,19 @@
 
 /* Generate utilities for the shared components too. */
 @source "../../shared/src";
+
+/* The static QR card is the only thing a printed POS page should show. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}

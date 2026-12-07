@@ -112,7 +112,8 @@ export class IntentsService {
       // rail choice and the cross-currency WALLET rule below apply unchanged.
       merchant = await this.merchants.findApproved(input.merchantId);
       if (!merchant) throw new NotFoundException('no such merchant');
-      if (!referenceMatches(merchant, input.billReference ?? '')) {
+      // A charge's reference is its invoice number, not something the payer typed.
+      if (!input.invoiceId && !referenceMatches(merchant, input.billReference ?? '')) {
         throw new BadRequestException(`invalid ${merchant.referenceLabel}`);
       }
       if (input.currency.toUpperCase() !== merchant.currency) {
