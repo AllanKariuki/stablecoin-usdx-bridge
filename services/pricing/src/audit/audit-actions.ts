@@ -13,6 +13,9 @@
  */
 export const AUDIT = {
   pairUpdated: 'pricing.pair.updated',
+  orderPlaced: 'pricing.order.placed',
+  orderFilled: 'pricing.order.filled',
+  orderCancelled: 'pricing.order.cancelled',
 } as const;
 
 export const SERVICE = 'pricing';

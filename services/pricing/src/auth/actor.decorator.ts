@@ -15,3 +15,8 @@ export const Actor = createParamDecorator((_data: unknown, ctx: ExecutionContext
   const userId = serviceIdentityFrom(req, { userIdRequired: false }).userId;
   return userId !== '' ? userId : UNATTRIBUTED;
 });
+
+/** The party id on a user-proxy request; unlike Actor, a missing X-User-Id is a 401. */
+export const CurrentParty = createParamDecorator((_data: unknown, ctx: ExecutionContext): string => {
+  return serviceIdentityFrom(ctx.switchToHttp().getRequest<ServiceAuthRequest>()).userId;
+});

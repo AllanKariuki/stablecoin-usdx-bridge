@@ -14,6 +14,29 @@ export interface LedgerQuote {
   expires_at: string;
 }
 
+/** A non-2xx answer from core-ledger, with its error envelope's code. */
+export class LedgerError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'LedgerError';
+  }
+}
+
+/** The subset of core-ledger's hold response pricing reads. */
+export interface LedgerHold {
+  id: string;
+  wallet_id: string;
+  user_id: string;
+  currency: string;
+  amount: string;
+  remaining: string;
+  status: string;
+}
+
 /**
  * pricing's one outbound dependency.
  *
@@ -73,6 +96,81 @@ export class CoreLedgerClient {
       throw new Error(`core-ledger POST /fx/quotes returned ${res.status}: ${detail.slice(0, 500)}`);
     }
     return (await res.json()) as LedgerQuote;
+  }
+
+  /** Reserves `amount` on the owner's wallet for an order. Idempotent on `key`. */
+  createHold(input: { walletId: string; amount: string; reference: string; userId: string; key: string }): Promise<LedgerHold> {
+    return this.userCall<LedgerHold>('POST', '/holds', input.userId, input.key, {
+      wallet_id: input.walletId,
+      amount: input.amount,
+      purpose: 'ORDER',
+      reference: input.reference,
+    });
+  }
+
+  /** Releases everything left on the hold. Idempotent on `key`. */
+  releaseHold(input: { holdId: string; userId: string; key: string }): Promise<LedgerHold> {
+    return this.userCall<LedgerHold>('POST', `/holds/${encodeURIComponent(input.holdId)}/release`, input.userId, input.key, {});
+  }
+
+  /**
+   * Converts straight out of a hold: `amount` must equal the hold's
+   * remaining and the quote must be for exactly that amount. Returns the
+   * ledger transaction. Idempotent on `key`.
+   */
+  convertFromHold(input: {
+    holdId: string;
+    fromWalletId: string;
+    toWalletId: string;
+    amount: string;
+    quoteId: string;
+    userId: string;
+    key: string;
+  }): Promise<{ id: string }> {
+    return this.userCall<{ id: string }>('POST', '/fx/conversions', input.userId, input.key, {
+      from_wallet_id: input.fromWalletId,
+      to_wallet_id: input.toWalletId,
+      amount: input.amount,
+      quote_id: input.quoteId,
+      hold_id: input.holdId,
+    });
+  }
+
+  /** Reads a hold; used to tell whether a refused conversion had in fact captured it. */
+  async getHold(input: { holdId: string; userId: string }): Promise<LedgerHold> {
+    const res = await fetch(new URL(`/holds/${encodeURIComponent(input.holdId)}`, this.baseUrl), {
+      headers: { ...(await this.headers()), 'X-User-Id': input.userId },
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new LedgerError(res.status, 'LEDGER_ERROR', `core-ledger GET /holds returned ${res.status}: ${detail.slice(0, 500)}`);
+    }
+    return (await res.json()) as LedgerHold;
+  }
+
+  /** A write made on behalf of `userId`: the ledger scopes holds to that owner. */
+  private async userCall<T>(method: string, path: string, userId: string, key: string, body: unknown): Promise<T> {
+    const res = await fetch(new URL(path, this.baseUrl), {
+      method,
+      headers: {
+        ...(await this.headers()),
+        'X-User-Id': userId,
+        'Idempotency-Key': key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      let code = 'LEDGER_ERROR';
+      try {
+        code = (JSON.parse(detail) as { code?: string }).code ?? code;
+      } catch {
+        // not an envelope (a proxy's 502 page): the status alone classifies it
+      }
+      throw new LedgerError(res.status, code, `core-ledger ${method} ${path} returned ${res.status}: ${detail.slice(0, 500)}`);
+    }
+    return (await res.json()) as T;
   }
 
   private async headers(): Promise<Record<string, string>> {

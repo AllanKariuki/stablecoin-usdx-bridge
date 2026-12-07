@@ -4,6 +4,8 @@ import (
 	"context"
 	"math/big"
 	"time"
+
+	"gorm.io/gorm"
 )
 
 // ---------------------------------------------------------------------------
@@ -479,6 +481,12 @@ type ConvertRequest struct {
 	ValueDate      time.Time
 	InitiatedBy    string
 
+	// HoldID funds the conversion from a hold instead of the wallet balance:
+	// the source debit posts against the funds-on-hold account and the hold is
+	// captured. The hold must be ACTIVE, belong to FromWalletID and hold
+	// exactly Amount.
+	HoldID string
+
 	// Overrides the FX_CONVERSION/quote-id default; see ValidateCallerEntity.
 	EntityType EntityType
 	EntityID   string
@@ -547,7 +555,34 @@ func (s *Service) Convert(ctx context.Context, req ConvertRequest) (*Transaction
 		return nil, err
 	}
 
-	entityType, entityID, err := callerEntityOr(req.EntityType, req.EntityID, EntityFXConversion, quote.ID)
+	defaultEntity, defaultEntityID := EntityFXConversion, quote.ID
+	// A hold-funded conversion debits the held account, whose balance the
+	// hold's remaining mirrors; both are checked and closed in the posting
+	// transaction. The wallet account is untouched, so its overdraft check
+	// would be meaningless here.
+	sourceAcct := from.account.ID
+	var captureHold func(*gorm.DB) error
+	if req.HoldID != "" {
+		hold, err := s.repo.Hold(ctx, req.HoldID)
+		if err != nil {
+			return nil, err
+		}
+		if hold.WalletID != from.wallet.ID {
+			return nil, postErr("HOLD_WALLET_MISMATCH", "hold %s was not placed on wallet %s", hold.ID, from.wallet.ID)
+		}
+		if err := checkCapturable(hold, req.Amount); err != nil {
+			return nil, err
+		}
+		held, err := s.heldAccount(ctx, from.currency.Code)
+		if err != nil {
+			return nil, err
+		}
+		sourceAcct = held.ID
+		captureHold = captureHoldInTx(hold.ID, req.Amount)
+		defaultEntity, defaultEntityID = EntityHold, hold.ID
+	}
+
+	entityType, entityID, err := callerEntityOr(req.EntityType, req.EntityID, defaultEntity, defaultEntityID)
 	if err != nil {
 		return nil, err
 	}
@@ -559,7 +594,7 @@ func (s *Service) Convert(ctx context.Context, req ConvertRequest) (*Transaction
 	}
 
 	postings := []Posting{
-		debit(from.account.ID, from.currency.Code, req.Amount, "Converted to "+to.currency.Code),
+		debit(sourceAcct, from.currency.Code, req.Amount, "Converted to "+to.currency.Code),
 		credit(fromPos.ID, from.currency.Code, req.Amount, "FX position "+from.currency.Code),
 		debit(toPos.ID, to.currency.Code, conv.Gross, "FX position "+to.currency.Code),
 		credit(to.account.ID, to.currency.Code, conv.Net, "Converted from "+from.currency.Code),
@@ -577,7 +612,8 @@ func (s *Service) Convert(ctx context.Context, req ConvertRequest) (*Transaction
 		EntityID:            entityID,
 		FxQuoteID:           &quote.ID,
 		InitiatedBy:         req.InitiatedBy,
-		NonNegativeAccounts: []string{from.account.ID},
+		NonNegativeAccounts: []string{sourceAcct},
+		InTx:                captureHold,
 		Metadata: map[string]any{
 			"rate":       FormatRate(quote.Rate),
 			"spread_bps": quote.SpreadBps,

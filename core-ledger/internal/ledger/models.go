@@ -235,13 +235,15 @@ const (
 	TxManualJournal   TxType = "MANUAL_JOURNAL"     // operator-entered adjustment
 	TxReversal        TxType = "REVERSAL"           // contra-entry of another transaction
 	TxTreasuryRebal   TxType = "TREASURY_REBALANCE" // treasury bought/sold custodial crypto with fiat at a custodian
+	TxFundsHold       TxType = "FUNDS_HOLD"         // wallet -> funds on hold (create or top up a hold)
+	TxFundsRelease    TxType = "FUNDS_RELEASE"      // funds on hold -> wallet
 )
 
 func (t TxType) Valid() bool {
 	switch t {
 	case TxFiatDeposit, TxFiatWithdrawal, TxUSDXIssue, TxUSDXRedeem, TxFXConversion,
 		TxFXPayment, TxInternalXfer, TxChainBridgeOut, TxChainBridgeIn, TxBridgeCompensat,
-		TxFee, TxManualJournal, TxReversal, TxTreasuryRebal:
+		TxFee, TxManualJournal, TxReversal, TxTreasuryRebal, TxFundsHold, TxFundsRelease:
 		return true
 	}
 	return false
@@ -273,6 +275,12 @@ const (
 	// not by callers, so it is deliberately absent from the
 	// ValidateCallerEntity allow-list.
 	EntityTreasuryRebalance EntityType = "TREASURY_REBALANCE"
+
+	// EntityHold names the holds row a hold's create, top-up, release and
+	// capture transactions belong to, so the whole life of a hold is one
+	// TransactionsForEntity query. Chosen by the holds flows, so it is absent
+	// from the ValidateCallerEntity allow-list.
+	EntityHold EntityType = "HOLD"
 )
 
 // ValidateCallerEntity checks a back-reference supplied by a caller rather
@@ -451,6 +459,37 @@ type Wallet struct {
 }
 
 func (Wallet) TableName() string { return "wallets" }
+
+type HoldStatus string
+
+const (
+	HoldActive   HoldStatus = "ACTIVE"
+	HoldReleased HoldStatus = "RELEASED" // everything went back to the wallet
+	HoldCaptured HoldStatus = "CAPTURED" // spent by a conversion
+)
+
+// Hold is the bookkeeping beside a set of postings that moved a wallet's money
+// into the customer-funds-on-hold account. See 00011_holds.sql.
+type Hold struct {
+	ID       string `gorm:"column:id;primaryKey"`
+	WalletID string `gorm:"column:wallet_id"`
+	UserID   string `gorm:"column:user_id"`
+	Currency string `gorm:"column:currency"`
+
+	// Amount is everything ever placed (create plus top-ups); Remaining is
+	// what is still held. Both in the currency's smallest unit.
+	Amount    *big.Int   `gorm:"column:amount;serializer:bigint"`
+	Remaining *big.Int   `gorm:"column:remaining;serializer:bigint"`
+	Status    HoldStatus `gorm:"column:status"`
+
+	Purpose          string    `gorm:"column:purpose"`   // "ORDER", "GOAL"
+	Reference        string    `gorm:"column:reference"` // the caller's own id for what this is for
+	CreatedByService string    `gorm:"column:created_by_service"`
+	CreatedAt        time.Time `gorm:"column:created_at;autoCreateTime"`
+	UpdatedAt        time.Time `gorm:"column:updated_at;autoUpdateTime"`
+}
+
+func (Hold) TableName() string { return "holds" }
 
 // FxQuote is a rate captured at a point in time and referenced by the
 // transaction that consumed it, so a conversion can always be re-derived from

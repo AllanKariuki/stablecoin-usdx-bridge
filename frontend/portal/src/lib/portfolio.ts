@@ -80,3 +80,10 @@ export function formatPct(value: string): string {
 
 /** The board's 24h change for a currency, or null (crypto legs only carry it). */
 export const change24hFor = (currency: string, rates: RateMap): string | null => rates.get(currency)?.change_24h_pct ?? null;
+
+/** The assets the Trade screens list, in display order. */
+export const TRADE_ASSETS = [
+  { symbol: 'BTC', name: 'Bitcoin' },
+  { symbol: 'ETH', name: 'Ethereum' },
+  { symbol: 'SOL', name: 'Solana' },
+] as const;

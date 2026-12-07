@@ -62,6 +62,11 @@ const (
 	// custodian. rms alone holds it — a rebalance posting moves the house's
 	// own position, and no user-facing surface should ever produce one.
 	roleTreasury = "ledger.treasury"
+	// roleHolds is services/pricing's role for fund holds: place, top up and
+	// release a hold on a customer's wallet, and fund an FX conversion from
+	// one. The acting customer is asserted in X-User-Id and every hold route
+	// is scoped to that user's own wallets and holds.
+	roleHolds = "ledger.holds"
 )
 
 // authClient is the resource client whose roles authorize this API — the
@@ -158,7 +163,7 @@ var routeTable = authzTable{
 	compile("POST", "/withdrawals", roleSettlement, roleUserProxy),
 	compile("POST", "/transfers", roleSettlement, roleUserProxy),
 	compile("POST", "/fx/quotes", rolePricing),
-	compile("POST", "/fx/conversions", roleUserProxy),
+	compile("POST", "/fx/conversions", roleUserProxy, roleHolds),
 	compile("POST", "/fx/payments", roleSettlement),
 	compile("POST", "/issuances", roleUserProxy),
 	// Settlement starts redemptions too: a payment funded from a USD-X wallet
@@ -207,6 +212,14 @@ var routeTable = authzTable{
 	// writer-isolation reasoning as the reserves writers above.
 	compile("GET", "/treasury/positions", roleReservesCustodian, roleUserProxy, roleReportsRead),
 	compile("POST", "/treasury/rebalances", roleTreasury),
+
+	// Fund holds. user-proxy may write too: ownership is checked against the
+	// asserted X-User-Id, not the role.
+	compile("POST", "/holds", roleHolds, roleUserProxy),
+	compile("POST", "/holds/:holdId/top-up", roleHolds, roleUserProxy),
+	compile("POST", "/holds/:holdId/release", roleHolds, roleUserProxy),
+	compile("GET", "/holds/:holdId", roleHolds, roleUserProxy),
+	compile("GET", "/holds", roleHolds, roleUserProxy),
 
 	// Bridge saga state. Settlement polls the redemption saga a payment
 	// depends on — the USD fiat leg posts only once the burn is final.

@@ -144,6 +144,18 @@ func TestTreasuryPositionsAndRebalanceOverHTTP(t *testing.T) {
 		t.Fatalf("BTC net_exposure = %s, want %s", got, want)
 	}
 
+	// Putting the bought BTC on hold moves it out of the wallet subtree, but
+	// it is still owed to the customer: the position must not move.
+	if _, err := h.svc.CreateHold(h.ctx, ledger.CreateHoldRequest{
+		WalletID: btc.ID, UserID: h.user, Amount: big.NewInt(100_000),
+		Purpose: "ORDER", Reference: h.user + ":treasury-hold", IdempotencyKey: h.user + ":treasury-hold",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if held := positionsOf(t, h, h.bearer)["BTC"]; held.CustomerLiabilities != btcAfter.CustomerLiabilities {
+		t.Fatalf("BTC customer_liabilities with a hold = %s, want %s", held.CustomerLiabilities, btcAfter.CustomerLiabilities)
+	}
+
 	// A BUY rebalance through the app — rms' shape — closes the short.
 	resp := h.rebalance(t, bearer, map[string]any{
 		"side":          "BUY",

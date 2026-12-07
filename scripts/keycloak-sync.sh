@@ -77,6 +77,7 @@ core-ledger~ledger.enforcement~services/compliance only: POST /chain/enforcement
 core-ledger~ledger.reserves.custodian~services/rms: custodian snapshots + reserve status
 core-ledger~ledger.reserves.chain-supply~services/indexer: chain supply snapshots
 core-ledger~ledger.reports.read~services/reporting: report GET surface
+core-ledger~ledger.holds~services/pricing: fund holds + hold-funded FX conversions
 payments~payments.user-proxy~services/bff: banks, payment-intents, invoices
 workflow~workflow.user-proxy~services/bff: the approval surface
 workflow~workflow.propose~services/kyc + services/compliance + svc-core-ledger: POST /approval-requests
@@ -173,6 +174,7 @@ core-ledger~svc-compliance~ledger.enforcement
 core-ledger~svc-rms~ledger.reserves.custodian
 core-ledger~svc-reporting~ledger.reports.read
 core-ledger~svc-indexer~ledger.reserves.chain-supply
+core-ledger~svc-pricing~ledger.holds
 payments~svc-bff~payments.user-proxy
 workflow~svc-bff~workflow.user-proxy
 workflow~svc-kyc~workflow.propose

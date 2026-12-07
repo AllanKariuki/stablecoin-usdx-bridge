@@ -41,6 +41,12 @@ func (h *Handlers) treasuryPositions(c *fiber.Ctx) error {
 		if err != nil {
 			return fail(c, err)
 		}
+		// Funds on hold left the wallet subtree but are still owed to customers.
+		held, err := h.repo.BalanceByGLCode(c.Context(), ledger.GLHeldFunds(cur.Code))
+		if err != nil {
+			return fail(c, err)
+		}
+		liabilities.Add(liabilities, held)
 		holdings, err := h.repo.BalanceByGLCode(c.Context(), ledger.GLCryptoCustody(cur.Code))
 		if err != nil {
 			return fail(c, err)
