@@ -98,6 +98,7 @@ describe('IntentsService rail availability', () => {
       parts.db as never,
       { require: jest.fn(async () => undefined) } as never,
       config({ KYC_MIN_TIER_FIAT: 'TIER_1' }),
+      {} as never,
     );
   }
 

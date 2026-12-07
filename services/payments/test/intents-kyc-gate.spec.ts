@@ -121,6 +121,7 @@ function harness(kycUrl: string): Harness {
     db as never,
     kycGate,
     config,
+    {} as never,
   );
   return { service, intents, ledger, db };
 }

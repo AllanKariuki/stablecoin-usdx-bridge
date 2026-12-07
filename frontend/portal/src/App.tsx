@@ -12,6 +12,7 @@ import MoveMoneyPage from './pages/MoveMoneyPage';
 import UsdxPage from './pages/UsdxPage';
 import TransactionsPage from './pages/TransactionsPage';
 import PaymentsPage from './pages/PaymentsPage';
+import BillsPage from './pages/BillsPage';
 import ReceivePage from './pages/ReceivePage';
 import RequestsPage from './pages/RequestsPage';
 import SendMoneyPage from './pages/SendMoneyPage';
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/transactions" element={<RequirePermission anyOf={['transactions:read:own']}><TransactionsPage /></RequirePermission>} />
         <Route path="/payments/*" element={<RequirePermission anyOf={['payments:read:own']}><PaymentsPage /></RequirePermission>} />
         <Route path="/send" element={<RequirePermission anyOf={['payments:write:own']}><SendMoneyPage /></RequirePermission>} />
+        <Route path="/bills" element={<RequirePermission anyOf={['payments:read:own']}><BillsPage /></RequirePermission>} />
         <Route path="/requests" element={<RequirePermission anyOf={['payments:read:own']}><RequestsPage /></RequirePermission>} />
         <Route path="/receive" element={<RequirePermission anyOf={['payments:read:own']}><ReceivePage /></RequirePermission>} />
         <Route path="/verification" element={<RequirePermission anyOf={['kyc:submit']}><VerificationPage /></RequirePermission>} />

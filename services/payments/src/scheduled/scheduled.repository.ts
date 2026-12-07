@@ -8,7 +8,9 @@ export type ScheduleStatus = 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'COMPLETED';
 export interface ScheduledPayment {
   id: string;
   partyId: string;
-  beneficiaryId: string;
+  beneficiaryId: string | null;
+  merchantId: string | null;
+  billReference: string | null;
   amount: string;
   currency: string;
   sourceWalletId: string | null;
@@ -34,7 +36,7 @@ export interface ScheduledRun {
 
 export type NewSchedule = Pick<
   ScheduledPayment,
-  'partyId' | 'beneficiaryId' | 'amount' | 'currency' | 'sourceWalletId' | 'description' | 'frequency' | 'intervalDays' | 'nextRunAt' | 'endAt' | 'remainingRuns'
+  'partyId' | 'beneficiaryId' | 'merchantId' | 'billReference' | 'amount' | 'currency' | 'sourceWalletId' | 'description' | 'frequency' | 'intervalDays' | 'nextRunAt' | 'endAt' | 'remainingRuns'
 >;
 
 @Injectable()
@@ -45,8 +47,8 @@ export class ScheduledRepository {
     const { rows } = await q.query<Row>(
       `INSERT INTO scheduled_payments
          (id, party_id, beneficiary_id, amount, currency, source_wallet_id, description,
-          frequency, interval_days, next_run_at, end_at, remaining_runs, start_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$10) RETURNING *`,
+          frequency, interval_days, next_run_at, end_at, remaining_runs, start_at, merchant_id, bill_reference)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$10,$13,$14) RETURNING *`,
       [
         `sch_${randomUUID()}`,
         input.partyId,
@@ -60,6 +62,8 @@ export class ScheduledRepository {
         input.nextRunAt,
         input.endAt,
         input.remainingRuns,
+        input.merchantId,
+        input.billReference,
       ],
     );
     return toSchedule(rows[0]);
@@ -195,6 +199,8 @@ function toSchedule(row: Row): ScheduledPayment {
     id: row.id,
     partyId: row.party_id,
     beneficiaryId: row.beneficiary_id,
+    merchantId: row.merchant_id,
+    billReference: row.bill_reference,
     amount: row.amount,
     currency: row.currency,
     sourceWalletId: row.source_wallet_id,

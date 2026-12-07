@@ -5,6 +5,7 @@ import { DbService } from '../db/db.service';
 import { IntentsRepository } from '../intents/intents.repository';
 import { IntentsService } from '../intents/intents.service';
 import { SettlementService } from '../intents/settlement.service';
+import { MerchantsRepository } from '../merchants/merchants.repository';
 import { OutboxRelay } from '../outbox/outbox.relay';
 import { OutboxRepository } from '../outbox/outbox.repository';
 import { ScheduledPayment, ScheduledRepository } from './scheduled.repository';
@@ -35,6 +36,7 @@ export class ScheduledService {
     private readonly db: DbService,
     private readonly outbox: OutboxRepository,
     private readonly relay: OutboxRelay,
+    private readonly merchants: MerchantsRepository,
   ) {}
 
   async run(s: ScheduledPayment): Promise<void> {
@@ -74,15 +76,28 @@ export class ScheduledService {
   /** Creates and, for an internal transfer, settles the occurrence's intent. */
   private async pay(s: ScheduledPayment, occurrence: number): Promise<string> {
     const audit: AuditRequest = { requestId: `sched:${s.id}:${occurrence}` };
-    const beneficiary = await this.banks.findBeneficiary(s.beneficiaryId);
-    if (!beneficiary) throw new Error('the payee no longer exists');
+    let payee: { beneficiaryId: string } | { merchantId: string; billReference: string };
+    let toWallet: boolean;
+    if (s.merchantId) {
+      // Looked up unfiltered: create() below refuses a merchant that has
+      // stopped being APPROVED, which fails the occurrence with that reason.
+      const merchant = await this.merchants.find(s.merchantId);
+      if (!merchant) throw new Error('the merchant no longer exists');
+      payee = { merchantId: s.merchantId, billReference: s.billReference! };
+      toWallet = merchant.settlementKind === 'WALLET';
+    } else {
+      const beneficiary = await this.banks.findBeneficiary(s.beneficiaryId!);
+      if (!beneficiary) throw new Error('the payee no longer exists');
+      payee = { beneficiaryId: s.beneficiaryId! };
+      toWallet = beneficiary.kind === 'WALLET';
+    }
 
     // Same rule as the portal's SendMoneyPage: in-platform payees are
     // TRANSFERs, everything that leaves the platform is a WITHDRAWAL.
     const intent = await this.intents.create({
       partyId: s.partyId,
-      direction: beneficiary.kind === 'WALLET' ? 'TRANSFER' : 'WITHDRAWAL',
-      beneficiaryId: s.beneficiaryId,
+      direction: toWallet ? 'TRANSFER' : 'WITHDRAWAL',
+      ...payee,
       amount: s.amount,
       currency: s.currency,
       sourceWalletId: s.sourceWalletId ?? undefined,

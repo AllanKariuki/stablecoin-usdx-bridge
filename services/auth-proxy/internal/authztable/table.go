@@ -222,6 +222,23 @@ var Default = Table{
 	compile("POST", "/scheduled-payments/:scheduleId/resume", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/scheduled-payments/:scheduleId/cancel", authz.PermissionPaymentsWriteOwn),
 
+	// Fixed paths precede /merchants/:merchantId so "saved", "review" etc. are
+	// never read as a merchant id. Review has its own permission: company
+	// holds payments:manage:any and must not approve its own merchant.
+	compile("GET", "/merchants", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/merchants/saved", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/merchants/saved", authz.PermissionPaymentsWriteOwn),
+	compile("DELETE", "/merchants/saved/:savedId", authz.PermissionPaymentsWriteOwn),
+	compile("GET", "/merchants/payments", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/merchants/apply", authz.PermissionMerchantsApply),
+	compile("GET", "/merchants/mine", authz.PermissionMerchantsApply),
+	compile("GET", "/merchants/review", authz.PermissionMerchantsReview),
+	compile("GET", "/merchants/:merchantId", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/merchants/:merchantId/pay", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/merchants/:merchantId/approve", authz.PermissionMerchantsReview),
+	compile("POST", "/merchants/:merchantId/reject", authz.PermissionMerchantsReview),
+	compile("POST", "/merchants/:merchantId/suspend", authz.PermissionMerchantsReview),
+
 	compile("GET", "/invoices", authz.PermissionPaymentsReadOwn, authz.PermissionPaymentsManageAny),
 	compile("GET", "/invoices/:invoiceId", authz.PermissionPaymentsReadOwn, authz.PermissionPaymentsManageAny),
 	compile("POST", "/invoices", authz.PermissionPaymentsWriteOwn),

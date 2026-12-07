@@ -28,6 +28,8 @@ function intent(over: Partial<PaymentIntent> = {}): PaymentIntent {
     currency: 'USD',
     walletId: 'wal_1',
     bankAccountId: null,
+    merchantId: null,
+    billReference: null,
     beneficiaryId: null,
     invoiceId: null,
     rail: 'stub',

@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Siren,
   SlidersHorizontal,
+  Store,
   UserCheck,
   Users,
   Wallet,
@@ -94,6 +95,7 @@ export const WORKSPACE_NAV: Record<Workspace, NavGroup[]> = {
       label: 'Operations',
       items: [
         { to: '/directory', label: 'Users & orgs', icon: Users, anyOf: ['admin:users:manage'] },
+        { to: '/merchants', label: 'Merchants', icon: Store, anyOf: ['merchants:review'] },
         support,
         approvals,
         { to: '/reconciliation', label: 'Reconciliation', icon: Activity, anyOf: ['reserves:read'] },

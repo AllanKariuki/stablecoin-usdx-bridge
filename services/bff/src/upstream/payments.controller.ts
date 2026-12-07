@@ -44,4 +44,9 @@ export class PaymentsProxyController {
   invoices(@Req() req: Request, @Res() res: Response) {
     return this.proxy.forward(this.baseUrl, req, res);
   }
+
+  @All(['merchants', 'merchants/*path'])
+  merchants(@Req() req: Request, @Res() res: Response) {
+    return this.proxy.forward(this.baseUrl, req, res);
+  }
 }

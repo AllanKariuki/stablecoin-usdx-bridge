@@ -3,6 +3,28 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Bills and merchant payments (#54)
+
+### Added
+- Bills & merchants (`/bills`) has these tabs:
+  - Browse: billers and DAMP merchants by category, with search.
+  - Saved: merchants saved with their bill reference.
+  - Subscriptions: recurring merchant payments.
+  - History: past merchant payments.
+  - My merchant profile: companies apply to become merchants.
+- The Ops Console has a Merchant review page (admin) to approve, reject and suspend merchants.
+- payments has a merchant directory (migration 007, 10 seeded billers):
+  - WALLET merchants (company wallets) are paid by internal transfer, with auto-convert.
+  - RAIL merchants are paid out over bank rails. M-Pesa paybill (B2B) isn't built yet.
+  - Bill references are validated against each merchant's pattern on the server.
+  - `merchant_id` and `bill_reference` are recorded on intents.
+- Scheduled payments can target a merchant.
+- New permissions: `merchants:apply` (company) and `merchants:review` (admin).
+  The review permission is separate because companies hold `payments:manage:any`,
+  which would let them approve their own application.
+- A cross-currency merchant payment is checked against the amount owed after
+  settlement, the same way an invoice payment is.
+
 ## 2026-12-07 — Scheduled and recurring payments (#53)
 
 ### Added

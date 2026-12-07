@@ -24,6 +24,8 @@ export type Permission =
   "kyc:submit" |
   "ledger:admin" |
   "ledger:read" |
+  "merchants:apply" |
+  "merchants:review" |
   "notifications:read:own" |
   "notifications:webhooks:manage" |
   "payments:manage:any" |
@@ -65,6 +67,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "payments:read:own",
     "payments:write:own",
     "payments:manage:any",
+    "merchants:review",
     "kyc:submit",
     "notifications:read:own",
     "support:manage",
@@ -97,6 +100,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "payments:read:own",
     "payments:write:own",
     "payments:manage:any",
+    "merchants:apply",
     "kyc:submit",
     "notifications:read:own",
     "support:write:own",
