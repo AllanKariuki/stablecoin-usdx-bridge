@@ -642,6 +642,17 @@
             "id.token.claim": "false",
             "access.token.claim": "true"
           }
+        },
+        {
+          "name": "aud-mapper-identity",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "identity",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
         }
       ]
     },

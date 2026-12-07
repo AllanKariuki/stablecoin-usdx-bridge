@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Account center (#61)
+
+### Added
+- Settings is now an account center with tabs: Profile (with display currency
+  and locale preferences), Notifications, Security, Payment methods and Webhooks.
+- identity serves `GET/PUT /me/preferences`, `GET /me/security` (2FA and
+  email-verified state, active Keycloak sessions) and `DELETE /me/sessions/:id`.
+  A user can revoke only their own sessions. bff proxies `/me/*`, auth-proxy
+  routes it, and svc-bff gets an `identity` audience mapper.
+- In-app `payment.settled` and `payment.failed` receipts are mandatory. Delivery
+  ignores opt-outs for them, and the preferences API refuses to disable them.
+
+### Fixed
+- Portfolio values divided the balance by the board rate the wrong way round
+  (they multiplied). Non-USD wallets were mis-valued on the dashboard and the
+  wallets page. The dashboard now values everything in the user's display currency.
+
 ## 2026-11-27 — Ops Console refresh: Tamasha-style surfaces and paginated tables
 
 ### Changed — Ops Console look (portal unchanged)

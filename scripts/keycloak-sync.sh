@@ -128,6 +128,7 @@ svc-bff~reporting
 svc-bff~rms
 svc-bff~notifications
 svc-bff~audit-trail
+svc-bff~identity
 svc-payments~core-ledger
 svc-payments~kyc
 svc-payments~notifications

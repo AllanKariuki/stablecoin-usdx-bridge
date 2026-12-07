@@ -480,6 +480,7 @@ service_env() {
 		echo "CORE_LEDGER_URL=$CORE_LEDGER_URL"
 		echo "PAYMENTS_URL=http://localhost:13003"
 		echo "NOTIFICATIONS_URL=http://localhost:13000"
+		echo "IDENTITY_URL=http://localhost:13001"
 		echo "WORKFLOW_URL=http://localhost:13006"
 		echo "KYC_URL=http://localhost:13007"
 		echo "KYC_MIN_TIER_ISSUANCE=TIER_1"

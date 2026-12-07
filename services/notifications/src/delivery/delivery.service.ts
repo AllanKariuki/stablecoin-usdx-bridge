@@ -7,6 +7,18 @@ import { LiveFanout } from '../ws/live-fanout';
 import { WebhooksService } from '../webhooks/webhooks.service';
 import { EmailTransport } from './email.transport';
 
+/**
+ * Receipts a customer cannot opt out of: a record that money moved is not a
+ * marketing preference, and "did they know" is answered by this channel.
+ */
+export const MANDATORY: ReadonlyArray<{ event: string; channel: string }> = [
+  { event: 'payment.settled', channel: 'IN_APP' },
+  { event: 'payment.failed', channel: 'IN_APP' },
+];
+
+export const isMandatory = (event: string, channel: string): boolean =>
+  MANDATORY.some((m) => m.event === event && m.channel === channel);
+
 export interface NotifyRequest {
   /** Empty means "everyone watching" — an operator broadcast. */
   partyId: string;
@@ -298,7 +310,7 @@ export class DeliveryService implements OnApplicationBootstrap, OnModuleDestroy 
    * hasn't configured it.
    */
   private async isEnabled(partyId: string, event: string, channel: string): Promise<boolean> {
-    if (!partyId) return true;
+    if (!partyId || isMandatory(event, channel)) return true;
     const { rows } = await this.db.query<{ enabled: boolean }>(
       'SELECT enabled FROM preferences WHERE party_id = $1 AND event = $2 AND channel = $3',
       [partyId, event, channel],

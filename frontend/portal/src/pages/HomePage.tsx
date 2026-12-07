@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckSquare, Eye, EyeOff, ReceiptText, Star } from 'lucide-react';
 import { approvalsApi, apiErrorMessage, ledgerApi, ratesApi, type Wallet } from '@damp/web-shared/api';
+import { accountApi } from '@damp/web-shared/api/account';
 import { Can, useAuth } from '@damp/web-shared/auth';
 import { useAsync } from '@damp/web-shared/lib';
 import { Badge, Callout, Card, CardHeader, EmptyState, ErrorState, IconButton, LinkButton, Logo, Skeleton, SkeletonRows, StatusBadge } from '@damp/web-shared/ui';
@@ -11,7 +12,7 @@ import MarketsChart from '../components/MarketsChart';
 import QuickSend from '../components/QuickSend';
 import SwapCard from '../components/SwapCard';
 import CurrencyIcon from '../components/CurrencyIcon';
-import { boardRates, change24hFor, formatPct, formatUsd, portfolioTotal, walletUsdValue, type RateMap } from '../lib/portfolio';
+import { boardRates, change24hFor, formatMoney, formatPct, portfolioTotal, walletUsdValue, type RateMap } from '../lib/portfolio';
 import { currencyMeta } from '../lib/currency';
 import { toggleBalancesHidden, useBalancesHidden } from '../lib/balancesVisibility';
 
@@ -40,8 +41,8 @@ function ChangeBadge({ pct }: { pct: string | null }) {
 }
 
 /** One row of "My portfolio": icon, name, units, USD value, 24h change, default star. */
-function PortfolioRow({ wallet, rates, hidden }: { wallet: Wallet; rates: RateMap; hidden: boolean }) {
-  const usd = walletUsdValue(wallet, rates);
+function PortfolioRow({ wallet, rates, valueRates, currency, base, hidden }: { wallet: Wallet; rates: RateMap; valueRates: RateMap; currency: string; base: string; hidden: boolean }) {
+  const value = walletUsdValue(wallet, valueRates, base);
   const change = change24hFor(wallet.currency, rates);
   return (
     <Link to={`/wallets/${wallet.id}`} className="group flex items-center gap-3 rounded-[14px] px-2 py-2.5 no-underline hover:bg-canvas">
@@ -59,7 +60,7 @@ function PortfolioRow({ wallet, rates, hidden }: { wallet: Wallet; rates: RateMa
       </span>
       <span className="flex flex-col items-end gap-0.5">
         <span className="font-mono text-[13px] font-semibold tabular-nums text-navy">{hidden ? '••••••' : wallet.balance.display}</span>
-        <span className="font-mono text-[11px] tabular-nums text-muted">{hidden ? '••••••' : usd === null ? 'price unavailable' : formatUsd(usd)}</span>
+        <span className="font-mono text-[11px] tabular-nums text-muted">{hidden ? '••••••' : value === null ? 'price unavailable' : formatMoney(value, currency)}</span>
       </span>
       {change !== null && (
         <span className="hidden sm:block">
@@ -73,23 +74,31 @@ function PortfolioRow({ wallet, rates, hidden }: { wallet: Wallet; rates: RateMa
 export default function HomePage() {
   const { user, can } = useAuth();
   const dash = useAsync(() => ledgerApi.dashboard(), []);
+  // The USD board still feeds the markets chart and 24h changes; valuation
+  // uses the user's display currency (USD while it loads or if it fails).
   const rates = useAsync(() => ratesApi.rates('USD'), []);
+  const prefs = useAsync(() => accountApi.preferences(), []);
+  const currency = prefs.data?.displayCurrency ?? 'USD';
+  const base = currency === 'USDX' ? 'USD' : currency; // USD-X is never quoted
+  const valueBoard = useAsync(() => (base === 'USD' ? Promise.resolve(undefined) : ratesApi.rates(base)), [base]);
   const [openTx, setOpenTx] = useState<string | null>(null);
   const hidden = useBalancesHidden();
 
   const ownIds = useMemo(() => new Set(dash.data?.wallets.map((w) => w.id) ?? []), [dash.data]);
   const rateMap = useMemo(() => boardRates(rates.data), [rates.data]);
-  const total = useMemo(() => portfolioTotal(dash.data?.wallets ?? [], rateMap), [dash.data, rateMap]);
+  const valueRates = useMemo(() => (base === 'USD' ? rateMap : boardRates(valueBoard.data)), [base, rateMap, valueBoard.data]);
+  const total = useMemo(() => portfolioTotal(dash.data?.wallets ?? [], valueRates, base), [dash.data, valueRates, base]);
   const firstName = user?.name.split(' ')[0];
 
-  const balanceError = dash.error || rates.error;
+  const balanceError = dash.error || rates.error || valueBoard.error;
+  const reloadAll = () => (dash.reload(), rates.reload(), valueBoard.reload());
 
   return (
     <>
       {balanceError && (
         <div className="mb-4">
           <Card>
-            <ErrorState message={apiErrorMessage(balanceError)} onRetry={() => (dash.reload(), rates.reload())} />
+            <ErrorState message={apiErrorMessage(balanceError)} onRetry={reloadAll} />
           </Card>
         </div>
       )}
@@ -103,11 +112,11 @@ export default function HomePage() {
         <div className="flex items-center gap-3">
           <div className="text-right">
             <p className="text-xs font-semibold text-muted">Total portfolio value</p>
-            {dash.loading || rates.loading ? (
+            {dash.loading || rates.loading || valueBoard.loading ? (
               <Skeleton className="ml-auto mt-1 h-8 w-32" />
             ) : (
               <p className="font-mono text-[28px] leading-tight font-extrabold tabular-nums tracking-tight text-navy">
-                {hidden ? '••••••' : total.total === null ? '—' : formatUsd(total.total)}
+                {hidden ? '••••••' : total.total === null ? '—' : formatMoney(total.total, currency)}
               </p>
             )}
           </div>
@@ -144,7 +153,7 @@ export default function HomePage() {
 
           <QuickSend />
 
-          <SwapCard onChanged={() => (dash.reload(), rates.reload())} />
+          <SwapCard onChanged={reloadAll} />
         </div>
       </div>
 
@@ -152,7 +161,7 @@ export default function HomePage() {
         <Card className="lg:col-span-7">
           <CardHeader
             title="My portfolio"
-            description="Every wallet, valued in dollars at the live rate."
+            description={`Every wallet, valued in ${currency} at the live rate.`}
             actions={<LinkButton to="/wallets" variant="ghost" size="sm" iconRight={<ArrowRight className="size-4" aria-hidden />}>Edit</LinkButton>}
           />
           {dash.loading ? (
@@ -165,7 +174,7 @@ export default function HomePage() {
             <ul className="m-0 flex list-none flex-col p-0">
               {dash.data.wallets.map((w) => (
                 <li key={w.id} className="animate-rise">
-                  <PortfolioRow wallet={w} rates={rateMap} hidden={hidden} />
+                  <PortfolioRow wallet={w} rates={rateMap} valueRates={valueRates} currency={currency} base={base} hidden={hidden} />
                 </li>
               ))}
             </ul>

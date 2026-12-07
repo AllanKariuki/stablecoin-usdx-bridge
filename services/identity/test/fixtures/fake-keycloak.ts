@@ -8,7 +8,10 @@ interface FakeUser {
   firstName?: string;
   lastName?: string;
   attributes?: Record<string, string[]>;
+  emailVerified?: boolean;
   groups?: Array<{ id: string; name: string; path: string }>;
+  credentialTypes?: string[];
+  sessions?: Array<{ id: string; ipAddress: string; start: number; lastAccess: number; clients: Record<string, string> }>;
 }
 
 /**
@@ -23,6 +26,7 @@ interface FakeUser {
 export class FakeKeycloak {
   private server: Server;
   private users = new Map<string, FakeUser>();
+  readonly deletedSessions: string[] = [];
 
   constructor() {
     this.server = http.createServer((req, res) => this.route(req, res));
@@ -54,14 +58,34 @@ export class FakeKeycloak {
     if (method === 'GET' && userMatch) {
       const user = this.users.get(decodeURIComponent(userMatch[1]));
       if (!user) return this.json(res, 404, { error: 'not found' });
-      const { id, username, email, firstName, lastName, attributes } = user;
-      return this.json(res, 200, { id, username, email, firstName, lastName, attributes });
+      const { id, username, email, emailVerified, firstName, lastName, attributes } = user;
+      return this.json(res, 200, { id, username, email, emailVerified, firstName, lastName, attributes });
     }
 
     const groupsMatch = url.pathname.match(/^\/admin\/realms\/damp\/users\/([^/]+)\/groups$/);
     if (method === 'GET' && groupsMatch) {
       const user = this.users.get(decodeURIComponent(groupsMatch[1]));
       return this.json(res, 200, user?.groups ?? []);
+    }
+
+    const credsMatch = url.pathname.match(/^\/admin\/realms\/damp\/users\/([^/]+)\/credentials$/);
+    if (method === 'GET' && credsMatch) {
+      const user = this.users.get(decodeURIComponent(credsMatch[1]));
+      return this.json(res, 200, (user?.credentialTypes ?? []).map((type, i) => ({ id: `c${i}`, type })));
+    }
+
+    const sessionsMatch = url.pathname.match(/^\/admin\/realms\/damp\/users\/([^/]+)\/sessions$/);
+    if (method === 'GET' && sessionsMatch) {
+      return this.json(res, 200, this.users.get(decodeURIComponent(sessionsMatch[1]))?.sessions ?? []);
+    }
+
+    const sessionMatch = url.pathname.match(/^\/admin\/realms\/damp\/sessions\/([^/]+)$/);
+    if (method === 'DELETE' && sessionMatch) {
+      const id = decodeURIComponent(sessionMatch[1]);
+      this.deletedSessions.push(id);
+      for (const user of this.users.values()) user.sessions = user.sessions?.filter((s) => s.id !== id);
+      res.writeHead(204);
+      return void res.end();
     }
 
     this.json(res, 404, { error: 'no route' });

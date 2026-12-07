@@ -14,6 +14,9 @@ export interface AppNotification {
 
 export type NotificationChannel = 'IN_APP' | 'EMAIL';
 
+/** Pairs the service always delivers; setting one to disabled is a 400. */
+export type MandatoryPreference = Pick<PreferenceOverride, 'event' | 'channel'>;
+
 export interface PreferenceOverride {
   event: string;
   channel: NotificationChannel | string;
@@ -41,7 +44,7 @@ export const notificationsApi = {
     get<{ notifications: AppNotification[]; unreadCount: number }>('/notifications', unreadOnly ? { unread: 'true' } : undefined),
   markRead: (id: string) => post<{ id: string; read: true }>(`/notifications/${encodeURIComponent(id)}/read`),
   markAllRead: () => post<{ marked: number }>('/notifications/read-all'),
-  preferences: async () => (await get<{ overrides: PreferenceOverride[] }>('/notification-preferences')).overrides,
+  preferences: () => get<{ overrides: PreferenceOverride[]; mandatory: MandatoryPreference[] }>('/notification-preferences'),
   setPreference: (pref: PreferenceOverride) => put<PreferenceOverride>('/notification-preferences', pref),
   webhooks: async () => (await get<{ endpoints: WebhookEndpoint[] }>('/webhooks')).endpoints,
   /** The response carries the signing secret exactly once. */

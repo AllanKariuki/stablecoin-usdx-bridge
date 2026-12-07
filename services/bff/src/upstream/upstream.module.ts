@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { IdentityProxyController } from './identity.controller';
 import { NotificationsProxyController } from './notifications.controller';
 import { PaymentsProxyController } from './payments.controller';
 import { ComplianceProxyController, KycProxyController, WorkflowProxyController } from './p5.controller';
@@ -14,6 +15,7 @@ import { UpstreamProxy } from './upstream.proxy';
   controllers: [
     PaymentsProxyController,
     NotificationsProxyController,
+    IdentityProxyController,
     WorkflowProxyController,
     KycProxyController,
     ComplianceProxyController,
