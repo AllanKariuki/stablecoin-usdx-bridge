@@ -56,6 +56,10 @@ const (
 	PermissionLedgerAdmin Permission = "ledger:admin"
 	// Read trial balance, integrity checks, and account balances.
 	PermissionLedgerRead Permission = "ledger:read"
+	// Review loan applications, approve or decline them, and write off defaulted loans.
+	PermissionLoansUnderwrite Permission = "loans:underwrite"
+	// Apply for, cancel and repay the caller's own loans.
+	PermissionLoansWriteOwn Permission = "loans:write:own"
 	// Apply to become a merchant that customers can pay.
 	PermissionMerchantsApply Permission = "merchants:apply"
 	// Approve, reject and suspend merchant applications.
@@ -159,6 +163,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionPaymentsWriteOwn,
 		PermissionPaymentsManageAny,
 		PermissionMerchantsApply,
+		PermissionLoansWriteOwn,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
 		PermissionSupportWriteOwn,
@@ -171,6 +176,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionKycReview,
 		PermissionComplianceCasesManage,
 		PermissionComplianceBlacklistManage,
+		PermissionLoansUnderwrite,
 		PermissionNotificationsReadOwn,
 		PermissionSupportManage,
 		PermissionApprovalsPropose,
@@ -190,6 +196,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionFxConvert,
 		PermissionPaymentsReadOwn,
 		PermissionPaymentsWriteOwn,
+		PermissionLoansWriteOwn,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
 		PermissionSupportWriteOwn,

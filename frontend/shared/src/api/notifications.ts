@@ -40,6 +40,12 @@ export const NOTIFICATION_EVENTS: Array<{ event: string; label: string; descript
   { event: 'payment_request.declined', label: 'Request declined', description: 'Someone declined a payment request you sent.' },
   { event: 'scheduled_payment.failed', label: 'Scheduled payment failed', description: 'A scheduled payment could not be made after several attempts.' },
   { event: 'budget.threshold', label: 'Budget alert', description: 'You have used 80% or 100% of a monthly budget.' },
+  { event: 'loan.approved', label: 'Loan approved', description: 'Your loan application was approved.' },
+  { event: 'loan.declined', label: 'Loan declined', description: 'Your loan application was declined.' },
+  { event: 'loan.disbursed', label: 'Loan disbursed', description: 'Loan funds were paid into your wallet.' },
+  { event: 'loan.repaid', label: 'Loan repaid', description: 'A loan was fully repaid.' },
+  { event: 'loan.installment_overdue', label: 'Loan installment overdue', description: 'A loan installment passed its due date.' },
+  { event: 'loan.defaulted', label: 'Loan in default', description: 'A loan was marked in default.' },
   { event: 'damp.ledger.transaction_posted.v1', label: 'Account activity', description: 'Any posting to one of your wallets.' },
 ];
 

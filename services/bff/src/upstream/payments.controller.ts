@@ -54,4 +54,9 @@ export class PaymentsProxyController {
   merchants(@Req() req: Request, @Res() res: Response) {
     return this.proxy.forward(this.baseUrl, req, res);
   }
+
+  @All(['loans', 'loans/*path'])
+  loans(@Req() req: Request, @Res() res: Response) {
+    return this.proxy.forward(this.baseUrl, req, res);
+  }
 }

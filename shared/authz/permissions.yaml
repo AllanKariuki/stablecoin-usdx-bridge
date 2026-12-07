@@ -1,4 +1,4 @@
-# Single source of truth for DAMP's RBAC model: 6 roles, 37 permissions.
+# Single source of truth for DAMP's RBAC model: 6 roles, 39 permissions.
 #
 # Generates (see shared/authz/gen, `make authz-gen`):
 #   - shared/authz/generated/permissions.go   — services/auth-proxy's role→permission
@@ -91,6 +91,14 @@ permissions:
   merchants:review:
     description: Approve, reject and suspend merchant applications.
 
+  # --- Loans (services/payments) ---
+  # loans:underwrite is compliance-only: credit decisions belong with risk, not
+  # the platform administrator who could otherwise approve their own loan.
+  loans:write:own:
+    description: Apply for, cancel and repay the caller's own loans.
+  loans:underwrite:
+    description: Review loan applications, approve or decline them, and write off defaulted loans.
+
   # --- Notifications (services/notifications, P4) ---
   notifications:read:own:
     description: Read the caller's own notifications and notification preferences.
@@ -155,6 +163,7 @@ roles:
       - fx:convert
       - payments:read:own
       - payments:write:own
+      - loans:write:own
       - kyc:submit
       - notifications:read:own
       - support:write:own
@@ -175,6 +184,7 @@ roles:
       - payments:write:own
       - payments:manage:any
       - merchants:apply
+      - loans:write:own
       - kyc:submit
       - notifications:read:own
       - support:write:own
@@ -224,6 +234,7 @@ roles:
       - kyc:review
       - compliance:cases:manage
       - compliance:blacklist:manage
+      - loans:underwrite
       - notifications:read:own
       - support:manage
       - approvals:propose

@@ -15,6 +15,7 @@ import UsdxPage from './pages/UsdxPage';
 import TransactionsPage from './pages/TransactionsPage';
 import PaymentsPage from './pages/PaymentsPage';
 import PlanningPage from './pages/PlanningPage';
+import LoansPage from './pages/LoansPage';
 import BillsPage from './pages/BillsPage';
 import ReceivePage from './pages/ReceivePage';
 import RequestsPage from './pages/RequestsPage';
@@ -70,6 +71,7 @@ export default function App() {
         <Route path="/transactions" element={<RequirePermission anyOf={['transactions:read:own']}><TransactionsPage /></RequirePermission>} />
         <Route path="/payments/*" element={<RequirePermission anyOf={['payments:read:own']}><PaymentsPage /></RequirePermission>} />
         <Route path="/planning/*" element={<RequirePermission anyOf={['payments:read:own']}><PlanningPage /></RequirePermission>} />
+        <Route path="/loans/*" element={<RequirePermission anyOf={['payments:read:own']}><LoansPage /></RequirePermission>} />
         <Route path="/send" element={<RequirePermission anyOf={['payments:write:own']}><SendMoneyPage /></RequirePermission>} />
         <Route path="/bills" element={<RequirePermission anyOf={['payments:read:own']}><BillsPage /></RequirePermission>} />
         <Route path="/scan" element={<RequirePermission anyOf={['payments:write:own']}><ScanPage /></RequirePermission>} />

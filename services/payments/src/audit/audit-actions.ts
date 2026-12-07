@@ -26,6 +26,13 @@ export const AUDIT = {
   merchantApproved: 'payments.merchant.approved',
   merchantRejected: 'payments.merchant.rejected',
   merchantSuspended: 'payments.merchant.suspended',
+  loanApplied: 'payments.loan.applied',
+  loanApproved: 'payments.loan.approved',
+  loanCancelled: 'payments.loan.cancelled',
+  loanDeclined: 'payments.loan.declined',
+  loanDisbursed: 'payments.loan.disbursed',
+  loanRepaid: 'payments.loan.repaid',
+  loanWrittenOff: 'payments.loan.written_off',
 } as const;
 
 export const SERVICE = 'payments';

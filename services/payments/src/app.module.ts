@@ -9,6 +9,7 @@ import { DbModule } from './db/db.module';
 import { IdentityModule } from './identity/identity.module';
 import { IntentsModule } from './intents/intents.module';
 import { InvoicesModule } from './invoices/invoices.module';
+import { LoansModule } from './loans/loans.module';
 import { MerchantsModule } from './merchants/merchants.module';
 import { OutboxModule } from './outbox/outbox.module';
 import { PlanningModule } from './planning/planning.module';
@@ -39,6 +40,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       IntentsModule,
       ScheduledModule,
       PlanningModule,
+      LoansModule,
     ],
     // In the root module, beside workflow's, kyc's and compliance's.
     providers: [

@@ -9,3 +9,4 @@ export * from './fx';
 export * from './rates';
 export * from './orders';
 export * from './planning';
+export * from './loans';

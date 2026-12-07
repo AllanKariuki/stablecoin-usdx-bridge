@@ -1,4 +1,4 @@
-import { Calculator, CircleHelp, ArrowLeftRight, ArrowRightLeft, Bell, CheckSquare, Coins, FileText, HandCoins, Home, Inbox, LineChart, PiggyBank, ReceiptText, Store, ScanLine, Send, ShieldCheck, Wallet } from 'lucide-react';
+import { Calculator, CircleHelp, ArrowLeftRight, ArrowRightLeft, Bell, CheckSquare, Coins, FileText, HandCoins, Home, Inbox, Landmark, LineChart, PiggyBank, ReceiptText, Store, ScanLine, Send, ShieldCheck, Wallet } from 'lucide-react';
 import type { NavGroup } from '@damp/web-shared/layout';
 
 /**
@@ -32,7 +32,10 @@ export const PORTAL_NAV: NavGroup[] = [
   },
   {
     label: 'Planning',
-    items: [{ to: '/planning', label: 'Planning', icon: PiggyBank, anyOf: ['payments:read:own'] }],
+    items: [
+      { to: '/planning', label: 'Planning', icon: PiggyBank, anyOf: ['payments:read:own'] },
+      { to: '/loans', label: 'Loans', icon: Landmark, anyOf: ['payments:read:own'] },
+    ],
   },
   {
     label: 'Account',

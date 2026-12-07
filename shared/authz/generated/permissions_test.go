@@ -13,8 +13,8 @@ import "testing"
 // would still pass if a *sixth* sensitive permission were added and quietly
 // granted to admin.
 func TestAdminIsNotTheDefaultRole(t *testing.T) {
-	const totalPermissions = 37
-	// 37 defined, minus the 6 excluded below, support:write:own (customers only) and merchants:apply (companies only).
+	const totalPermissions = 39
+	// 39 defined, minus the 6 excluded below, loans:underwrite (compliance only), support:write:own (customers only), merchants:apply and loans:write:own (customers and companies only).
 	const adminPermissions = 29
 
 	if got := len(allPermissions()); got != totalPermissions {
@@ -40,6 +40,8 @@ func TestAdminIsNotTheDefaultRole(t *testing.T) {
 		// could weaken maker-checker and then use it — so NO role holds it,
 		// not even admin.
 		PermissionApprovalsPoliciesManage,
+		// Credit decisions belong with risk, not the platform administrator.
+		PermissionLoansUnderwrite,
 	}
 	for _, perm := range excluded {
 		if HasPermission(RoleAdmin, perm) {
@@ -96,6 +98,7 @@ func allPermissions() map[Permission]bool {
 		PermissionAuditRead:       true,
 		PermissionSupportWriteOwn: true, PermissionSupportManage: true,
 		PermissionMerchantsApply: true, PermissionMerchantsReview: true,
+		PermissionLoansWriteOwn: true, PermissionLoansUnderwrite: true,
 		PermissionApprovalsPoliciesManage: true,
 		PermissionReservesRead:            true, PermissionReservesManage: true,
 		PermissionReportsRead: true, PermissionAdminUsersManage: true,

@@ -3,6 +3,32 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Loans (#58)
+
+### Added
+- Loans (`/loans`):
+  - an explainable credit score
+  - applying, with a server-side schedule preview
+  - my loans and loan detail (schedule, ledger movements, repay or pay off)
+  - history
+- Ops Console (compliance) has an Underwriting queue and a Loan book (aggregates,
+  overdue list, write-off).
+- core-ledger product movements: `POST/GET /product-movements` with role-gated
+  products for loans, insurance and investments, and new GL accounts 1500, 1600,
+  2500, 2600, 4500, 4600 and 5300. svc-payments holds `ledger.lending` and
+  `ledger.insurance`, and svc-pricing holds `ledger.investments`.
+- payments loans module (migration 010), with three seeded products:
+  - Approval: loans above `LOAN_DUAL_APPROVAL_THRESHOLD` need two distinct staff
+    approvers. On approval the loan is disbursed and the origination fee charged
+    through the ledger, idempotently.
+  - Schedule: amortised.
+  - Repayment: what is due is paid fee, then interest, then principal. Prepaying
+    pays principal only and waives the future interest it removes.
+  - Poller: marks overdue installments, adds the late fee once, and defaults a
+    loan after 90 days. Defaulted loans can be written off.
+- New permissions: `loans:write:own` (customer, company) and `loans:underwrite`
+  (compliance).
+
 ## 2026-12-07 — Financial planning (#57)
 
 ### Added

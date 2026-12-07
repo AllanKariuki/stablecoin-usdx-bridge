@@ -23,6 +23,8 @@ const SupportQueue = lazy(() => import('./pages/support/SupportQueue'));
 const SupportTicket = lazy(() => import('./pages/support/SupportTicket'));
 const Cases = lazy(() => import('./pages/compliance/Cases'));
 const CaseDetail = lazy(() => import('./pages/compliance/CaseDetail'));
+const Underwriting = lazy(() => import('./pages/compliance/Underwriting'));
+const LoanBook = lazy(() => import('./pages/compliance/LoanBook'));
 const Enforcement = lazy(() => import('./pages/compliance/Enforcement'));
 const Screening = lazy(() => import('./pages/compliance/Screening'));
 const Reconciliation = lazy(() => import('./pages/treasury/Reconciliation'));
@@ -85,6 +87,8 @@ function ConsoleShell() {
           <Route path="cases" element={gated(['compliance:cases:manage'], <Cases />)} />
           <Route path="cases/:caseId" element={gated(['compliance:cases:manage'], <CaseDetail />)} />
           <Route path="enforcement" element={gated(['compliance:cases:manage', 'compliance:blacklist:manage'], <Enforcement />)} />
+          <Route path="underwriting" element={gated(['loans:underwrite'], <Underwriting />)} />
+          <Route path="loan-book" element={gated(['loans:underwrite'], <LoanBook />)} />
           <Route path="screening" element={gated(['compliance:cases:manage'], <Screening />)} />
 
           <Route path="support" element={gated(['support:manage'], <SupportQueue />)} />
