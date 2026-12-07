@@ -97,6 +97,46 @@ export interface Beneficiary {
   targetPartyId: string;
 }
 
+export type ScheduleFrequency = 'ONCE' | 'WEEKLY' | 'MONTHLY' | 'EVERY_N_DAYS';
+
+export interface ScheduledPayment {
+  id: string;
+  beneficiaryId: string;
+  amount: Money;
+  sourceWalletId: string | null;
+  description: string;
+  frequency: ScheduleFrequency;
+  intervalDays: number | null;
+  nextRunAt: string;
+  endAt: string | null;
+  remainingRuns: number | null;
+  runsDone: number;
+  /** ACTIVE | PAUSED | CANCELLED | COMPLETED */
+  status: string;
+  createdAt: string;
+}
+
+export interface ScheduledRun {
+  occurrence: number;
+  intentId: string | null;
+  status: 'SUCCEEDED' | 'FAILED';
+  error: string;
+  createdAt: string;
+}
+
+export interface NewScheduledPayment {
+  beneficiaryId: string;
+  amount: string;
+  currency: string;
+  sourceWalletId?: string;
+  description?: string;
+  frequency: ScheduleFrequency;
+  intervalDays?: number;
+  startAt: string;
+  endAt?: string;
+  maxRuns?: number;
+}
+
 export const paymentsApi = {
   intents: async () => (await get<{ paymentIntents: PaymentIntent[] }>('/payment-intents')).paymentIntents,
   intent: (id: string) => get<PaymentIntent>(`/payment-intents/${encodeURIComponent(id)}`),
@@ -119,6 +159,13 @@ export const paymentsApi = {
     key: string,
   ) => post<PaymentIntent>('/payment-intents', input, withIdempotency(key)),
   cancelIntent: (id: string) => post<PaymentIntent>(`/payment-intents/${encodeURIComponent(id)}/cancel`),
+
+  scheduledPayments: async () => (await get<{ scheduledPayments: ScheduledPayment[] }>('/scheduled-payments')).scheduledPayments,
+  scheduledPayment: (id: string) => get<ScheduledPayment & { runs: ScheduledRun[] }>(`/scheduled-payments/${encodeURIComponent(id)}`),
+  createScheduledPayment: (input: NewScheduledPayment) => post<ScheduledPayment>('/scheduled-payments', input),
+  pauseScheduledPayment: (id: string) => post<ScheduledPayment>(`/scheduled-payments/${encodeURIComponent(id)}/pause`),
+  resumeScheduledPayment: (id: string) => post<ScheduledPayment>(`/scheduled-payments/${encodeURIComponent(id)}/resume`),
+  cancelScheduledPayment: (id: string) => post<ScheduledPayment>(`/scheduled-payments/${encodeURIComponent(id)}/cancel`),
 
   /** `issued` = invoices I sent; `payer` = invoices I owe. */
   invoices: async (role: 'issued' | 'payer' = 'issued', kind?: InvoiceKind) =>

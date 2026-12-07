@@ -462,9 +462,16 @@ export default function SendMoneyPage() {
                 <Button variant="secondary" onClick={() => setStep(2)} disabled={submitting}>
                   Back
                 </Button>
-                <Button onClick={submit} loading={submitting}>
-                  Send now
-                </Button>
+                <div className="flex items-center gap-2">
+                  {recipient.beneficiary && (
+                    <LinkButton variant="ghost" to={`/payments/scheduled?payee=${encodeURIComponent(recipient.beneficiary.id)}&amount=${encodeURIComponent(amountOk)}`}>
+                      Schedule instead
+                    </LinkButton>
+                  )}
+                  <Button onClick={submit} loading={submitting}>
+                    Send now
+                  </Button>
+                </div>
               </div>
             </div>
           )}

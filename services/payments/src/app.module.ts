@@ -11,6 +11,7 @@ import { IntentsModule } from './intents/intents.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { OutboxModule } from './outbox/outbox.module';
 import { RailsModule } from './rails/rails.module';
+import { ScheduledModule } from './scheduled/scheduled.module';
 
 /**
  * A factory function, not a plain `@Module`-decorated class — same reason as
@@ -33,6 +34,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       BanksModule,
       InvoicesModule,
       IntentsModule,
+      ScheduledModule,
     ],
     // In the root module, beside workflow's, kyc's and compliance's.
     providers: [

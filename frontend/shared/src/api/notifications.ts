@@ -38,6 +38,7 @@ export const NOTIFICATION_EVENTS: Array<{ event: string; label: string; descript
   { event: 'invoice.issued', label: 'New invoice', description: 'Someone sent you an invoice to pay.' },
   { event: 'payment_request.created', label: 'Payment request', description: 'Someone asked you to pay them.' },
   { event: 'payment_request.declined', label: 'Request declined', description: 'Someone declined a payment request you sent.' },
+  { event: 'scheduled_payment.failed', label: 'Scheduled payment failed', description: 'A scheduled payment could not be made after several attempts.' },
   { event: 'damp.ledger.transaction_posted.v1', label: 'Account activity', description: 'Any posting to one of your wallets.' },
 ];
 

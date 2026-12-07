@@ -101,6 +101,13 @@ export class PaymentsConfig {
   @Min(1)
   CONVERTING_POLL_SECONDS = 10;
 
+  // How often the scheduler sweeps for due scheduled payments. A payment runs
+  // up to this late; it never runs twice (see src/scheduled).
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  SCHEDULE_POLL_SECONDS = 30;
+
   // Attempts before an event is marked DEAD. Backoff caps at five minutes, so
   // the default of 100 rides out roughly eight hours of notifications being
   // unreachable.

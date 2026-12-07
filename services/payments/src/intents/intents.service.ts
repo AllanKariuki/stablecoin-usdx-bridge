@@ -443,7 +443,7 @@ export class IntentsService {
     });
   }
 
-  private assertAmount(amount: string, currency: string): void {
+  assertAmount(amount: string, currency: string): void {
     let scaled: bigint;
     try {
       scaled = toScaled(amount, decimalsFor(currency));
