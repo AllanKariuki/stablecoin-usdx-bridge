@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Money is gone by the 15th, so I cannot risk it getting stuck. Licence is only 'in progress' and there is no Play Store rating or reviews yet, so I will not put my salary in.",
+  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa? No licence yet, no reviews, nobody I know has used it.",
+  "would_change_my_mind": "CBK licence confirmed, plus a few months of good Play Store ratings and real reviews showing withdrawals to M-Pesa work.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 2,
+  "price_too_expensive": 4
+}

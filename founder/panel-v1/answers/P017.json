@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "My money is on M-Pesa and M-Shwari and by the 15th it is finished anyway, so I have nothing sitting around to save in dollars. And an app that is not yet licensed by the Central Bank, holding my money, no.",
+  "objection": "It is not licensed yet, only 'in progress'. If it disappears, who do I run to to get my money back?",
+  "would_change_my_mind": "A real Central Bank of Kenya licence, and seeing that people I know are using it and getting their money out on M-Pesa without problems.",
+  "price_too_cheap": 0,
+  "price_cheap": 0.5,
+  "price_expensive": 2,
+  "price_too_expensive": 4
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I am broke by the 15th, so I am not parking my salary in an app that is not licensed yet. The 1% fee looks fine, but I would wait and see who else uses it first.",
+  "objection": "Another app asking for my ID and selfie, and it has no CBK licence yet. If my money or my data goes missing, who do I run to?",
+  "would_change_my_mind": "A CBK licence granted, plus friends or my SACCO already using it and getting their money out to M-Pesa without trouble.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-08 — Founder pack: business review of DAMP
+
+### Added
+- `founder/` holds the founder-pack review: board memos, competitor map (with
+  sources), two simulated buyer panels, pricing, offer, CFO numbers (estimates),
+  marketing, brand, operations, launch plan, summary, business plan and one-pager.
+- The plan's computed verdict is **Not yet**:
+  - Each conversion contributes KES 49.50 (77%) once M-Pesa charges are passed through.
+  - Year 1 runs at a loss.
+  - 1 of 20 simulated buyers buys. They are blocked on trust (licence and proof
+    of withdrawal) and on need outside people who already hold dollars.
+- Product follow-ups are tracked in #72–#75 (epic #76).
+
 ## 2026-12-07 — Loans (#58)
 
 ### Added

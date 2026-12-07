@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Not licensed yet, just a waitlist, and I know someone who lost money on a crypto app. My salary is in shillings and M-Pesa works fine, so I will not move savings into something the CBK has not approved.",
+  "objection": "Is this licensed by the Central Bank of Kenya? It says licensing is in progress, which means no. If it goes wrong, who gives me my money back?",
+  "would_change_my_mind": "A CBK licence granted, plus a few months of people I know using it and withdrawing to M-Pesa without trouble.",
+  "price_too_cheap": 0.2,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

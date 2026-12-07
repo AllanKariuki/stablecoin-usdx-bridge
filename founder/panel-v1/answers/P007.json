@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I have seen someone lose money on a crypto app, and this says licensing is only 'in progress'. I am not putting my boda money anywhere the Central Bank has not approved yet.",
+  "objection": "It is not licensed yet. If the money gets stuck, who do I go to? A published reserve report does not get my money back.",
+  "would_change_my_mind": "A CBK licence I can check myself, and a friend I trust who has withdrawn real money from it without trouble.",
+  "price_too_cheap": 0.2,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

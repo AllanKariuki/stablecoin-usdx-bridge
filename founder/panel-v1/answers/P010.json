@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I do everything on M-Pesa and M-Shwari, and I don't put my salary into a new app that is still waiting for its licence. If the money got stuck I would have nobody to run to.",
+  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa? The Central Bank licence is only 'in progress', so who protects me?",
+  "would_change_my_mind": "Seeing the Central Bank of Kenya licence granted, plus friends I know who withdrew to M-Pesa without trouble for a few months.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

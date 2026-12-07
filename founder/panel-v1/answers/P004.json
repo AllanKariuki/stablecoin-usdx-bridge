@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "M-Shwari and Ziidi already pay me interest and I know them. This one has no licence yet and I do not need dollars for anything, my rent and food are in shillings.",
+  "objection": "Not licensed yet, so if my money disappears who do I run to? And I have no reviews or Play Store ratings to read, and I am not earning dollars so why convert and pay 1% each way?",
+  "would_change_my_mind": "A CBK licence, plenty of good Play Store reviews from real people, and proof it pays me more than M-Shwari or Ziidi.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}
