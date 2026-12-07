@@ -1,6 +1,6 @@
 import { Bell, Coins, Landmark, ScrollText, Send, ShieldCheck } from 'lucide-react';
 import { FeatureCard } from '@damp/web-shared/ui';
-import { FIAT, NOTES, TIERS } from './content';
+import { FIAT, NOTES, TIERS, USDX_ON } from './content';
 
 function FiatVisual() {
   return (
@@ -124,7 +124,7 @@ export default function Bento() {
           </h2>
         </div>
         <p className="m-0 max-w-md text-base leading-relaxed text-muted">
-          Fiat and on-chain dollars side by side, with the same history, the same limits and the same receipts.
+          {USDX_ON ? 'Fiat and on-chain dollars side by side, with the same history, the same limits and the same receipts.' : 'Dollars and shillings side by side, with the same history, the same limits and the same receipts.'}
         </p>
       </div>
 
@@ -133,9 +133,11 @@ export default function Bento() {
           Hold USD, EUR and KES. Top up from a linked bank or mobile money and withdraw back the same way.
         </FeatureCard>
 
-        <FeatureCard icon={<Coins className="size-[21px]" aria-hidden />} iconTone="cyan" title="Issue and redeem USD-X" visual={<IssueVisual />}>
-          Pick a chain, confirm once, and follow the mint until it's final. Redeeming burns the tokens and pays dollars back to your wallet.
-        </FeatureCard>
+        {USDX_ON && (
+          <FeatureCard icon={<Coins className="size-[21px]" aria-hidden />} iconTone="cyan" title="Issue and redeem USD-X" visual={<IssueVisual />}>
+            Pick a chain, confirm once, and follow the mint until it's final. Redeeming burns the tokens and pays dollars back to your wallet.
+          </FeatureCard>
+        )}
 
         <FeatureCard icon={<Send className="size-[21px]" aria-hidden />} iconTone="action" title="Pay and get paid" visual={<PayVisual />}>
           Send to saved payees, or raise an invoice with a payment link anyone can open. You hear about it the moment money lands.
@@ -146,7 +148,7 @@ export default function Bento() {
         </FeatureCard>
 
         <FeatureCard icon={<Bell className="size-[21px]" aria-hidden />} iconTone="warn" title="Told the moment it happens" visual={<NotesVisual />}>
-          Deposits, mints, payments and anything that needs you, in the app and by email. Nothing settles in silence.
+          {USDX_ON ? 'Deposits, mints, payments' : 'Deposits, payments'} and anything that needs you, in the app and by email. Nothing settles in silence.
         </FeatureCard>
 
         <FeatureCard icon={<ScrollText className="size-[21px]" aria-hidden />} dark title="A receipt for every cent" visual={<LedgerVisual />}>

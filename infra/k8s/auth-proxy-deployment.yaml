@@ -49,6 +49,10 @@ spec:
               value: "damp"
             - name: REDIS_URL
               value: "redis://redis.default.svc.cluster.local:6379/0"
+            # Launch scope: modules switched off at the gateway (404). Launch
+            # profile: loans,insurance,investments,trading,planning,bills,pos,usdx,crypto
+            - name: DISABLED_FEATURES
+              value: ""
           resources:
             requests:
               memory: "32Mi"

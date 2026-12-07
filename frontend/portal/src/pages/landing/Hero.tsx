@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '@damp/web-shared/auth';
 import { Button, Logo, Marquee, Sparkline, useReducedMotion } from '@damp/web-shared/ui';
-import { HERO_STEP_LABELS, HERO_TOTAL, HERO_USDX, NAV_LINKS, PROMISES, TAPE, type TapeLine } from './content';
+import { HERO_STEP_LABELS, HERO_TOTAL, HERO_USDX, NAV_LINKS, PROMISES, TAPE, USDX_ON, type TapeLine } from './content';
 
 const STEP_MS = 1800;
 
@@ -39,7 +39,7 @@ function Header() {
 function Preview({ step }: { step: number }) {
   const wallets = [
     { label: 'USD wallet', amount: '$2,480.00', tag: 'USD' },
-    { label: 'USD-X · Ethereum', amount: HERO_USDX[step], tag: 'ETH' },
+    ...(USDX_ON ? [{ label: 'USD-X · Ethereum', amount: HERO_USDX[step], tag: 'ETH' }] : []),
     { label: 'EUR wallet', amount: '€310.50', tag: 'EUR' },
     { label: 'KES wallet', amount: 'KSh 18,900', tag: 'KES' },
   ];
@@ -58,7 +58,7 @@ function Preview({ step }: { step: number }) {
             <div className="flex flex-col gap-1.5">
               <span className="text-[11.5px] font-semibold text-on-navy-subtle">Total balance</span>
               <span className="text-[32px] font-extrabold leading-none tracking-tight">{HERO_TOTAL[step]}</span>
-              <span className="text-[11.5px] font-semibold text-cyan">USD + USD-X, at 1 : 1</span>
+              <span className="text-[11.5px] font-semibold text-cyan">{USDX_ON ? 'USD + USD-X, at 1 : 1' : 'USD + KES, at live rates'}</span>
             </div>
             <Sparkline points={[10, 14, 12, 24, 21, 32, 29, 42, 46]} width={150} height={54} stroke="#1FD3E6" fill />
           </div>
@@ -71,21 +71,23 @@ function Preview({ step }: { step: number }) {
               <span className="text-lg font-extrabold tracking-tight text-navy">{w.amount}</span>
             </div>
           ))}
-          <div className="col-span-2 flex flex-col gap-2.5 rounded-[16px] border border-line bg-white p-3.5">
-            <span className="flex justify-between text-xs font-bold">
-              <span>Issuing 500.00 USD-X</span>
-              <span className="font-mono font-medium text-muted">step {step + 1} of 4</span>
-            </span>
-            <span className="grid grid-cols-4 gap-1.5">
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className={`h-1.5 rounded-full transition-colors ${i <= step ? 'bg-action' : 'bg-line'}`} />
-              ))}
-            </span>
-            <span className="flex justify-between text-[11px] text-muted">
-              <span className="font-semibold text-action-ink">{HERO_STEP_LABELS[step]}</span>
-              <span className="font-mono">0x9f3a…c21e</span>
-            </span>
-          </div>
+          {USDX_ON && (
+            <div className="col-span-2 flex flex-col gap-2.5 rounded-[16px] border border-line bg-white p-3.5">
+              <span className="flex justify-between text-xs font-bold">
+                <span>Issuing 500.00 USD-X</span>
+                <span className="font-mono font-medium text-muted">step {step + 1} of 4</span>
+              </span>
+              <span className="grid grid-cols-4 gap-1.5">
+                {[0, 1, 2, 3].map((i) => (
+                  <span key={i} className={`h-1.5 rounded-full transition-colors ${i <= step ? 'bg-action' : 'bg-line'}`} />
+                ))}
+              </span>
+              <span className="flex justify-between text-[11px] text-muted">
+                <span className="font-semibold text-action-ink">{HERO_STEP_LABELS[step]}</span>
+                <span className="font-mono">0x9f3a…c21e</span>
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -142,13 +144,15 @@ export default function Hero() {
           <div className="flex flex-col gap-6">
             <span className="animate-rise inline-flex w-fit items-center gap-2.5 rounded-full border border-white/16 bg-white/7 px-3.5 py-1.5 text-xs font-semibold text-on-navy-muted">
               <span className="rounded-full bg-cyan px-2 py-0.5 text-[10.5px] font-extrabold tracking-wide text-navy">1 : 1</span>
-              Reserve-backed digital dollars on Ethereum and Solana
+              {USDX_ON ? 'Reserve-backed digital dollars on Ethereum and Solana' : 'A dollar account with M-Pesa and bank rails'}
             </span>
             <h1 id="hero-h" className="animate-rise stagger-1 m-0 max-w-xl text-[42px] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[56px] lg:text-[64px]">
               Dollars you can hold, move and <span className="text-shine">verify</span>.
             </h1>
             <p className="animate-rise stagger-2 m-0 max-w-xl text-[17px] leading-relaxed text-on-navy-muted">
-              Keep USD, EUR and KES next to USD-X. Turn fiat into on-chain dollars in minutes, send them anywhere, and redeem them back to your bank. Every step lands on a ledger built to be audited.
+              {USDX_ON
+                ? 'Keep USD, EUR and KES next to USD-X. Turn fiat into on-chain dollars in minutes, send them anywhere, and redeem them back to your bank. Every step lands on a ledger built to be audited.'
+                : 'Keep dollars and shillings in one account. Top up and cash out with M-Pesa or your bank, convert at a clear rate and send money to anyone. Every step lands on a ledger built to be audited.'}
             </p>
             <div className="animate-rise stagger-3 flex flex-wrap gap-3">
               <Button

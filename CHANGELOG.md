@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-08 — Launch scope: dollar account first (#72)
+
+### Added
+- Feature flags for a focused first release. One list of disabled features
+  (loans, insurance, investments, trading, planning, bills, pos, usdx, crypto)
+  drives:
+  - portal nav, routes, landing and help (`VITE_DISABLED_FEATURES`)
+  - a gateway 404 before any permission check (auth-proxy `DISABLED_FEATURES`)
+  - pricing refusing quotes in disabled currencies (`DISABLED_CURRENCIES`)
+- The default is everything on. The launch profile is
+  `loans,insurance,investments,trading,planning,bills,pos,usdx,crypto`, with
+  pricing `BTC,ETH,SOL`.
+- With the usdx flag off, customers see "US Dollar" rather than "USD-X". API
+  currency codes are unchanged. Wallets a user already holds always show.
+
 ## 2026-12-08 — Founder pack: business review of DAMP
 
 ### Added

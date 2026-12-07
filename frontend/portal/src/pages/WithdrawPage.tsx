@@ -11,6 +11,7 @@ import Stepper from '../components/Stepper';
 import WalletRadio from '../components/WalletRadio';
 import { isFrozen, useWallets } from '../hooks/useWallets';
 import { WITHDRAW_METHODS, type MoveMethod } from '../lib/move';
+import { featureEnabled } from '@damp/web-shared';
 import { isKenyanMobile } from '../lib/phone';
 
 const STEPS = ['From', 'Method', 'Amount', 'Confirm', 'Status'] as const;
@@ -217,11 +218,13 @@ export default function WithdrawPage() {
             <IntentStatus intent={intent} successTitle="Withdrawal sent" successBody="Your provider has confirmed the payout." onRetry={restart} />
           )}
         </Card>
-        <aside className="reveal flex flex-col gap-4">
-          <Callout tone="info" title="Holding crypto?">
-            Convert it to a fiat wallet first, then withdraw. <LinkButton to="/convert" variant="ghost" size="sm">Convert</LinkButton>
-          </Callout>
-        </aside>
+        {featureEnabled('crypto') && (
+          <aside className="reveal flex flex-col gap-4">
+            <Callout tone="info" title="Holding crypto?">
+              Convert it to a fiat wallet first, then withdraw. <LinkButton to="/convert" variant="ghost" size="sm">Convert</LinkButton>
+            </Callout>
+          </aside>
+        )}
       </div>
 
       <Modal

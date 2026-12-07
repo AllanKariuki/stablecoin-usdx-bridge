@@ -21,10 +21,19 @@ type Handler struct {
 	verifier *oidcverify.Verifier
 	resolver identityclient.Resolver
 	routes   authztable.Table
+	// disabled holds the route prefixes of switched-off modules (DISABLED_FEATURES).
+	disabled []string
 }
 
 func New(verifier *oidcverify.Verifier, resolver identityclient.Resolver, routes authztable.Table) *Handler {
 	return &Handler{verifier: verifier, resolver: resolver, routes: routes}
+}
+
+// WithDisabled makes every path under prefixes answer 404, ahead of any
+// permission check.
+func (h *Handler) WithDisabled(prefixes []string) *Handler {
+	h.disabled = prefixes
+	return h
 }
 
 func (h *Handler) Register(app *fiber.App) {
@@ -48,6 +57,10 @@ func (h *Handler) verify(c *fiber.Ctx) error {
 	// must match the same rule as /wallets/:id.
 	if idx := strings.IndexByte(path, '?'); idx >= 0 {
 		path = path[:idx]
+	}
+
+	if authztable.UnderAny(h.disabled, path) {
+		return platform.WriteError(c, fiber.StatusNotFound, "FEATURE_DISABLED", "this feature is not available")
 	}
 
 	rule, found := h.routes.Match(method, path)

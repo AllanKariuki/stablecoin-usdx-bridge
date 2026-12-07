@@ -1,4 +1,4 @@
-export { getConfig, type AppConfig } from './config';
+export { featureEnabled, getConfig, type AppConfig, type FeatureKey } from './config';
 export * from './api';
 export * from './auth';
 export * from './ui';

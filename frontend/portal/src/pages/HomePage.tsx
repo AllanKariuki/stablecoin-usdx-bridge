@@ -13,6 +13,7 @@ import QuickSend from '../components/QuickSend';
 import SwapCard from '../components/SwapCard';
 import CurrencyIcon from '../components/CurrencyIcon';
 import { boardRates, change24hFor, formatMoney, formatPct, portfolioTotal, walletUsdValue, type RateMap } from '../lib/portfolio';
+import { featureEnabled } from '@damp/web-shared';
 import { currencyMeta } from '../lib/currency';
 import { toggleBalancesHidden, useBalancesHidden } from '../lib/balancesVisibility';
 
@@ -107,7 +108,7 @@ export default function HomePage() {
         <div className="min-w-0">
           <p className="eyebrow mb-1">Home</p>
           <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-[30px]">{firstName ? `Hello, ${firstName}` : 'Hello'}</h1>
-          <p className="mt-1 text-[15px] text-muted">Your portfolio across fiat, crypto and USD-X.</p>
+          <p className="mt-1 text-[15px] text-muted">Your portfolio across your wallets.</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
@@ -137,9 +138,11 @@ export default function HomePage() {
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <MarketsChart rates={rateMap} />
-        </div>
+        {featureEnabled('crypto') && (
+          <div className="lg:col-span-7">
+            <MarketsChart rates={rateMap} />
+          </div>
+        )}
 
         <div className="flex flex-col gap-5 lg:col-span-5">
           <section aria-label="Pay with anything" className="relative overflow-hidden rounded-card bg-gradient-to-br from-navy via-[#0E2463] to-[#1463D6] p-6 text-white shadow-card">
@@ -147,7 +150,7 @@ export default function HomePage() {
             <div className="relative">
               <Logo inverted />
               <h2 className="mt-4 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Pay with anything.</h2>
-              <p className="mt-1 max-w-xs text-sm leading-relaxed text-on-navy-muted">Hold fiat and crypto, pay in any currency, convert in seconds.</p>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-on-navy-muted">Hold dollars and shillings, pay in either, convert in seconds.</p>
             </div>
           </section>
 
@@ -193,7 +196,7 @@ export default function HomePage() {
             </ul>
           ) : (
             <EmptyState icon={<ReceiptText className="size-6" aria-hidden />} title="No activity yet">
-              Deposits, transfers and USD-X movements will show up here.
+              Deposits, transfers and payments will show up here.
             </EmptyState>
           )}
         </Card>

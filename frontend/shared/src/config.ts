@@ -11,7 +11,13 @@ export interface AppConfig {
   VITE_REDIRECT_URI: string;
   VITE_KEYCLOAK_POSTLOGOUT_URI: string;
   VITE_APP_WEBSOCKET_URL: string;
+  /** Comma-separated feature keys switched off for this deployment (see FEATURE_KEYS). */
+  VITE_DISABLED_FEATURES: string;
 }
+
+/** Modules that can be switched off. Launch profile: all of them. */
+export const FEATURE_KEYS = ['loans', 'insurance', 'investments', 'trading', 'planning', 'bills', 'pos', 'usdx', 'crypto'] as const;
+export type FeatureKey = (typeof FEATURE_KEYS)[number];
 
 declare global {
   interface Window {
@@ -26,6 +32,7 @@ const DEFAULTS: AppConfig = {
   VITE_REDIRECT_URI: 'http://localhost:5173/auth/callback',
   VITE_KEYCLOAK_POSTLOGOUT_URI: 'http://localhost:5173',
   VITE_APP_WEBSOCKET_URL: 'ws://localhost:13000/ws',
+  VITE_DISABLED_FEATURES: '',
 };
 
 export function getConfig(): AppConfig {
@@ -39,5 +46,11 @@ export function getConfig(): AppConfig {
     VITE_REDIRECT_URI: pick('VITE_REDIRECT_URI'),
     VITE_KEYCLOAK_POSTLOGOUT_URI: pick('VITE_KEYCLOAK_POSTLOGOUT_URI'),
     VITE_APP_WEBSOCKET_URL: pick('VITE_APP_WEBSOCKET_URL'),
+    VITE_DISABLED_FEATURES: pick('VITE_DISABLED_FEATURES'),
   };
+}
+
+/** False when the deployment lists the feature in VITE_DISABLED_FEATURES. */
+export function featureEnabled(key: FeatureKey): boolean {
+  return !getConfig().VITE_DISABLED_FEATURES.split(',').some((f) => f.trim() === key);
 }

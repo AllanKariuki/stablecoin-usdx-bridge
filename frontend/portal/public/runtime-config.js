@@ -5,4 +5,6 @@ window.RUNTIME_CONFIG = {
     VITE_REDIRECT_URI: 'http://localhost:5173/auth/callback',
     VITE_KEYCLOAK_POSTLOGOUT_URI: 'http://localhost:5173',
     VITE_APP_WEBSOCKET_URL: 'ws://localhost:13000/ws',
+    // Comma-separated modules to switch off. Launch profile: loans,insurance,investments,trading,planning,bills,pos,usdx,crypto
+    VITE_DISABLED_FEATURES: '',
 }

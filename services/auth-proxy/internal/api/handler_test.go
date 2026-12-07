@@ -217,3 +217,38 @@ func TestVerify_QueryStringStrippedBeforeRouteMatch(t *testing.T) {
 }
 
 var _ identityclient.Resolver = stubResolver{}
+
+func TestVerify_DisabledFeaturesAnswer404BeforeAuth(t *testing.T) {
+	issuer := oidctest.New(t)
+	verifier, err := oidcverify.New(context.Background(), issuer.URL, testAudience)
+	if err != nil {
+		t.Fatalf("discovery: %v", err)
+	}
+	app := fiber.New()
+	app.Use(requestid.New())
+	api.New(verifier, stubResolver{}, authztable.Default).
+		WithDisabled(authztable.DisabledPrefixes("loans,trading")).Register(app)
+
+	token := issuer.SignToken(t, testAudience, oidctest.Claims{Subject: "alice-sub", Roles: []string{"customer"}})
+	for _, tc := range []struct {
+		method, uri string
+		want        int
+	}{
+		{"GET", "/loans", fiber.StatusNotFound},
+		{"GET", "/loans/abc/repayments?x=1", fiber.StatusNotFound},
+		{"POST", "/orders", fiber.StatusNotFound},
+		{"GET", "/wallets", fiber.StatusOK},
+	} {
+		req := httptest.NewRequest("GET", "/verify", nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("X-Forwarded-Method", tc.method)
+		req.Header.Set("X-Forwarded-Uri", tc.uri)
+		resp, err := app.Test(req)
+		if err != nil {
+			t.Fatalf("request failed: %v", err)
+		}
+		if resp.StatusCode != tc.want {
+			t.Errorf("%s %s: expected %d, got %d", tc.method, tc.uri, tc.want, resp.StatusCode)
+		}
+	}
+}

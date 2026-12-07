@@ -47,7 +47,7 @@ export default function TransactionsPage() {
           onRetry={() => load()}
           rowKey={(t) => t.id}
           onRowClick={(t) => setOpenTx(t.id)}
-          empty={{ title: 'No transactions yet', body: 'Deposits, transfers and USD-X movements will appear here.', icon: <ReceiptText className="size-6" aria-hidden /> }}
+          empty={{ title: 'No transactions yet', body: 'Deposits, transfers and payments will appear here.', icon: <ReceiptText className="size-6" aria-hidden /> }}
           columns={[
             { key: 'date', header: 'Date', render: (t) => <span className="whitespace-nowrap text-muted">{formatDateTime(t.valueDate || t.createdAt)}</span> },
             { key: 'desc', header: 'Description', render: (t) => <span className="font-medium text-ink">{t.description || humanize(t.type)}</span> },

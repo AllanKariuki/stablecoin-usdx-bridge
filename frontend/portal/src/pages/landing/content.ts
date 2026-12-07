@@ -5,6 +5,11 @@
  * never read as live figures (PLAN.md money rules).
  */
 
+import { featureEnabled } from '@damp/web-shared';
+
+/** Without the USD-X product the landing sells a plain dollar account. */
+export const USDX_ON = featureEnabled('usdx');
+
 // TODO: confirm this address before launch.
 export const BUSINESS_CONTACT = 'mailto:business@damp.example';
 
@@ -12,15 +17,14 @@ export const BUSINESS_CONTACT = 'mailto:business@damp.example';
 export const OPS_CONSOLE_URL = 'http://localhost:5174';
 
 export const NAV_LINKS = [
-  { href: '#how', label: 'How it works' },
-  { href: '#proof', label: 'Reserves' },
+  ...(USDX_ON ? [{ href: '#how', label: 'How it works' }, { href: '#proof', label: 'Reserves' }] : []),
   { href: '#business', label: 'For business' },
   { href: '#faq', label: 'Questions' },
 ];
 
 export const PROMISES = [
   'Every balance is a line in a double-entry ledger you can inspect.',
-  'USD-X is minted only against dollars already held in reserve.',
+  ...(USDX_ON ? ['USD-X is minted only against dollars already held in reserve.'] : []),
   'Nothing moves without your confirmation, and nothing moves twice.',
 ];
 
@@ -32,7 +36,7 @@ export interface TapeLine {
   ref: string;
 }
 
-export const TAPE: TapeLine[] = [
+const ALL_TAPE: TapeLine[] = [
   { side: 'DR', acct: 'wallet:usd/7f2c', amt: '1,000.00', ref: 'dep_01JD8M' },
   { side: 'CR', acct: 'rail:bank/in', amt: '1,000.00', ref: 'dep_01JD8M' },
   { side: 'DR', acct: 'wallet:usd/7f2c', amt: '500.00', ref: 'iss_01JD8Q' },
@@ -45,6 +49,8 @@ export const TAPE: TapeLine[] = [
   { side: 'CR', acct: 'wallet:usd/e81d', amt: '250.00', ref: 'red_01JD91' },
 ];
 
+export const TAPE = USDX_ON ? ALL_TAPE : ALL_TAPE.filter((l) => !l.acct.includes('usdx') && l.side !== 'MINT' && l.side !== 'BURN');
+
 /** Static strings selected by the hero's issuing step — no counting, no arithmetic. */
 export const HERO_TOTAL = ['$3,080.00', '$3,080.00', '$3,080.00', '$3,580.00'];
 export const HERO_USDX = ['600.00', '600.00', '600.00', '1,100.00'];
@@ -56,9 +62,16 @@ export const HERO_STEP_LABELS = [
 ];
 
 export const FACTS = [
-  { value: '1 : 1', label: 'Every USD-X redeemable for one US dollar' },
-  { value: '2 chains', label: 'Ethereum and Solana, same balance, same rules' },
-  { value: '3 currencies', label: 'USD, EUR and KES wallets, plus USD-X' },
+  ...(USDX_ON
+    ? [
+        { value: '1 : 1', label: 'Every USD-X redeemable for one US dollar' },
+        { value: '2 chains', label: 'Ethereum and Solana, same balance, same rules' },
+        { value: '3 currencies', label: 'USD, EUR and KES wallets, plus USD-X' },
+      ]
+    : [
+        { value: 'USD + KES', label: 'Hold dollars and shillings in one account' },
+        { value: 'M-Pesa', label: 'Top up and cash out with mobile money or your bank' },
+      ]),
   { value: 'Every move', label: 'has a ledger entry and a notification' },
 ];
 
@@ -131,7 +144,7 @@ export const RESERVE_CHECKS = [
   'Independent attestation published',
 ];
 
-export const RULES = [
+const ALL_RULES = [
   {
     n: '01',
     title: 'Double-entry, always',
@@ -158,8 +171,10 @@ export const RULES = [
   },
 ];
 
+export const RULES = (USDX_ON ? ALL_RULES : ALL_RULES.filter((r) => r.code !== 'supply ≤ reserve')).map((r, i) => ({ ...r, n: `0${i + 1}` }));
+
 export const PERSONAL = [
-  'A USD wallet and USD-X, held side by side.',
+  USDX_ON ? 'A USD wallet and USD-X, held side by side.' : 'A USD wallet and a KES wallet, held side by side.',
   'Top up and cash out with your bank or mobile money.',
   'Send to anyone, or share a payment link.',
   'See your tier and limits at a glance.',
@@ -171,7 +186,12 @@ export const BUSINESS_POINTS = [
   'A full, exportable history for your accountant.',
 ];
 
-export const FAQ = [
+const LAUNCH_FAQ = [
+  { q: 'How do I add money?', a: 'Top up from a linked bank account or M-Pesa. Your wallet is credited once the payment is confirmed.' },
+  { q: 'Can I get my money out?', a: 'Yes. Withdraw to your linked bank account or mobile money once it is verified.' },
+];
+
+const USDX_FAQ = [
   {
     q: 'What is USD-X?',
     a: 'A digital dollar on Ethereum and Solana. Each one is created only when a dollar is placed in reserve, and destroyed when you redeem it back.',
@@ -190,6 +210,8 @@ export const FAQ = [
   },
 ];
 
+export const FAQ = USDX_ON ? USDX_FAQ : LAUNCH_FAQ;
+
 /* Illustrative bento visual data — rendered aria-hidden. */
 export const FIAT = [
   { code: 'USD', name: 'US dollar', amt: '$2,480.00' },
@@ -205,6 +227,6 @@ export const TIERS = [
 
 export const NOTES = [
   { text: 'Money landed · +$1,000.00', when: 'now', dot: '#1463D6' },
-  { text: '500 USD-X final on Ethereum', when: '2 min', dot: '#1FD3E6' },
+  { text: USDX_ON ? '500 USD-X final on Ethereum' : 'Withdrawal sent · $250.00', when: '2 min', dot: '#1FD3E6' },
   { text: 'Invoice INV-0042 was paid', when: '1 h', dot: '#B4530A' },
 ];
