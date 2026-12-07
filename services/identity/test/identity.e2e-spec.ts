@@ -31,6 +31,7 @@ describe('identity (e2e, against a fake Keycloak + fake core-ledger, real Postgr
       attributes: { org_id: ['org_demo_co'] },
       groups: [{ id: 'g1', name: 'damp-demo-co', path: '/orgs/damp-demo-co' }],
     });
+    keycloak.seedUser({ id: 'kc-carol', username: 'carol', email: 'carol@damp.local' }); // never logged in: no party
     const keycloakUrl = await keycloak.listen();
 
     coreLedger = new FakeCoreLedger();
@@ -106,6 +107,27 @@ describe('identity (e2e, against a fake Keycloak + fake core-ledger, real Postgr
       .get('/parties/does-not-exist')
       .set('Authorization', await asUserProxy())
       .expect(404);
+  });
+
+  it('GET /internal/parties/by-email resolves an existing party, case-insensitively, and never provisions', async () => {
+    const alice = await request(app.getHttpServer())
+      .get('/internal/parties/by-subject/kc-alice')
+      .set('Authorization', await asResolver())
+      .expect(200);
+    const hit = await request(app.getHttpServer())
+      .get('/internal/parties/by-email')
+      .query({ email: 'Alice@DAMP.local' })
+      .set('Authorization', await asResolver())
+      .expect(200);
+    expect(hit.body.party_id).toBe(alice.body.party_id);
+
+    for (const email of ['carol@damp.local', 'nobody@damp.local']) {
+      await request(app.getHttpServer())
+        .get('/internal/parties/by-email')
+        .query({ email })
+        .set('Authorization', await asResolver())
+        .expect(404);
+    }
   });
 
   it('carries identity-service bearer authorization on the core-ledger wallet call (H2)', async () => {

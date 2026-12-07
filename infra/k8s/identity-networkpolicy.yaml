@@ -25,3 +25,10 @@ spec:
       ports:
         - protocol: TCP
           port: 3001
+    - from:
+        - podSelector:
+            matchLabels:
+              app: payments
+      ports:
+        - protocol: TCP
+          port: 3001

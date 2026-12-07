@@ -11,7 +11,7 @@ import { useWallets } from '../../hooks/useWallets';
 
 export default function InvoicesTab() {
   const [role, setRole] = useState<'issued' | 'payer'>('issued');
-  const invoices = useAsync(() => paymentsApi.invoices(role), [role]);
+  const invoices = useAsync(() => paymentsApi.invoices(role, 'INVOICE'), [role]);
   const wallets = useWallets();
   const [creating, setCreating] = useState(false);
   const [voiding, setVoiding] = useState<Invoice | null>(null);
@@ -115,7 +115,7 @@ export default function InvoicesTab() {
 
 /** Pay an open invoice from any wallet — same currency pays straight out,
  * cross-currency rides a TO-side quote, a USD-X source books as CONVERTING. */
-function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { invoice: Invoice | null; wallets: Wallet[]; open: boolean; onClose: () => void; onPaid: () => void }) {
+export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { invoice: Invoice | null; wallets: Wallet[]; open: boolean; onClose: () => void; onPaid: () => void }) {
   const [source, setSource] = useState<PayFromSelection>({});
   const [idempotencyKey, setIdempotencyKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

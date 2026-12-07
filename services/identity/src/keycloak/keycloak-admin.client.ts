@@ -33,6 +33,13 @@ export class KeycloakAdminClient {
     return this.request<KeycloakUser>(`/admin/realms/${this.realm}/users/${encodeURIComponent(subject)}`);
   }
 
+  /** Exact match is case-insensitive in Keycloak; callers still compare the returned email. */
+  findUsersByEmail(email: string): Promise<KeycloakUser[]> {
+    return this.request<KeycloakUser[]>(
+      `/admin/realms/${this.realm}/users?email=${encodeURIComponent(email)}&exact=true`,
+    );
+  }
+
   getUserGroups(subject: string): Promise<KeycloakGroup[]> {
     return this.request<KeycloakGroup[]>(`/admin/realms/${this.realm}/users/${encodeURIComponent(subject)}/groups`);
   }

@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Payment requests and receive (#52)
+
+### Added
+- Request money at `/requests`: ask a DAMP user by email or anyone by link/QR.
+  The payer pays from any wallet (auto-convert applies) or declines. Requests
+  expire (1–90 days, default 14).
+- `/receive` shows your pay handle and wallets and makes a request link with a
+  QR in one step.
+- Requests are invoices with `kind = REQUEST` (payments migration 005), with a
+  new DECLINED status and `POST /invoices/:id/decline`. Notification templates
+  for `payment_request.created` and `payment_request.declined` are seeded.
+- identity serves `GET /internal/parties/by-email` (role `identity.resolve`), and
+  svc-payments is granted it.
+
+### Fixed
+- An invoice addressed to a DAMP user by email now reaches their "To pay" list,
+  because payments resolves the email to a party when it creates the invoice.
+
 ## 2026-12-07 — Support tickets (#51)
 
 ### Added

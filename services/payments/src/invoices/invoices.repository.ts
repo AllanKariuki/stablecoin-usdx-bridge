@@ -11,7 +11,9 @@ export interface Invoice {
   payerName: string;
   amount: string;
   currency: string;
-  status: 'DRAFT' | 'OPEN' | 'PAID' | 'VOID' | 'OVERDUE';
+  kind: 'INVOICE' | 'REQUEST';
+  status: 'DRAFT' | 'OPEN' | 'PAID' | 'VOID' | 'OVERDUE' | 'DECLINED';
+  expiresAt: Date | null;
   dueDate: Date | null;
   description: string;
   lineItems: unknown[];
@@ -19,6 +21,11 @@ export interface Invoice {
   paidIntentId: string | null;
   paidAt: Date | null;
   createdAt: Date;
+}
+
+/** An OPEN request past its expiry: reported as EXPIRED, never rewritten. */
+export function isExpired(invoice: Pick<Invoice, 'expiresAt'>): boolean {
+  return !!invoice.expiresAt && invoice.expiresAt.getTime() <= Date.now();
 }
 
 @Injectable()
@@ -37,14 +44,16 @@ export class InvoicesRepository {
       dueDate?: string | null;
       description?: string;
       lineItems?: unknown[];
+      kind?: 'INVOICE' | 'REQUEST';
+      expiresAt?: Date | null;
     },
     q: Queryable = this.db,
   ): Promise<Invoice> {
     const { rows } = await q.query<Record<string, any>>(
       `INSERT INTO invoices
          (id, number, issuer_party_id, payer_party_id, payer_email, payer_name,
-          amount, currency, status, due_date, description, line_items, pay_token)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12)
+          amount, currency, status, due_date, description, line_items, pay_token, kind, expires_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14)
        RETURNING *`,
       [
         `inv_${randomUUID()}`,
@@ -63,6 +72,8 @@ export class InvoicesRepository {
         // voiding the invoice — but a guessable one would let anybody enumerate
         // who owes whom what.
         randomBytes(24).toString('base64url'),
+        input.kind ?? 'INVOICE',
+        input.expiresAt ?? null,
       ],
     );
     return toInvoice(rows[0]);
@@ -82,25 +93,27 @@ export class InvoicesRepository {
    */
   async findByToken(token: string): Promise<Invoice | null> {
     const { rows } = await this.db.query<Record<string, any>>(
-      `SELECT * FROM invoices WHERE pay_token = $1 AND status = 'OPEN'`,
+      `SELECT * FROM invoices WHERE pay_token = $1 AND status = 'OPEN' AND (expires_at IS NULL OR expires_at > now())`,
       [token],
     );
     return rows[0] ? toInvoice(rows[0]) : null;
   }
 
-  async listIssued(partyId: string, limit = 50): Promise<Invoice[]> {
+  /** `kind` omitted lists both: a request is an invoice with a different kind. */
+  async listIssued(partyId: string, kind?: string, limit = 50): Promise<Invoice[]> {
     const { rows } = await this.db.query<Record<string, any>>(
-      'SELECT * FROM invoices WHERE issuer_party_id = $1 ORDER BY created_at DESC LIMIT $2',
-      [partyId, limit],
+      'SELECT * FROM invoices WHERE issuer_party_id = $1 AND ($3::text IS NULL OR kind = $3) ORDER BY created_at DESC LIMIT $2',
+      [partyId, limit, kind ?? null],
     );
     return rows.map(toInvoice);
   }
 
-  async listPayable(partyId: string, limit = 50): Promise<Invoice[]> {
+  async listPayable(partyId: string, kind?: string, limit = 50): Promise<Invoice[]> {
     const { rows } = await this.db.query<Record<string, any>>(
       `SELECT * FROM invoices WHERE payer_party_id = $1 AND status = 'OPEN'
+          AND (expires_at IS NULL OR expires_at > now()) AND ($3::text IS NULL OR kind = $3)
         ORDER BY due_date NULLS LAST, created_at DESC LIMIT $2`,
-      [partyId, limit],
+      [partyId, limit, kind ?? null],
     );
     return rows.map(toInvoice);
   }
@@ -136,6 +149,21 @@ export class InvoicesRepository {
   }
 
   /**
+   * A payer refusing a request: returns the prior status, or null unless the
+   * row is an unexpired OPEN one addressed to this party. Clears pay_token
+   * like void() so the link stops resolving.
+   */
+  async decline(id: string, payerPartyId: string, q: Queryable = this.db): Promise<Invoice | null> {
+    const { rows } = await q.query<Record<string, any>>(
+      `UPDATE invoices SET status = 'DECLINED', pay_token = NULL, updated_at = now()
+        WHERE id = $1 AND payer_party_id = $2 AND status = 'OPEN' AND (expires_at IS NULL OR expires_at > now())
+        RETURNING *`,
+      [id, payerPartyId],
+    );
+    return rows[0] ? toInvoice(rows[0]) : null;
+  }
+
+  /**
    * Invoice numbers are sequential per year and human-facing — "INV-2026-0042"
    * is what somebody quotes on a phone call. A UUID would be correct and
    * useless for that.
@@ -160,7 +188,9 @@ function toInvoice(row: Record<string, any>): Invoice {
     payerName: row.payer_name,
     amount: row.amount,
     currency: row.currency,
+    kind: row.kind,
     status: row.status,
+    expiresAt: row.expires_at,
     dueDate: row.due_date,
     description: row.description,
     lineItems: row.line_items ?? [],

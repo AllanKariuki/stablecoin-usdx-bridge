@@ -29,11 +29,17 @@ export interface PaymentIntent {
   sourceAmount?: string;
 }
 
+export type InvoiceKind = 'INVOICE' | 'REQUEST';
+
 export interface Invoice {
   id: string;
   number: string;
   amount: Money;
+  /** `DECLINED` and `EXPIRED` apply to requests; EXPIRED is reported, not stored. */
   status: string;
+  /** A payment request is an invoice with kind REQUEST. Optional so older fixtures still type. */
+  kind?: InvoiceKind;
+  expiresAt?: string | null;
   dueDate: string | null;
   description: string;
   lineItems: unknown[];
@@ -47,6 +53,10 @@ export interface Invoice {
 
 /** What an unauthenticated payment link resolves to — no ids, no party data. */
 export interface PublicInvoice {
+  /** What a signed-in payer pays by; lets a link-only request be paid without being addressed to the payer. */
+  id?: string;
+  kind?: InvoiceKind;
+  expiresAt?: string | null;
   number: string;
   amount: Money;
   description: string;
@@ -111,12 +121,14 @@ export const paymentsApi = {
   cancelIntent: (id: string) => post<PaymentIntent>(`/payment-intents/${encodeURIComponent(id)}/cancel`),
 
   /** `issued` = invoices I sent; `payer` = invoices I owe. */
-  invoices: async (role: 'issued' | 'payer' = 'issued') =>
-    (await get<{ invoices: Invoice[] }>(`/invoices${qs({ role: role === 'payer' ? 'payer' : undefined })}`)).invoices,
+  invoices: async (role: 'issued' | 'payer' = 'issued', kind?: InvoiceKind) =>
+    (await get<{ invoices: Invoice[] }>(`/invoices${qs({ role: role === 'payer' ? 'payer' : undefined, kind })}`)).invoices,
   invoice: (id: string) => get<Invoice>(`/invoices/${encodeURIComponent(id)}`),
-  createInvoice: (input: { amount: string; currency: string; payerEmail?: string; payerName?: string; dueDate?: string; description?: string }) =>
+  createInvoice: (input: { amount: string; currency: string; payerEmail?: string; payerName?: string; dueDate?: string; description?: string; kind?: InvoiceKind; expiresInDays?: number }) =>
     post<Invoice>('/invoices', input),
   voidInvoice: (id: string) => post<{ id: string; status: 'VOID' }>(`/invoices/${encodeURIComponent(id)}/void`),
+  /** The payer refusing a request addressed to them. */
+  declineInvoice: (id: string) => post<{ id: string; status: 'DECLINED' }>(`/invoices/${encodeURIComponent(id)}/decline`),
   /** Paying from another wallet carries the same cross-asset legs as
    * createIntent; the body is passed through to the upstream untouched. */
   payInvoice: (

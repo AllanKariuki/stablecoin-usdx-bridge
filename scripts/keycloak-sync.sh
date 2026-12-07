@@ -89,7 +89,7 @@ rms~rms.user-proxy~services/bff: user-facing rms routes
 notifications~notifications.user-proxy~services/bff: notifications + preferences + webhooks
 notifications~notifications.ingest~svc-payments + svc-core-ledger-worker: /internal/events + /internal/outbox
 identity~identity.user-proxy~services/bff: user-facing identity routes
-identity~identity.resolve~svc-auth-proxy + svc-notifications: GET /internal/parties/by-subject
+identity~identity.resolve~svc-auth-proxy + svc-notifications + svc-payments: GET /internal/parties/by-{subject,email}
 audit-trail~audit-trail.user-proxy~services/bff + services/reporting: GET /audit/*
 audit-trail~audit-trail.ingest~every producer's svc client: POST /internal/events
 indexer~indexer.finality~svc-core-ledger-worker: GET /finality/:chain/:txHash
@@ -132,6 +132,7 @@ svc-bff~identity
 svc-payments~core-ledger
 svc-payments~kyc
 svc-payments~notifications
+svc-payments~identity
 svc-payments~audit-trail
 svc-kyc~core-ledger
 svc-kyc~workflow
@@ -190,6 +191,7 @@ notifications~svc-core-ledger-worker~notifications.ingest
 identity~svc-bff~identity.user-proxy
 identity~svc-auth-proxy~identity.resolve
 identity~svc-notifications~identity.resolve
+identity~svc-payments~identity.resolve
 audit-trail~svc-bff~audit-trail.user-proxy
 audit-trail~svc-reporting~audit-trail.user-proxy
 audit-trail~svc-reporting~audit-trail.ingest
