@@ -23,6 +23,10 @@ export interface PaymentIntent {
   customerAction: string | null;
   createdAt: string;
   settledAt: string | null;
+  /** Seconds from request to settlement; null while unsettled. Optional so older fixtures still type. */
+  settledInSeconds?: number | null;
+  /** The withdrawal promise: set once a withdrawal has run late. `paid` is true once the credit landed. */
+  promise?: { paid: boolean; creditAmount: Money | null; feeRefund: Money | null } | null;
   /** Cross-asset payments (slice 4a): which wallet funds this intent, and
    * the quote pinning the conversion when it is not the payee currency. */
   sourceWalletId?: string;
@@ -204,16 +208,21 @@ export const paymentsApi = {
     post<Beneficiary>('/banks/beneficiaries', input),
 };
 
+/** services/payments' public origin (no gateway, no token): payment links and the withdrawal stats. */
+export function paymentsPublicBase(): string {
+  const base =
+    (typeof window !== 'undefined' && (window.RUNTIME_CONFIG as Record<string, string | undefined> | undefined)?.VITE_PAYMENTS_PUBLIC_URL) ||
+    'http://localhost:13003';
+  return base.replace(/\/$/, '');
+}
+
 /**
  * Resolves a payment link. This route is deliberately NOT behind the
  * gateway (auth-proxy has no rule for it — the token is the credential), so
  * it goes straight to services/payments' public origin.
  */
 export async function resolvePaymentLink(token: string): Promise<PublicInvoice> {
-  const base =
-    (typeof window !== 'undefined' && (window.RUNTIME_CONFIG as Record<string, string | undefined> | undefined)?.VITE_PAYMENTS_PUBLIC_URL) ||
-    'http://localhost:13003';
-  const response = await fetch(`${base.replace(/\/$/, '')}/invoices/pay/${encodeURIComponent(token)}`);
+  const response = await fetch(`${paymentsPublicBase()}/invoices/pay/${encodeURIComponent(token)}`);
   if (response.status === 404) throw new Error('This payment link is not valid, or the invoice has already been paid or voided.');
   if (!response.ok) throw new Error('We couldn’t open this payment link. Try again in a moment.');
   return response.json();

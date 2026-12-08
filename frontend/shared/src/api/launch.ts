@@ -1,6 +1,7 @@
 import { get, http } from './client';
 import type { Money } from './money';
 import { getConfig } from '../config';
+import { paymentsPublicBase } from './payments';
 
 /**
  * The pre-licence surfaces. The two public calls are deliberately NOT behind
@@ -50,6 +51,22 @@ export type PublicReserves =
 export async function fetchPublicReserves(): Promise<PublicReserves> {
   const response = await fetch(`${trim(getConfig().VITE_RMS_PUBLIC_URL)}/public/reserves`);
   if (!response.ok) throw new Error('We couldn’t load the reserves just now. Try again in a moment.');
+  return response.json();
+}
+
+/** services/payments' GET /public/withdrawal-stats: how M-Pesa withdrawals did over the last `windowDays`. */
+export interface WithdrawalStats {
+  windowDays: number;
+  count: number;
+  /** Median seconds from request to arrival over the settled ones; null before any settled. */
+  medianSeconds: number | null;
+  /** Share (0..1) of the withdrawals that missed the promise and were paid out for it. */
+  promisePayoutShare: number;
+}
+
+export async function fetchWithdrawalStats(): Promise<WithdrawalStats> {
+  const response = await fetch(`${paymentsPublicBase()}/public/withdrawal-stats`);
+  if (!response.ok) throw new Error('We couldn’t load the withdrawal figures just now.');
   return response.json();
 }
 

@@ -6,6 +6,7 @@ function controller(secret: string, onCallback = jest.fn()) {
   const c = new IntentsController(
     {} as never,
     {} as never,
+    {} as never,
     { onRailCallback: onCallback } as never,
     { get: () => rail } as never,
     { get: () => secret } as never,

@@ -47,6 +47,7 @@ function intent(over: Partial<PaymentIntent> = {}): PaymentIntent {
     quoteId: null,
     sourceAmount: null,
     conversionRef: '',
+    withdrawalFee: null,
     ...over,
   };
 }
@@ -59,6 +60,7 @@ function harness(over: { current?: PaymentIntent; settleWins?: boolean } = {}) {
   const intents = {
     findByRailRef: jest.fn(async () => current),
     find: jest.fn(async () => current),
+    recordWithdrawalFee: jest.fn(async () => undefined),
     markSettled: jest.fn(async () => {
       calls.markSettled += 1;
       const won = settled;
@@ -221,6 +223,25 @@ describe('SettlementService', () => {
 
     expect(h.calls.markFailed).toHaveLength(1);
     expect(h.calls.markFailed[0]).toContain('INSUFFICIENT_FUNDS');
+  });
+
+  it('records the fee leg of a settled withdrawal for the withdrawal promise', async () => {
+    const h = harness();
+    h.ledger.withdraw.mockResolvedValueOnce({
+      id: 'tx_2',
+      type: 'FIAT_WITHDRAWAL',
+      status: 'POSTED',
+      created_at: '',
+      entries: [
+        { direction: 'DEBIT', amount: '100.00', description: 'Withdrawal' },
+        { direction: 'CREDIT', amount: '1.50', description: 'Withdrawal fee' },
+      ],
+    });
+    h.intents.findByRailRef.mockResolvedValueOnce(intent({ direction: 'WITHDRAWAL' }));
+
+    await h.service.onRailCallback('stub', callback());
+
+    expect(h.intents.recordWithdrawalFee).toHaveBeenCalledWith('pi_1', '1.50', h.tx);
   });
 
   it('does NOT fail the intent when the ledger answer is unknown', async () => {

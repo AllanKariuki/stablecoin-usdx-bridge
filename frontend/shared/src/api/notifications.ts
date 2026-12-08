@@ -46,6 +46,7 @@ export const NOTIFICATION_EVENTS: Array<{ event: string; label: string; descript
   { event: 'loan.repaid', label: 'Loan repaid', description: 'A loan was fully repaid.' },
   { event: 'loan.installment_overdue', label: 'Loan installment overdue', description: 'A loan installment passed its due date.' },
   { event: 'loan.defaulted', label: 'Loan in default', description: 'A loan was marked in default.' },
+  { event: 'withdrawal.promise_paid', label: 'Withdrawal promise', description: 'A withdrawal took longer than 30 minutes and we credited your account.' },
   { event: 'damp.ledger.transaction_posted.v1', label: 'Account activity', description: 'Any posting to one of your wallets.' },
 ];
 

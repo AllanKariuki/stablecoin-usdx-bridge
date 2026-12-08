@@ -3,6 +3,7 @@ import { CheckCircle2, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { paymentsApi, type PaymentIntent } from '@damp/web-shared/api/payments';
 import { formatDateTime, usePolling } from '@damp/web-shared/lib';
 import { Button, Callout, KeyValueList, LinkButton, MonoRef, MoneyText, StatusBadge } from '@damp/web-shared/ui';
+import WithdrawalPromiseNotes from './WithdrawalPromiseNotes';
 import { MOVE_POLL_MS, MOVE_TERMINAL, moveFailureCopy } from '../lib/move';
 
 /**
@@ -46,6 +47,7 @@ export default function IntentStatus({
             { label: 'Settled', value: formatDateTime(current.settledAt) },
           ]}
         />
+        <WithdrawalPromiseNotes intent={current} />
         {current.walletId && <LinkButton to={`/wallets/${current.walletId}`}>View balance</LinkButton>}
       </div>
     );

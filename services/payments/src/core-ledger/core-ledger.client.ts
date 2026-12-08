@@ -53,6 +53,9 @@ export interface LedgerHold {
 /** The movements POST /product-movements accepts for lending (svc-payments holds ledger.lending). */
 export type LoanMovement = 'LOAN_DISBURSE' | 'LOAN_REPAY_PRINCIPAL' | 'LOAN_REPAY_INTEREST' | 'LOAN_FEE' | 'LOAN_WRITE_OFF';
 
+/** PROMO_CREDIT is the withdrawal promise's credit (svc-payments holds ledger.promotions). */
+export type ProductMovement = LoanMovement | 'PROMO_CREDIT';
+
 /** The subset of POST /redemptions' 202 response payments reads. */
 export interface LedgerRedemption {
   id: string;
@@ -226,12 +229,12 @@ export class CoreLedgerClient {
   }
 
   /**
-   * Posts one role-gated product movement. `reference` is the loan id; a wallet
+   * Posts one role-gated product movement. `reference` is the loan id (or the intent id for a promo credit); a wallet
    * movement names `walletId` (and its owner as actor), a write-off names the
    * `currency` instead and has no wallet.
    */
   async postProductMovement(input: {
-    product: LoanMovement;
+    product: ProductMovement;
     walletId?: string;
     currency?: string;
     amount: string;

@@ -36,7 +36,7 @@ func TestProductMovementRoutes(t *testing.T) {
 			Azp: "svc-test", ClientRoles: map[string][]string{authClient: {role}},
 		})
 	}
-	lending, investments := bearer(roleLending), bearer(roleInvestments)
+	lending, investments, promotions := bearer(roleLending), bearer(roleInvestments), bearer(rolePromotions)
 
 	call := func(token, method, path, user, idemKey, body string) (int, map[string]any) {
 		req, _ := http.NewRequest(method, path, strings.NewReader(body))
@@ -76,6 +76,20 @@ func TestProductMovementRoutes(t *testing.T) {
 	}
 	if status, _ := call(investments, "POST", "/product-movements", h.user, uuid.NewString(), disburse); status != fiber.StatusForbidden {
 		t.Fatalf("investments posting a loan product: %d, want 403", status)
+	}
+
+	// Only ledger.promotions may post PROMO_CREDIT, and it may post nothing else.
+	promo := `{"product":"PROMO_CREDIT","wallet_id":"` + h.usd.ID + `","amount":"1.00","reference":"promise:i1"}`
+	for _, token := range []string{lending, investments} {
+		if status, _ := call(token, "POST", "/product-movements", h.user, uuid.NewString(), promo); status != fiber.StatusForbidden {
+			t.Fatalf("non-promotions role posting PROMO_CREDIT: %d, want 403", status)
+		}
+	}
+	if status, out := call(promotions, "POST", "/product-movements", h.user, uuid.NewString(), promo); status != fiber.StatusCreated {
+		t.Fatalf("promotions posting PROMO_CREDIT: %d %v", status, out)
+	}
+	if status, _ := call(promotions, "POST", "/product-movements", h.user, uuid.NewString(), disburse); status != fiber.StatusForbidden {
+		t.Fatalf("promotions posting a loan product: %d, want 403", status)
 	}
 
 	for _, c := range []struct {

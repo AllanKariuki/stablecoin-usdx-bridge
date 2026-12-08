@@ -13,11 +13,13 @@ export type PaymentEventName = 'payment.settled' | 'payment.failed' | 'invoice.i
   | 'loan.disbursed'
   | 'loan.repaid'
   | 'loan.installment_overdue'
-  | 'loan.defaulted';
+  | 'loan.defaulted'
+  | 'withdrawal.late'
+  | 'withdrawal.promise_paid';
 
 export interface PaymentEvent {
   event: PaymentEventName;
-  /** Who is told. Empty would mean an operator broadcast; payments never sends one. */
+  /** Who is told. Empty is an operator broadcast (withdrawal.late); every other event names a customer. */
   partyId: string;
   payload: Record<string, unknown>;
 }

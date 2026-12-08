@@ -1,4 +1,5 @@
 import { Smartphone, Landmark, type LucideIcon } from 'lucide-react';
+import type { PaymentIntent } from '@damp/web-shared/api/payments';
 
 /**
  * Shared bits for the deposit / withdraw wizards. Kept out of the page files
@@ -57,4 +58,10 @@ export function moveFailureCopy(reason: string): string {
   if (r.includes('1031')) return 'The request expired before it could be approved. Try again.';
   if (/stub rail/i.test(r)) return 'Your provider declined the transfer. Nothing was moved.';
   return r;
+}
+
+/** "Arrived in 4 min" for a settled withdrawal; null for anything else. */
+export function arrivedIn(intent: PaymentIntent): string | null {
+  if (intent.direction !== 'WITHDRAWAL' || intent.settledInSeconds == null) return null;
+  return intent.settledInSeconds < 60 ? 'Arrived in under a minute' : `Arrived in ${Math.round(intent.settledInSeconds / 60)} min`;
 }

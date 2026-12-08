@@ -27,6 +27,7 @@ const (
 	OwnerLending     = "lending"
 	OwnerInsurance   = "insurance"
 	OwnerInvestments = "investments"
+	OwnerPromotions  = "promotions"
 )
 
 // productSpec is one row of the table. debit and credit return the GL code of
@@ -40,8 +41,8 @@ type productSpec struct {
 // products is deliberately a closed table: an unknown product is refused, not
 // guessed at.
 //
-// LOAN_DISBURSE and INSURANCE_CLAIM_PAYOUT create customer wallet liability
-// without any trust-bank cash arriving. Treasury must fund the trust account
+// LOAN_DISBURSE, INSURANCE_CLAIM_PAYOUT and PROMO_CREDIT create customer
+// wallet liability without any trust-bank cash arriving. Treasury must fund the trust account
 // (a rebalance or manual journal) to cover it; reconciliation will show the
 // shortfall until then.
 var products = map[string]productSpec{
@@ -54,6 +55,7 @@ var products = map[string]productSpec{
 	"INSURANCE_CLAIM_PAYOUT": {OwnerInsurance, GLInsurerReceivable, nil},
 	"INVESTMENT_BUY":         {OwnerInvestments, nil, GLBrokerClearing},
 	"INVESTMENT_SELL":        {OwnerInvestments, GLBrokerClearing, nil},
+	"PROMO_CREDIT":           {OwnerPromotions, GLPromotions, nil},
 }
 
 // ProductOwner reports which owner may post a product; ok is false for an

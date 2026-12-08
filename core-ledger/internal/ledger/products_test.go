@@ -47,6 +47,7 @@ func TestIntegrationProductMovementsPostTheRightAccounts(t *testing.T) {
 		{"INVESTMENT_BUY", w.AccountID, gl(GLBrokerClearing("USD"))},
 		{"INVESTMENT_SELL", gl(GLBrokerClearing("USD")), w.AccountID},
 		{"LOAN_WRITE_OFF", gl(GLLoanLosses("USD")), gl(GLLoansReceivable("USD"))},
+		{"PROMO_CREDIT", gl(GLPromotions("USD")), w.AccountID},
 	}
 	for _, c := range cases {
 		ref := key(t, c.product)

@@ -9,6 +9,7 @@ import { toMoney } from '../money/money';
 import { RailRegistry } from '../rails/rail.registry';
 import { IntentsRepository, PaymentIntent } from './intents.repository';
 import { IntentsService } from './intents.service';
+import { PromiseRepository, WithdrawalPromise } from './promise.repository';
 import { SettlementService } from './settlement.service';
 
 @Controller()
@@ -16,6 +17,7 @@ export class IntentsController {
   constructor(
     private readonly service: IntentsService,
     private readonly repo: IntentsRepository,
+    private readonly promises: PromiseRepository,
     private readonly settlement: SettlementService,
     private readonly rails: RailRegistry,
     private readonly config: ConfigService<PaymentsConfig, true>,
@@ -24,7 +26,8 @@ export class IntentsController {
   @Get('payment-intents')
   async list(@CurrentUser() partyId: string) {
     const intents = await this.repo.listForParty(partyId);
-    return { paymentIntents: intents.map(render) };
+    const promises = await this.promises.forIntents(intents.map((i) => i.id));
+    return { paymentIntents: intents.map((i) => render(i, promises.get(i.id))) };
   }
 
   @Get('payment-intents/:id')
@@ -33,7 +36,7 @@ export class IntentsController {
     // A 404 rather than a 403 for somebody else's intent. Distinguishing the
     // two tells an attacker which ids exist.
     if (!intent || intent.partyId !== partyId) throw new NotFoundException('no such payment intent');
-    return render(intent);
+    return render(intent, (await this.promises.forIntents([id])).get(id));
   }
 
   @Post('payment-intents')
@@ -149,7 +152,7 @@ export class IntentsController {
   }
 }
 
-export function render(intent: PaymentIntent) {
+export function render(intent: PaymentIntent, promise?: WithdrawalPromise) {
   return {
     id: intent.id,
     direction: intent.direction,
@@ -178,5 +181,17 @@ export function render(intent: PaymentIntent) {
     conversionRef: intent.conversionRef || null,
     createdAt: intent.createdAt.toISOString(),
     settledAt: intent.settledAt?.toISOString() ?? null,
+    // The receipt's "arrived in N min".
+    settledInSeconds: intent.settledAt ? Math.round((intent.settledAt.getTime() - intent.createdAt.getTime()) / 1000) : null,
+    // The withdrawal promise: set once the withdrawal has been flagged late.
+    // feeRefund is null while the withdrawal is still in flight (no fee has
+    // been charged yet) and when it charged none.
+    promise: promise
+      ? {
+          paid: promise.paidAt !== null,
+          creditAmount: promise.creditAmount ? toMoney(promise.creditAmount, 'KES') : null,
+          feeRefund: promise.feeRefund && promise.feeRefund !== '0' ? toMoney(promise.feeRefund, intent.currency) : null,
+        }
+      : null,
   };
 }

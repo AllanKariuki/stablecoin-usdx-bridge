@@ -203,6 +203,9 @@ export default function WithdrawPage() {
                   { label: 'Method', value: methodDef.label },
                 ]}
               />
+              {method === 'mpesa' && (
+                <Callout tone="info">Our promise: if your M-Pesa withdrawal takes longer than 30 minutes, we refund the fee and add KSh 100.</Callout>
+              )}
               <Callout tone="warn">A payout leaves the platform. Once your provider accepts it, it can’t be recalled from here.</Callout>
               {submitError && <Callout tone="danger">{submitError}</Callout>}
               <div className="flex justify-between gap-2">

@@ -175,7 +175,7 @@ func TestAuthEachRoleAuthorizesExactlyItsRoutes(t *testing.T) {
 	roles := []string{
 		roleUserProxy, roleSettlement, roleWalletProvision, roleWalletStatus,
 		roleReservesCustodian, roleReservesChainSupply, roleReportsRead, roleEnforcement, rolePricing,
-		roleTreasury, roleHolds, roleLending, roleInsurance, roleInvestments,
+		roleTreasury, roleHolds, roleLending, roleInsurance, roleInvestments, rolePromotions,
 	}
 
 	for _, role := range roles {
@@ -394,7 +394,7 @@ func TestAuthHoldsRoleOpensHoldRoutesOnly(t *testing.T) {
 func TestAuthProductRolesOpenProductMovementsOnly(t *testing.T) {
 	app, issuer := newAuthTestApp(t)
 
-	for _, role := range []string{roleLending, roleInsurance, roleInvestments} {
+	for _, role := range []string{roleLending, roleInsurance, roleInvestments, rolePromotions} {
 		token := issuer.SignToken(t, testAuthAudience, oidctest.Claims{
 			Azp:         "svc-payments",
 			ClientRoles: map[string][]string{authClient: {role}},
