@@ -37,6 +37,7 @@ const Audit = lazy(() => import('./pages/auditor/Audit'));
 const Reports = lazy(() => import('./pages/auditor/Reports'));
 const MerchantReview = lazy(() => import('./pages/admin/MerchantReview'));
 const Directory = lazy(() => import('./pages/admin/Directory'));
+const Waitlist = lazy(() => import('./pages/admin/Waitlist'));
 
 const gated = (anyOf: Permission[], page: ReactNode) => <RequirePermission anyOf={anyOf}>{page}</RequirePermission>;
 
@@ -105,6 +106,7 @@ function ConsoleShell() {
           <Route path="reports" element={gated(['reports:read'], <Reports />)} />
           <Route path="merchants" element={gated(['merchants:review'], <MerchantReview />)} />
           <Route path="directory" element={gated(['admin:users:manage'], <Directory />)} />
+          <Route path="waitlist" element={gated(['admin:users:manage'], <Waitlist />)} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

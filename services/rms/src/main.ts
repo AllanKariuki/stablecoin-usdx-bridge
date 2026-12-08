@@ -29,6 +29,10 @@ async function main(): Promise<void> {
 
   installGracefulShutdown(app, health, app.get(Logger));
 
+  // Only the /public/* routes are meant for browsers; the portal's origin is
+  // the one that may read them. Everything else still needs a service token.
+  app.enableCors({ origin: config.get('PUBLIC_CORS_ORIGIN', { infer: true }), methods: ['GET', 'POST'] });
+
   const port = config.get('PORT', { infer: true });
   await app.listen(port);
   app.get(Logger).log(`rms listening on :${port}`);

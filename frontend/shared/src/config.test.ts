@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { featureEnabled } from './config';
+import { featureEnabled, registrationOpen } from './config';
 import { walletsApi } from './api/wallets';
 
 vi.mock('./api/client', () => ({
@@ -38,5 +38,19 @@ describe('featureEnabled', () => {
     expect((await walletsApi.currencies()).map((c) => c.code)).toEqual(['USD', 'BTC', 'SOL', 'USDX']);
     disable('crypto');
     expect((await walletsApi.currencies()).map((c) => c.code)).toEqual(['USD', 'USDX']);
+  });
+});
+
+describe('registrationOpen', () => {
+  afterEach(() => {
+    window.RUNTIME_CONFIG = undefined;
+  });
+
+  it('is open by default and closes only on "false"', () => {
+    expect(registrationOpen()).toBe(true);
+    window.RUNTIME_CONFIG = { VITE_REGISTRATION_OPEN: 'false' };
+    expect(registrationOpen()).toBe(false);
+    window.RUNTIME_CONFIG = { VITE_REGISTRATION_OPEN: 'true' };
+    expect(registrationOpen()).toBe(true);
   });
 });

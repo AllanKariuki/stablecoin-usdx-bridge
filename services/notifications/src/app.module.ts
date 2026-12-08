@@ -12,6 +12,8 @@ import { NatsService } from './nats/nats.service';
 import { NotificationsController } from './notifications.controller';
 import { SupportController } from './support/support.controller';
 import { SupportService } from './support/support.service';
+import { WaitlistController } from './waitlist/waitlist.controller';
+import { WaitlistService } from './waitlist/waitlist.service';
 import { WebhooksService } from './webhooks/webhooks.service';
 import { LiveFanout } from './ws/live-fanout';
 import { WsAuth } from './ws/ws.auth';
@@ -24,7 +26,7 @@ import { WsGateway } from './ws/ws.gateway';
  */
 @Global()
 @Module({
-  controllers: [NotificationsController, IngestController, SupportController],
+  controllers: [NotificationsController, IngestController, SupportController, WaitlistController],
   providers: [
     NatsService,
     WsGateway,
@@ -34,6 +36,7 @@ import { WsGateway } from './ws/ws.gateway';
     WebhooksService,
     DeliveryService,
     SupportService,
+    WaitlistService,
     OutboxHandler,
     OutboxConsumer,
     // WsAuth calls identity's /internal/parties/by-subject with

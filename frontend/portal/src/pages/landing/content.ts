@@ -18,6 +18,7 @@ export const OPS_CONSOLE_URL = 'http://localhost:5174';
 
 export const NAV_LINKS = [
   ...(USDX_ON ? [{ href: '#how', label: 'How it works' }, { href: '#proof', label: 'Reserves' }] : []),
+  { href: '/reserves', label: 'See the dollars' },
   { href: '#business', label: 'For business' },
   { href: '#faq', label: 'Questions' },
 ];

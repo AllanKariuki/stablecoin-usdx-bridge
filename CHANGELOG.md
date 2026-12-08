@@ -3,6 +3,30 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-08 — Waitlist, licence gate and public reserves (#73)
+
+### Added
+- When `VITE_REGISTRATION_OPEN=false`, the landing's sign-up buttons become
+  "Join the waitlist" and the hero states that DAMP opens after its CBK licence.
+  `keycloak-sync.sh` turns Keycloak self-registration off when
+  `REGISTRATION_OPEN=false`.
+- notifications `POST /public/waitlist`:
+  - consent required
+  - honeypot field
+  - duplicates return 202 silently
+  - 5 requests per minute per IP
+- Staff export the waitlist from `GET /waitlist` (CSV with formula-safe cells;
+  `admin:users:manage`) or from the Ops Console Waitlist page.
+- Public `/reserves` page backed by rms `GET /public/reserves`: the latest
+  published attestation per currency and the reconciliation status, cached for
+  60 s. No balances are shown while a reconciliation break is open.
+
+### Fixed
+- Payment links didn't open. `GET /invoices/pay/:token` sat behind the service
+  token guard and payments had no CORS, so the unauthenticated portal page
+  (invoices, request links, POS QR) was refused. The route is now `@Public()`
+  and the portal origin may read it.
+
 ## 2026-12-08 — Launch scope: dollar account first (#72)
 
 ### Added

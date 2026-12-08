@@ -1,6 +1,6 @@
 import { BadRequestException, Body, Controller, Get, HttpCode, Logger, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AuditContext, AuditRequest, enqueueAuditEvent } from '@damp/nest-platform';
+import { AuditContext, AuditRequest, enqueueAuditEvent, Public } from '@damp/nest-platform';
 import { AUDIT, SERVICE } from '../audit/audit-actions';
 import { CurrentUser, IdempotencyKey } from '../auth/current-user.decorator';
 import { IdentityClient } from '../identity/identity.client';
@@ -225,6 +225,7 @@ export class InvoicesController {
    * customers.
    */
   @Get('pay/:token')
+  @Public()
   async resolve(@Param('token') token: string) {
     const invoice = await this.repo.findByToken(token);
     if (!invoice) throw new NotFoundException('this payment link is not valid, or the invoice has been paid or voided');

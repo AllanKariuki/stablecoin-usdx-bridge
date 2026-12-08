@@ -439,6 +439,13 @@ sync_realm_front_door() {
 		registrationEmailAsUsername, rememberMe, resetPasswordAllowed, verifyEmail,
 		loginWithEmailAllowed, duplicateEmailsAllowed, editUsernameAllowed}
 		| with_entries(select(.value != null))' "$realm_file")
+	# Launch profile: before the licence the portal shows a waitlist instead of
+	# sign-ups (VITE_REGISTRATION_OPEN=false), so run this with
+	# REGISTRATION_OPEN=false to close Keycloak self-registration to match. The
+	# realm file keeps registrationAllowed=true; this only overrides what is synced.
+	if [ "${REGISTRATION_OPEN:-true}" = "false" ]; then
+		settings=$(jq -c '.registrationAllowed = false' <<<"$settings")
+	fi
 	kcadm update "realms/$REALM" -b "$settings" >/dev/null
 	echo "keycloak-sync: realm login settings"
 

@@ -28,6 +28,7 @@ import DepositPage from './pages/DepositPage';
 import HelpPage from './pages/HelpPage';
 import WithdrawPage from './pages/WithdrawPage';
 import PayInvoicePage from './pages/PayInvoicePage';
+import ReservesPage from './pages/ReservesPage';
 import VerificationPage from './pages/VerificationPage';
 import NotificationsPage from './pages/NotificationsPage';
 import ApprovalsPage from './pages/ApprovalsPage';
@@ -54,6 +55,8 @@ export default function App() {
       <Route path="/auth/callback" element={<AuthCallback />} />
       {/* services/payments links invoice payers here; it must open without an account. */}
       <Route path="/pay/:payToken" element={<PayInvoicePage />} />
+      {/* "See the dollars": public by design, served by services/rms directly. */}
+      <Route path="/reserves" element={<ReservesPage />} />
 
       <Route
         element={
