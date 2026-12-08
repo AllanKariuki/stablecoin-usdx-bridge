@@ -35,6 +35,13 @@ export interface PaymentIntent {
   sourceAmount?: string;
 }
 
+/** What M-Pesa will charge on a top-up or withdrawal (GET /mpesa/charges); `fee` is a KES decimal, '0.00' when nothing is charged. */
+export interface MpesaCharge {
+  fee: string;
+  currency: string;
+  note: string;
+}
+
 export type InvoiceKind = 'INVOICE' | 'REQUEST' | 'CHARGE';
 
 export interface Invoice {
@@ -151,6 +158,7 @@ export interface NewScheduledPayment {
 }
 
 export const paymentsApi = {
+  mpesaCharge: (direction: 'deposit' | 'withdrawal', amount: string) => get<MpesaCharge>(`/mpesa/charges${qs({ direction, amount })}`),
   intents: async () => (await get<{ paymentIntents: PaymentIntent[] }>('/payment-intents')).paymentIntents,
   intent: (id: string) => get<PaymentIntent>(`/payment-intents/${encodeURIComponent(id)}`),
   /** sourceWalletId/sourceAmount/quoteId name the cross-asset legs (slice

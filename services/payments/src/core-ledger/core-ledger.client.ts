@@ -116,9 +116,11 @@ export class CoreLedgerClient {
     });
   }
 
+  /** `amount` is gross (what leaves the wallet); `fee`, when given, replaces the ledger's bps fee. */
   async withdraw(input: {
     walletId: string;
     amount: string;
+    fee?: string;
     reference: string;
     idempotencyKey: string;
     actor: string;
@@ -126,6 +128,7 @@ export class CoreLedgerClient {
     return this.post('/withdrawals', input.idempotencyKey, input.actor, {
       wallet_id: input.walletId,
       amount: input.amount,
+      ...(input.fee === undefined ? {} : { fee: input.fee }),
       reference: input.reference,
       entity_type: 'BANK_PAYMENT',
       entity_id: input.reference,

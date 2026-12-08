@@ -376,7 +376,11 @@ func (h *Handlers) deposit(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) withdraw(c *fiber.Ctx) error {
-	var req walletAmountRequest
+	var req struct {
+		walletAmountRequest
+		// Fee replaces the configured bps fee; see ledger.WithdrawRequest.Fee.
+		Fee *ledger.DecimalAmount `json:"fee"`
+	}
 	if err := c.BodyParser(&req); err != nil {
 		return badRequest(c, "invalid request body")
 	}
@@ -388,6 +392,12 @@ func (h *Handlers) withdraw(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
+	var fee *big.Int
+	if req.Fee != nil {
+		if fee, err = h.amountForWallet(c, req.WalletID, *req.Fee); err != nil {
+			return fail(c, err)
+		}
+	}
 
 	tx, err := h.ledger.Withdraw(c.Context(), ledger.WithdrawRequest{
 		WalletID:       req.WalletID,
@@ -397,6 +407,7 @@ func (h *Handlers) withdraw(c *fiber.Ctx) error {
 		InitiatedBy:    actor(c),
 		EntityType:     req.EntityType,
 		EntityID:       req.EntityID,
+		Fee:            fee,
 	})
 	if err != nil {
 		return fail(c, err)

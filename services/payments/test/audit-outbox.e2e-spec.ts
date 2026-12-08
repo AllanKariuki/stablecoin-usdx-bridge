@@ -44,7 +44,7 @@ describe('payments audit producer (real Postgres)', () => {
   };
 
   function settlement(events: Pick<OutboxRepository, 'enqueue'> = outbox): SettlementService {
-    return new SettlementService(intents, banks, invoices, ledger as never, db, events as never, relay);
+    return new SettlementService(intents, banks, invoices, ledger as never, db, events as never, relay, { withdrawalFee: jest.fn(async () => null), topupCredit: jest.fn(async () => null) } as never);
   }
 
   beforeAll(async () => {
@@ -67,6 +67,7 @@ describe('payments audit producer (real Postgres)', () => {
       { require: jest.fn(async () => undefined) } as never,
       config({ KYC_MIN_TIER_FIAT: 'TIER_1' }),
       {} as never,
+      { preview: jest.fn(async () => ({ fee: '0.00', waived: false })) } as never,
     );
   });
 

@@ -3,6 +3,30 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-08 — Pricing: 1% conversion, M-Pesa at cost, launch promotions (#74)
+
+### Changed
+- Customer fiat pairs convert at a 100 bps spread (pricing migration 005).
+  Crypto pairs are unchanged.
+- M-Pesa charges are passed through at cost, from Safaricom tariff bands in
+  config (`MPESA_TARIFF_B2C`, `MPESA_TARIFF_C2B`; empty by default, never
+  invented).
+  - The B2C charge is the withdrawal fee, via a new explicit `fee` on core-ledger
+    `POST /withdrawals`.
+  - Deposit and withdraw confirm steps show "M-Pesa charge: KES X … DAMP adds
+    nothing" (`GET /mpesa/charges`).
+- M-Pesa withdrawals above the tariff, or above the balance minus the fee, are
+  refused before the rail pays out.
+
+### Added
+- Launch promotions, off unless dated in config:
+  - **First round trip free** (`PROMO_FIRST_ROUND_TRIP_UNTIL`): the first small
+    withdrawal's charge is waived and the first small top-up's C2B charge is
+    credited back via `PROMO_CREDIT`. Once per party.
+  - **First USD 100 at 0%** (`PROMO_FREE_FX_UNTIL`): applies within a party's
+    first 60 days. A race-safe per-party allowance enforces the cap, and quotes
+    are stamped `promo` so forgone revenue is reportable.
+
 ## 2026-12-08 — Withdrawal promise: 30 minutes or KES 100 (#75)
 
 ### Added

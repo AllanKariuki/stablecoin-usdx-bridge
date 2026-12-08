@@ -111,6 +111,32 @@ describe('SwapCard', () => {
     await flush();
   });
 
+  it('shows the launch offer line only when the quote carries a promo', async () => {
+    vi.useFakeTimers();
+    fx.quote.mockImplementation(async () => ({ ...fxQuote(30_000), fee: '0.00', spreadBps: 0, promo: 'FREE_FX' }));
+
+    renderSignedIn(<SwapCard />);
+    await flush();
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Receive in'), { target: { value: 'w-btc' } });
+      fireEvent.change(screen.getByLabelText('You pay'), { target: { value: '100' } });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByText('Launch offer: no fee on this conversion')).toBeInTheDocument();
+
+    fx.quote.mockImplementation(async () => fxQuote(30_000));
+    act(() => {
+      fireEvent.change(screen.getByLabelText('You pay'), { target: { value: '101' } });
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
+    await flush();
+    expect(screen.queryByText(/Launch offer/)).not.toBeInTheDocument();
+  });
+
   it('re-quotes automatically when the countdown reaches zero', async () => {
     vi.useFakeTimers();
     fx.quote.mockImplementation(async () => fxQuote(8_000));

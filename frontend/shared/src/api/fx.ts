@@ -26,6 +26,8 @@ export interface QuotePreview {
    * the ledger will book. */
   amountSide?: 'FROM' | 'TO';
   spreadBps?: number;
+  /** Set ('FREE_FX') when a launch offer waived the spread on this quote. */
+  promo?: string | null;
   gross?: string;
   sources?: string[];
 }

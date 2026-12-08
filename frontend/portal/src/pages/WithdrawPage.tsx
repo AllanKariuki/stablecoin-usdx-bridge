@@ -5,6 +5,7 @@ import { paymentsApi, type PaymentIntent } from '@damp/web-shared/api/payments';
 import { useAsync } from '@damp/web-shared/lib';
 import { AmountInput, Button, Callout, Card, Field, Input, KeyValueList, LinkButton, Modal, PageHeader, Select, SkeletonRows } from '@damp/web-shared/ui';
 import IntentStatus from '../components/IntentStatus';
+import MpesaCharge from '../components/MpesaCharge';
 import MethodPicker from '../components/MethodPicker';
 import MoveNav from '../components/MoveNav';
 import Stepper from '../components/Stepper';
@@ -203,6 +204,7 @@ export default function WithdrawPage() {
                   { label: 'Method', value: methodDef.label },
                 ]}
               />
+              {method === 'mpesa' && <MpesaCharge direction="withdrawal" amount={amount} />}
               {method === 'mpesa' && (
                 <Callout tone="info">Our promise: if your M-Pesa withdrawal takes longer than 30 minutes, we refund the fee and add KSh 100.</Callout>
               )}

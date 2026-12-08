@@ -12,6 +12,8 @@ export interface ReservationQuote {
   fromAmount: string;
   rate: string;
   spreadBps: number;
+  /** The launch promotion that zeroed the spread, if any; kept so forgone revenue is reportable. */
+  promo?: string | null;
   sources: string[];
 }
 

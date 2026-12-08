@@ -36,6 +36,7 @@ function harness(m: Merchant | null) {
     { require: jest.fn(async () => undefined) } as never,
     { get: () => undefined } as unknown as ConfigService,
     { findApproved: jest.fn(async () => m) } as never,
+    { preview: jest.fn(async () => ({ fee: '0.00', waived: false })) } as never,
   );
   return { service, created };
 }

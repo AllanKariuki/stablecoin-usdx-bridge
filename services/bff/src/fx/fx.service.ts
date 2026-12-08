@@ -35,6 +35,7 @@ interface PricingQuoteResponse {
   amount: string;
   rate: string;
   spread_bps: number;
+  promo: string | null;
   gross: string;
   fee: string;
   net: string;

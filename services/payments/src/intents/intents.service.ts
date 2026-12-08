@@ -9,6 +9,7 @@ import { Merchant, MerchantsRepository, referenceMatches } from '../merchants/me
 import { decimalsFor, toScaled } from '../money/money';
 import { RailRegistry } from '../rails/rail.registry';
 import { IntentDirection, IntentsRepository, PaymentIntent } from './intents.repository';
+import { MpesaCharges } from './mpesa-charges.service';
 
 /**
  * Creating a payment intent, and handing it to a rail.
@@ -33,6 +34,7 @@ export class IntentsService {
     private readonly kycGate: KycGate,
     config: ConfigService,
     private readonly merchants: MerchantsRepository,
+    private readonly mpesa: MpesaCharges,
   ) {
     this.minTier = config.get<string>('KYC_MIN_TIER_FIAT', { infer: true }) ?? 'TIER_1';
   }
@@ -274,6 +276,22 @@ export class IntentsService {
       // (user, currency, chain), so a first-ever deposit doesn't need a
       // separate onboarding step.
       wallet = await this.ledger.ensureWallet(input.partyId, input.currency);
+    }
+
+    // An M-Pesa withdrawal is charged the B2C fee on top of the payout, and the
+    // rail pays out before the ledger posts: so an amount above the tariff or a
+    // wallet that cannot cover amount + fee is refused now, not after the money
+    // has left.
+    if (rail === 'mpesa' && input.direction === 'WITHDRAWAL') {
+      const { fee } = await this.mpesa.preview('withdrawal', input.amount, input.partyId);
+      const decimals = decimalsFor(input.currency);
+      if (wallet.balance !== undefined && toScaled(wallet.balance, decimals) < toScaled(input.amount, decimals) + toScaled(fee, decimals)) {
+        throw new PlatformException(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'INSUFFICIENT_FUNDS',
+          `${input.amount} plus the ${fee} M-Pesa charge is more than the wallet holds`,
+        );
+      }
     }
 
     // The intent and its audit event commit together, and only a new intent

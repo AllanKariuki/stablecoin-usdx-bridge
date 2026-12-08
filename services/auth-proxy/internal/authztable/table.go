@@ -222,6 +222,9 @@ var Default = Table{
 	compile("POST", "/payment-intents", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/payment-intents/:intentId/cancel", authz.PermissionPaymentsWriteOwn),
 
+	// What M-Pesa will charge on a top-up or withdrawal, shown before confirming.
+	compile("GET", "/mpesa/charges", authz.PermissionPaymentsReadOwn),
+
 	compile("GET", "/scheduled-payments", authz.PermissionPaymentsReadOwn),
 	compile("GET", "/scheduled-payments/:scheduleId", authz.PermissionPaymentsReadOwn),
 	compile("POST", "/scheduled-payments", authz.PermissionPaymentsWriteOwn),

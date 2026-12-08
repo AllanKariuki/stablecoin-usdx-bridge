@@ -135,6 +135,11 @@ type WithdrawRequest struct {
 	// allow-list in ValidateCallerEntity.
 	EntityType EntityType
 	EntityID   string
+
+	// Fee, when set, is the exact fee for this withdrawal and replaces the
+	// configured bps fee. An explicit zero charges nothing. Used by callers
+	// whose fee is a rail's tariff, not a percentage (M-Pesa B2C bands).
+	Fee *big.Int
 }
 
 // Withdraw sends fiat back out to the user's bank.
@@ -168,6 +173,12 @@ func (s *Service) Withdraw(ctx context.Context, req WithdrawRequest) (*Transacti
 	}
 
 	fee := ApplyBps(req.Amount, s.fees.WithdrawalBps)
+	if req.Fee != nil {
+		if req.Fee.Sign() < 0 || req.Fee.Cmp(req.Amount) >= 0 {
+			return nil, postErr("INVALID_FEE", "withdrawal fee must be at least zero and below the amount")
+		}
+		fee = req.Fee
+	}
 	net := new(big.Int).Sub(req.Amount, fee)
 
 	postings := []Posting{

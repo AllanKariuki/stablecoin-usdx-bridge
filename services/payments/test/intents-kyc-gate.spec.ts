@@ -122,6 +122,7 @@ function harness(kycUrl: string): Harness {
     kycGate,
     config,
     {} as never,
+    { preview: jest.fn(async () => ({ fee: '0.00', waived: false })) } as never,
   );
   return { service, intents, ledger, db };
 }

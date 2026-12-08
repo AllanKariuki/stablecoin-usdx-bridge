@@ -125,6 +125,7 @@ function harness() {
     { require: jest.fn(async () => undefined) } as never,
     config,
     {} as never,
+    { preview: jest.fn(async () => ({ fee: '0.00', waived: false })) } as never,
   );
   return { service, intents, ledger, banks, createCalls, calls };
 }

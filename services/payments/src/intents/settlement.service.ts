@@ -8,9 +8,10 @@ import { OutboxRepository } from '../outbox/outbox.repository';
 import { RailCallback } from '../rails/rail-provider';
 import { BanksRepository } from '../banks/banks.repository';
 import { InvoicesRepository } from '../invoices/invoices.repository';
-import { decimalsFor, toScaled } from '../money/money';
+import { decimalsFor, fromScaled, toScaled } from '../money/money';
 import { enqueueBudgetAlerts } from '../planning/spend';
 import { IntentsRepository, PaymentIntent } from './intents.repository';
+import { MpesaCharges } from './mpesa-charges.service';
 
 /**
  * Settlement is the code that decides money moved. It is deliberately the
@@ -45,6 +46,7 @@ export class SettlementService {
     private readonly db: DbService,
     private readonly outbox: OutboxRepository,
     private readonly relay: OutboxRelay,
+    private readonly mpesa: MpesaCharges,
   ) {}
 
   /**
@@ -158,17 +160,25 @@ export class SettlementService {
             idempotencyKey,
             actor: intent.partyId,
           });
+          if (intent.rail === 'mpesa') await this.creditTopupCharge(intent);
           break;
 
-        case 'WITHDRAWAL':
+        case 'WITHDRAWAL': {
+          // M-Pesa's B2C charge is the customer's, on top of what they asked
+          // to receive: the wallet is debited amount + fee and the ledger
+          // splits the fee off, so the payout stays exactly `amount`.
+          const fee = intent.rail === 'mpesa' ? await this.mpesa.withdrawalFee(intent) : null;
+          const decimals = decimalsFor(intent.currency);
           tx = await this.ledger.withdraw({
             walletId: intent.walletId,
-            amount,
+            amount: fee === null ? amount : fromScaled(toScaled(amount, decimals) + toScaled(fee, decimals), decimals),
+            ...(fee === null ? {} : { fee }),
             reference: intent.id,
             idempotencyKey,
             actor: intent.partyId,
           });
           break;
+        }
 
         case 'TRANSFER': {
           // Cross-currency (slice 4a): the payer's source wallet debits in
@@ -229,6 +239,30 @@ export class SettlementService {
     }
 
     await this.finalize(intent, tx, amount, actor, audit);
+  }
+
+  /**
+   * The first-round-trip promotion's top-up half: the C2B charge the customer
+   * paid Safaricom comes back as a promo credit. Keyed on the intent, so a
+   * retried callback credits once.
+   */
+  private async creditTopupCharge(intent: PaymentIntent): Promise<void> {
+    const fee = await this.mpesa.topupCredit(intent);
+    if (fee === null) return;
+    try {
+      await this.ledger.postProductMovement({
+        product: 'PROMO_CREDIT',
+        walletId: intent.walletId,
+        amount: fee,
+        reference: intent.id,
+        idempotencyKey: `promo-c2b:${intent.id}`,
+        actor: intent.partyId,
+      });
+    } catch (err) {
+      // The deposit has posted; a refused courtesy credit must not fail it.
+      if (!(err instanceof LedgerError && err.terminal)) throw err;
+      this.logger.error(`core-ledger refused the C2B promo credit for ${intent.id}: ${err.message}`);
+    }
   }
 
   /**

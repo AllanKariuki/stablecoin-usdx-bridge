@@ -154,6 +154,20 @@ export class PricingConfig {
   @Matches(/^\d+(\.\d+)?$/)
   PRICING_PARTY_OUTSTANDING_USD = '25000';
 
+  // Launch promotion: a party's first PROMO_FREE_FX_USD (USD notional) of
+  // conversions are quoted at 0% spread, for PROMO_FREE_FX_DAYS after its first
+  // quote and until this ISO date. Unset = off.
+  @IsString()
+  PROMO_FREE_FX_UNTIL = '';
+
+  @Matches(/^\d+(\.\d+)?$/)
+  PROMO_FREE_FX_USD = '100';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  PROMO_FREE_FX_DAYS = 60;
+
   // Hard timeout for one feed HTTP call. Feeds don't retry — the next poll
   // replaces the observation — so a slow feed is a stale price, never a
   // hung poller.

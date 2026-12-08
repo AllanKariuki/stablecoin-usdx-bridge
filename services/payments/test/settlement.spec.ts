@@ -52,7 +52,7 @@ function intent(over: Partial<PaymentIntent> = {}): PaymentIntent {
   };
 }
 
-function harness(over: { current?: PaymentIntent; settleWins?: boolean } = {}) {
+function harness(over: { current?: PaymentIntent; settleWins?: boolean; withdrawalFee?: string | null; topupCredit?: string | null } = {}) {
   const current = over.current ?? intent();
   const calls = { deposits: 0, withdrawals: 0, transfers: 0, payConverted: 0, redeems: 0, markSettled: 0, markFailed: [] as string[] };
   let settled = over.settleWins ?? true;
@@ -80,10 +80,13 @@ function harness(over: { current?: PaymentIntent; settleWins?: boolean } = {}) {
       calls.deposits += 1;
       return { id: 'tx_1', type: 'FIAT_DEPOSIT', status: 'POSTED', created_at: '' };
     }),
-    withdraw: jest.fn(async (): Promise<unknown> => {
+    withdraw: jest.fn(async (input: { fee?: string }): Promise<unknown> => {
       calls.withdrawals += 1;
-      return { id: 'tx_2', type: 'FIAT_WITHDRAWAL', status: 'POSTED', created_at: '' };
+      // Like core-ledger: an explicit fee shows up as the fee leg.
+      const entries = input.fee ? [{ line_no: 3, account_id: 'fee', direction: 'CREDIT', currency: 'KES', amount: input.fee, running_balance: '0', description: 'Withdrawal fee' }] : [];
+      return { id: 'tx_2', type: 'FIAT_WITHDRAWAL', status: 'POSTED', created_at: '', entries };
     }),
+    postProductMovement: jest.fn(async (): Promise<unknown> => ({ id: 'tx_promo', type: 'PRODUCT', status: 'POSTED', created_at: '' })),
     transfer: jest.fn(async (): Promise<unknown> => {
       calls.transfers += 1;
       return { id: 'tx_3', type: 'INTERNAL_TRANSFER', status: 'POSTED', created_at: '' };
@@ -115,6 +118,11 @@ function harness(over: { current?: PaymentIntent; settleWins?: boolean } = {}) {
   const outbox = { enqueue: jest.fn(async () => 'evt_1') };
   const relay = { kick: jest.fn() };
 
+  const mpesa = {
+    withdrawalFee: jest.fn(async () => over.withdrawalFee ?? null),
+    topupCredit: jest.fn(async () => over.topupCredit ?? null),
+  };
+
   const service = new SettlementService(
     intents as never,
     banks as never,
@@ -123,9 +131,10 @@ function harness(over: { current?: PaymentIntent; settleWins?: boolean } = {}) {
     db as never,
     outbox as never,
     relay as never,
+    mpesa as never,
   );
 
-  return { service, intents, ledger, banks, invoices, db, tx, outbox, relay, calls, current };
+  return { service, intents, ledger, banks, invoices, db, tx, outbox, relay, mpesa, calls, current };
 }
 
 const callback = (over: Partial<RailCallback> = {}): RailCallback => ({
@@ -561,6 +570,47 @@ describe('SettlementService', () => {
       expect(h.calls.redeems).toBe(0);
       expect(h.calls.transfers).toBe(0);
       expect(h.ledger.getTransfer).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('M-Pesa charges', () => {
+    const withdrawal = (over: Partial<PaymentIntent> = {}) =>
+      intent({ direction: 'WITHDRAWAL', rail: 'mpesa', currency: 'KES', amount: '500.00', ...over });
+
+    it('debits the amount plus the B2C fee, posts that fee, and records it for the promise refund', async () => {
+      const h = harness({ current: withdrawal(), withdrawalFee: '11.00' });
+      await h.service.onRailCallback('mpesa', callback());
+      expect(h.ledger.withdraw).toHaveBeenCalledWith(expect.objectContaining({ amount: '511.00', fee: '11.00' }));
+      expect(h.intents.recordWithdrawalFee).toHaveBeenCalledWith('pi_1', '11.00', h.tx);
+    });
+
+    it('sends no fee when no tariff is configured, leaving the ledger fee as it was', async () => {
+      const h = harness({ current: withdrawal(), withdrawalFee: null });
+      await h.service.onRailCallback('mpesa', callback());
+      expect(h.ledger.withdraw).toHaveBeenCalledWith(expect.not.objectContaining({ fee: expect.anything() }));
+      expect(h.ledger.withdraw).toHaveBeenCalledWith(expect.objectContaining({ amount: '500.00' }));
+    });
+
+    it('never asks for an M-Pesa fee on another rail', async () => {
+      const h = harness({ current: withdrawal({ rail: 'stub' }), withdrawalFee: '11.00' });
+      await h.service.onRailCallback('stub', callback());
+      expect(h.mpesa.withdrawalFee).not.toHaveBeenCalled();
+      expect(h.ledger.withdraw).toHaveBeenCalledWith(expect.objectContaining({ amount: '500.00' }));
+    });
+
+    it('credits the C2B charge back once under promo-c2b:<intent> after an M-Pesa top-up settles', async () => {
+      const h = harness({ current: intent({ rail: 'mpesa', currency: 'KES', amount: '100.00' }), topupCredit: '5.00' });
+      await h.service.onRailCallback('mpesa', callback());
+      expect(h.ledger.postProductMovement).toHaveBeenCalledTimes(1);
+      expect(h.ledger.postProductMovement).toHaveBeenCalledWith(
+        expect.objectContaining({ product: 'PROMO_CREDIT', amount: '5.00', walletId: 'wal_1', idempotencyKey: 'promo-c2b:pi_1' }),
+      );
+    });
+
+    it('credits nothing when the top-up is not eligible', async () => {
+      const h = harness({ current: intent({ rail: 'mpesa', currency: 'KES' }), topupCredit: null });
+      await h.service.onRailCallback('mpesa', callback());
+      expect(h.ledger.postProductMovement).not.toHaveBeenCalled();
     });
   });
 });

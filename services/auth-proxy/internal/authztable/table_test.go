@@ -223,3 +223,16 @@ func TestPortalWallets_UsdxRouteKeepsItsOwnRule(t *testing.T) {
 		t.Errorf("POST /wallets/usdx matched %q, want the usdx-specific rule", rule.Path)
 	}
 }
+
+func TestMatch_MpesaChargesNeedsPaymentsReadOwn(t *testing.T) {
+	rule, found := authztable.Default.Match("GET", "/mpesa/charges")
+	if !found {
+		t.Fatal("expected a rule for GET /mpesa/charges")
+	}
+	if !rule.Allows([]authz.Permission{authz.PermissionPaymentsReadOwn}) {
+		t.Error("expected payments:read:own to satisfy the M-Pesa charges rule")
+	}
+	if rule.Allows([]authz.Permission{authz.PermissionWalletsReadOwn}) {
+		t.Error("expected an unrelated permission not to satisfy the M-Pesa charges rule")
+	}
+}
