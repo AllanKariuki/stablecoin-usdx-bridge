@@ -89,4 +89,12 @@ describe('payments proxy passthrough (e2e)', () => {
     expect(hit.userId).toBe('payer-1');
     expect(hit.idempotencyKey).toBe('intent-key-1');
   });
+
+  it('forwards GET /mpesa/charges with its query', async () => {
+    const before = payments.seen.length;
+    await request(app.getHttpServer()).get('/mpesa/charges?direction=withdrawal&amount=500.00').set(as('payer-1')).expect(200);
+    const hit = payments.seen[before];
+    expect(hit.method).toBe('GET');
+    expect(hit.path).toBe('/mpesa/charges?direction=withdrawal&amount=500.00');
+  });
 });
