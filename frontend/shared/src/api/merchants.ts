@@ -1,4 +1,5 @@
 import { del, get, post, qs, withIdempotency } from './client';
+import type { Money } from './money';
 import type { Invoice, PaymentIntent } from './payments';
 
 /** The merchant directory in services/payments, via bff. Shapes mirror merchants.controller.ts. */
@@ -16,6 +17,37 @@ export const MERCHANT_CATEGORIES: Array<{ value: MerchantCategory; label: string
   { value: 'OTHER', label: 'Other' },
 ];
 
+export type FeeTier = 'STARTER' | 'BUSINESS' | 'FOUNDING';
+export const FEE_TIERS: Array<{ value: FeeTier; label: string }> = [
+  { value: 'STARTER', label: 'Starter' },
+  { value: 'BUSINESS', label: 'Business' },
+  { value: 'FOUNDING', label: 'Founding' },
+];
+
+/** 50 bps is "0.5%". */
+export const bpsPercent = (bps: number) => `${bps / 100}%`;
+
+/**
+ * What one receipt cost the merchant. fee is null while it is undecided or
+ * when the ledger refused it (feeFailed); net is then the whole gross.
+ */
+export interface Receipt {
+  gross: Money;
+  fee: Money | null;
+  feeBps: number | null;
+  feeFailed: boolean;
+  net: Money;
+}
+
+export interface MerchantReceipt extends Receipt {
+  id: string;
+  merchantId: string;
+  merchantName: string;
+  description: string;
+  billReference: string | null;
+  settledAt: string | null;
+}
+
 export interface Merchant {
   id: string;
   name: string;
@@ -32,6 +64,10 @@ export interface Merchant {
   referencePattern: string;
   status: MerchantStatus;
   reviewNote: string;
+  /** Given to the owning company and to staff only. */
+  feeTier?: FeeTier;
+  /** A FOUNDING merchant pays no fee until this date. */
+  foundingUntil?: string | null;
   createdAt: string;
 }
 
@@ -55,7 +91,10 @@ export interface MerchantApplication {
 }
 
 /** A POS charge: an invoice of kind CHARGE; `payLink` is what the till's QR encodes. */
-export type Charge = Pick<Invoice, 'id' | 'number' | 'amount' | 'status' | 'expiresAt' | 'description' | 'payLink' | 'paidAt' | 'createdAt'>;
+export type Charge = Pick<Invoice, 'id' | 'number' | 'amount' | 'status' | 'expiresAt' | 'description' | 'payLink' | 'paidAt' | 'createdAt'> & {
+  /** Present on the till's list once the charge is paid. */
+  receipt?: Receipt | null;
+};
 
 /** Whether `reference` satisfies the merchant's pattern (the server checks again). */
 export const referenceValid = (m: Pick<Merchant, 'referencePattern'>, reference: string) => {
@@ -81,6 +120,8 @@ export const merchantsApi = {
   ) => post<PaymentIntent>(`/merchants/${encodeURIComponent(merchantId)}/pay`, input, withIdempotency(key)),
 
   apply: (input: MerchantApplication) => post<Merchant>('/merchants/apply', input),
+  /** What the caller's companies received, each with its fee, and the all-time totals per currency. */
+  received: () => get<{ payments: MerchantReceipt[]; totals: Array<Pick<Receipt, 'gross' | 'fee' | 'net'>> }>('/merchants/payments-received'),
   mine: async () => (await get<{ merchants: Merchant[] }>('/merchants/mine')).merchants,
   /** Take another currency, settling into the given wallet (its currency is the one accepted). */
   acceptCurrency: (merchantId: string, settlementWalletId: string) =>
@@ -92,8 +133,11 @@ export const merchantsApi = {
   getCharge: (merchantId: string, invoiceId: string) =>
     get<Charge>(`/merchants/${encodeURIComponent(merchantId)}/charges/${encodeURIComponent(invoiceId)}`),
 
-  review: async (status: MerchantStatus = 'PENDING') => (await get<{ merchants: Merchant[] }>(`/merchants/review${qs({ status })}`)).merchants,
+  /** foundingPlaces: how many of the limited founding-tier places staff have given out. */
+  review: (status: MerchantStatus = 'PENDING') =>
+    get<{ merchants: Merchant[]; foundingPlaces: { used: number; max: number } }>(`/merchants/review${qs({ status })}`),
   approve: (id: string) => post<Merchant>(`/merchants/${encodeURIComponent(id)}/approve`),
   reject: (id: string, note: string) => post<Merchant>(`/merchants/${encodeURIComponent(id)}/reject`, { note }),
+  setTier: (id: string, tier: FeeTier) => post<Merchant & { foundingPlaces: { used: number; max: number } }>(`/merchants/${encodeURIComponent(id)}/tier`, { tier }),
   suspend: (id: string, note: string) => post<Merchant>(`/merchants/${encodeURIComponent(id)}/suspend`, { note }),
 };

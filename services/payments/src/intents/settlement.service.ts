@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { AuditRequest, enqueueAuditEvent } from '@damp/nest-platform';
 import { AUDIT, railActor, SERVICE } from '../audit/audit-actions';
 import { CoreLedgerClient, LedgerError, LedgerTransaction } from '../core-ledger/core-ledger.client';
@@ -11,6 +11,7 @@ import { InvoicesRepository } from '../invoices/invoices.repository';
 import { decimalsFor, fromScaled, toScaled } from '../money/money';
 import { enqueueBudgetAlerts } from '../planning/spend';
 import { IntentsRepository, PaymentIntent } from './intents.repository';
+import { MerchantFeePoller } from './merchant-fee.poller';
 import { MpesaCharges } from './mpesa-charges.service';
 
 /**
@@ -47,6 +48,8 @@ export class SettlementService {
     private readonly outbox: OutboxRepository,
     private readonly relay: OutboxRelay,
     private readonly mpesa: MpesaCharges,
+    // Optional so settlement tests can run without a fee poller.
+    @Optional() private readonly merchantFees?: MerchantFeePoller,
   ) {}
 
   /**
@@ -539,6 +542,9 @@ export class SettlementService {
 
     this.logger.log(`settled ${intent.id}: ${intent.direction} ${amount} ${intent.currency} → ${tx.id}`);
     this.relay.kick();
+    // After the commit and fire-and-forget: the merchant fee can never undo or
+    // delay a settlement, and the poller's own sweep covers a missed kick.
+    this.merchantFees?.kick();
   }
 
   private async fail(intent: PaymentIntent, reason: string, actor: string, audit: AuditRequest): Promise<void> {

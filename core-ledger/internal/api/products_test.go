@@ -36,7 +36,7 @@ func TestProductMovementRoutes(t *testing.T) {
 			Azp: "svc-test", ClientRoles: map[string][]string{authClient: {role}},
 		})
 	}
-	lending, investments, promotions := bearer(roleLending), bearer(roleInvestments), bearer(rolePromotions)
+	lending, investments, promotions, merchantFees := bearer(roleLending), bearer(roleInvestments), bearer(rolePromotions), bearer(roleMerchantFees)
 
 	call := func(token, method, path, user, idemKey, body string) (int, map[string]any) {
 		req, _ := http.NewRequest(method, path, strings.NewReader(body))
@@ -90,6 +90,20 @@ func TestProductMovementRoutes(t *testing.T) {
 	}
 	if status, _ := call(promotions, "POST", "/product-movements", h.user, uuid.NewString(), disburse); status != fiber.StatusForbidden {
 		t.Fatalf("promotions posting a loan product: %d, want 403", status)
+	}
+
+	// Only ledger.merchant-fees may post MERCHANT_FEE, and it may post nothing else.
+	fee := `{"product":"MERCHANT_FEE","wallet_id":"` + h.usd.ID + `","amount":"1.00","reference":"pi_1"}`
+	for _, token := range []string{lending, promotions} {
+		if status, _ := call(token, "POST", "/product-movements", h.user, uuid.NewString(), fee); status != fiber.StatusForbidden {
+			t.Fatalf("non-merchant-fees role posting MERCHANT_FEE: %d, want 403", status)
+		}
+	}
+	if status, out := call(merchantFees, "POST", "/product-movements", h.user, uuid.NewString(), fee); status != fiber.StatusCreated {
+		t.Fatalf("merchant-fees posting MERCHANT_FEE: %d %v", status, out)
+	}
+	if status, _ := call(merchantFees, "POST", "/product-movements", h.user, uuid.NewString(), disburse); status != fiber.StatusForbidden {
+		t.Fatalf("merchant-fees posting a loan product: %d, want 403", status)
 	}
 
 	for _, c := range []struct {

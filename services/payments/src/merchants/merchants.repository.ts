@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { DbService, Queryable } from '../db/db.service';
+import { FeeTier } from './merchant-fee';
 
 export const CATEGORIES = ['UTILITIES', 'AIRTIME', 'INTERNET_TV', 'STREAMING', 'SHOPPING', 'EDUCATION', 'GOVERNMENT', 'OTHER'] as const;
 export type MerchantCategory = (typeof CATEGORIES)[number];
@@ -29,6 +30,9 @@ export interface Merchant {
   referencePattern: string;
   status: MerchantStatus;
   reviewNote: string;
+  feeTier: FeeTier;
+  /** FOUNDING's free period ends here; null for any other tier. */
+  foundingUntil: Date | null;
   createdAt: Date;
 }
 
@@ -141,6 +145,31 @@ export class MerchantsRepository {
     return rows[0] ? this.find(id, q) : null;
   }
 
+  /**
+   * Sets a merchant's fee tier. FOUNDING starts a free period of
+   * `foundingMonths` (kept as is if the merchant is already FOUNDING, so
+   * re-saving cannot extend it); any other tier clears it. Null when there is
+   * no such merchant.
+   */
+  async setTier(id: string, tier: FeeTier, foundingMonths: number, q: Queryable): Promise<Merchant | null> {
+    const { rows } = await q.query<Row>(
+      `UPDATE merchants
+          SET founding_until = CASE WHEN $2 <> 'FOUNDING' THEN NULL
+                                    WHEN fee_tier = 'FOUNDING' THEN founding_until
+                                    ELSE now() + make_interval(months => $3) END,
+              fee_tier = $2, updated_at = now()
+        WHERE id = $1 AND settlement_kind = 'WALLET' RETURNING id`,
+      [id, tier, foundingMonths],
+    );
+    return rows[0] ? this.find(id, q) : null;
+  }
+
+  /** The founding places taken: every merchant flagged FOUNDING, expired or not, until staff move it. */
+  async foundingCount(q: Queryable = this.db): Promise<number> {
+    const { rows } = await q.query<{ n: string }>(`SELECT count(*) AS n FROM merchants WHERE fee_tier = 'FOUNDING'`);
+    return Number(rows[0].n);
+  }
+
   // --- Saved merchants ----------------------------------------------------
 
   async savedFor(partyId: string): Promise<SavedMerchant[]> {
@@ -204,6 +233,8 @@ function toMerchant(row: Row): Merchant {
     referencePattern: row.reference_pattern,
     status: row.status,
     reviewNote: row.review_note,
+    feeTier: row.fee_tier,
+    foundingUntil: row.founding_until ?? null,
     createdAt: row.created_at,
   };
 }

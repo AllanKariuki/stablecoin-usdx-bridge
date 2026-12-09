@@ -253,6 +253,7 @@ var Default = Table{
 	compile("POST", "/merchants/saved", authz.PermissionPaymentsWriteOwn),
 	compile("DELETE", "/merchants/saved/:savedId", authz.PermissionPaymentsWriteOwn),
 	compile("GET", "/merchants/payments", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/merchants/payments-received", authz.PermissionMerchantsApply),
 	compile("POST", "/merchants/apply", authz.PermissionMerchantsApply),
 	compile("GET", "/merchants/mine", authz.PermissionMerchantsApply),
 	compile("GET", "/merchants/review", authz.PermissionMerchantsReview),
@@ -265,6 +266,7 @@ var Default = Table{
 	compile("POST", "/merchants/:merchantId/approve", authz.PermissionMerchantsReview),
 	compile("POST", "/merchants/:merchantId/reject", authz.PermissionMerchantsReview),
 	compile("POST", "/merchants/:merchantId/suspend", authz.PermissionMerchantsReview),
+	compile("POST", "/merchants/:merchantId/tier", authz.PermissionMerchantsReview),
 
 	// Loans (services/payments). Fixed paths precede /loans/:loanId. Underwriting
 	// is compliance's (loans:underwrite), not payments:manage:any's: whoever runs

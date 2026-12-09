@@ -4,7 +4,9 @@ import { AuditContext, AuditRequest, enqueueAuditEvent } from '@damp/nest-platfo
 import { AUDIT, SERVICE } from '../audit/audit-actions';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { DbService } from '../db/db.service';
+import { IntentsRepository } from '../intents/intents.repository';
 import { IntentsService } from '../intents/intents.service';
+import { receiptOf } from '../merchants/merchant-fee';
 import { Merchant, MerchantsRepository } from '../merchants/merchants.repository';
 import { PRICEABLE_CURRENCIES, toMoney } from '../money/money';
 import { Invoice, InvoicesRepository, isExpired } from './invoices.repository';
@@ -22,6 +24,7 @@ export class ChargesController {
     private readonly intents: IntentsService,
     private readonly db: DbService,
     private readonly config: ConfigService,
+    private readonly intentsRepo: IntentsRepository,
   ) {}
 
   @Post()
@@ -76,7 +79,11 @@ export class ChargesController {
   @Get()
   async list(@CurrentUser() partyId: string, @Param('merchantId') merchantId: string) {
     await this.owned(partyId, merchantId);
-    return { charges: (await this.repo.listForMerchant(merchantId)).map((c) => this.render(c)) };
+    const charges = await this.repo.listForMerchant(merchantId);
+    // What each paid charge cost the merchant: the settled intent carries the fee.
+    const paid = charges.flatMap((c) => (c.paidIntentId ? [c.paidIntentId] : []));
+    const receipts = new Map((paid.length ? await this.intentsRepo.findSettled(paid) : []).map((i) => [i.id, receiptOf(i)]));
+    return { charges: charges.map((c) => ({ ...this.render(c), receipt: (c.paidIntentId && receipts.get(c.paidIntentId)) || null })) };
   }
 
   /** What the till polls. */

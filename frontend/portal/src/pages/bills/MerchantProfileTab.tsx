@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { featureEnabled } from '@damp/web-shared';
 import { apiErrorMessage, type Wallet } from '@damp/web-shared/api';
-import { MERCHANT_CATEGORIES, merchantsApi, type Merchant, type MerchantCategory } from '@damp/web-shared/api/merchants';
-import { humanize, useAsync } from '@damp/web-shared/lib';
-import { Button, Callout, Card, CardHeader, DataTable, Field, Input, Select, StatusBadge } from '@damp/web-shared/ui';
+import { FEE_TIERS, MERCHANT_CATEGORIES, merchantsApi, type Merchant, type MerchantCategory } from '@damp/web-shared/api/merchants';
+import { formatDate, formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
+import { Button, Callout, Card, CardHeader, DataTable, Field, Input, MoneyText, Select, StatusBadge } from '@damp/web-shared/ui';
+import ReceiptFee from '../../components/ReceiptFee';
 import { walletOptionLabel } from '../../hooks/useWallets';
 import { walletSection } from '../../lib/currency';
 
@@ -102,6 +103,7 @@ export default function MerchantProfileTab({ wallets }: { wallets: Wallet[] }) {
       {(mine.data ?? []).filter((m) => m.settlementKind === 'WALLET').map((m) => (
         <AcceptedCurrencies key={m.id} merchant={m} wallets={wallets} onChanged={mine.reload} />
       ))}
+      {(mine.data ?? []).some((m) => m.settlementKind === 'WALLET') && <Receipts />}
     </div>
   );
 }
@@ -132,6 +134,12 @@ function AcceptedCurrencies({ merchant, wallets, onChanged }: { merchant: Mercha
     <Card>
       <CardHeader title={`${merchant.name}: accepted currencies`} description="Customers pay in any of these directly and you keep what you receive — no conversion." />
       <div className="flex flex-col gap-4">
+        {merchant.feeTier && (
+          <p className="text-sm text-muted">
+            Your plan: <span className="font-semibold text-ink">{FEE_TIERS.find((t) => t.value === merchant.feeTier)?.label}</span>
+            {merchant.feeTier === 'FOUNDING' && merchant.foundingUntil && <> · no fees until {formatDate(merchant.foundingUntil)}</>}
+          </p>
+        )}
         <ul className="grid gap-1.5 text-sm">
           {accepted.map((a) => {
             const w = wallets.find((x) => x.id === a.settlementWalletId);
@@ -160,6 +168,43 @@ function AcceptedCurrencies({ merchant, wallets, onChanged }: { merchant: Mercha
           </Button>
         </div>
       </div>
+    </Card>
+  );
+}
+
+/** What the company's merchants have received: the gross, the fee DAMP took, and what the company keeps. */
+function Receipts() {
+  const received = useAsync(() => merchantsApi.received(), []);
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader
+        title="Payments received"
+        description="Customers pay nothing to pay you. The fee is taken from what you receive, in the currency you receive it."
+      />
+      {(received.data?.totals.length ?? 0) > 0 && (
+        <p className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+          {received.data!.totals.map((t) => (
+            <span key={t.gross.currency}>
+              {t.gross.currency} total: {t.gross.display} received, {t.fee?.display ?? '—'} in fees, you keep {t.net.display}
+            </span>
+          ))}
+        </p>
+      )}
+      <DataTable
+        caption="Payments received"
+        rows={received.data?.payments}
+        loading={received.loading}
+        error={received.error ? apiErrorMessage(received.error) : undefined}
+        onRetry={received.reload}
+        rowKey={(p) => p.id}
+        empty={{ title: 'Nothing received yet', body: 'Payments to your merchants appear here once they settle.' }}
+        columns={[
+          { key: 'when', header: 'Settled', hideOnMobile: true, render: (p) => <span className="text-[13px] text-muted">{formatDateTime(p.settledAt)}</span> },
+          { key: 'for', header: 'For', render: (p) => <span className="text-ink">{p.merchantName}</span> },
+          { key: 'fee', header: 'Fee', render: (p) => <ReceiptFee receipt={p} /> },
+          { key: 'gross', header: 'Received', align: 'right', render: (p) => <MoneyText money={p.gross} /> },
+        ]}
+      />
     </Card>
   );
 }

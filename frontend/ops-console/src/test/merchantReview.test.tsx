@@ -33,7 +33,7 @@ afterEach(() => {
 
 describe('merchant review', () => {
   it('approves a pending application', async () => {
-    vi.spyOn(merchantsApi, 'review').mockResolvedValue([merchant]);
+    vi.spyOn(merchantsApi, 'review').mockResolvedValue({ merchants: [merchant], foundingPlaces: { used: 3, max: 50 } });
     const approve = vi.spyOn(merchantsApi, 'approve').mockResolvedValue({ ...merchant, status: 'APPROVED' });
     render(
       <MemoryRouter>
@@ -48,5 +48,22 @@ describe('merchant review', () => {
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(approve).toHaveBeenCalledWith('mer_1'));
+  });
+
+  it('shows the founding places used and changes a merchant\'s tier through the API', async () => {
+    const approved: Merchant = { ...merchant, status: 'APPROVED', feeTier: 'STARTER', foundingUntil: null };
+    vi.spyOn(merchantsApi, 'review').mockResolvedValue({ merchants: [approved], foundingPlaces: { used: 3, max: 50 } });
+    const setTier = vi.spyOn(merchantsApi, 'setTier').mockResolvedValue({ ...approved, feeTier: 'FOUNDING', foundingPlaces: { used: 4, max: 50 } });
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <MerchantReview />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('3 of 50 founding places used')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Fee tier for Acme Ltd'), { target: { value: 'FOUNDING' } });
+    await waitFor(() => expect(setTier).toHaveBeenCalledWith('mer_1', 'FOUNDING'));
   });
 });

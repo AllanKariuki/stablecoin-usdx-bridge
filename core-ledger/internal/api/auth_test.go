@@ -394,7 +394,7 @@ func TestAuthHoldsRoleOpensHoldRoutesOnly(t *testing.T) {
 func TestAuthProductRolesOpenProductMovementsOnly(t *testing.T) {
 	app, issuer := newAuthTestApp(t)
 
-	for _, role := range []string{roleLending, roleInsurance, roleInvestments, rolePromotions} {
+	for _, role := range []string{roleLending, roleInsurance, roleInvestments, rolePromotions, roleMerchantFees} {
 		token := issuer.SignToken(t, testAuthAudience, oidctest.Claims{
 			Azp:         "svc-payments",
 			ClientRoles: map[string][]string{authClient: {role}},

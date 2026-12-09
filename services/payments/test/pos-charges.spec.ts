@@ -30,7 +30,7 @@ function charges(m: unknown = merchant()) {
     find: jest.fn(async () => charge()),
   };
   const intents = { assertAmount: jest.fn() };
-  const c = new ChargesController(repo as never, { findApproved: jest.fn(async () => m) } as never, intents as never, db as never, config);
+  const c = new ChargesController(repo as never, { findApproved: jest.fn(async () => m) } as never, intents as never, db as never, config, {} as never);
   return { c, repo };
 }
 

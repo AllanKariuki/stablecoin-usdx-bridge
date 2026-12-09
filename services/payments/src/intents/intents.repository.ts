@@ -36,6 +36,11 @@ export interface PaymentIntent {
   conversionRef: string;
   /** The fee the ledger took on a settled withdrawal; null until one settles. */
   withdrawalFee: string | null;
+  /** The fee charged to the merchant for this receipt ('0' once decided free); null until decided. */
+  merchantFee: string | null;
+  merchantFeeBps: number | null;
+  /** Set when the ledger refused the fee; ends the retries. */
+  merchantFeeFailedReason: string | null;
 }
 
 interface IntentRow {
@@ -66,6 +71,9 @@ interface IntentRow {
   source_amount: string | null;
   conversion_ref: string;
   withdrawal_fee: string | null;
+  merchant_fee: string | null;
+  merchant_fee_bps: number | null;
+  merchant_fee_failed_reason: string | null;
 }
 
 @Injectable()
@@ -170,6 +178,73 @@ export class IntentsRepository {
       [partyId, limit],
     );
     return rows.map(toIntent);
+  }
+
+  /**
+   * What the merchants owned by `partyId` have received: settled payments into
+   * their wallets, newest first. A RAIL biller is not a receipt (nothing
+   * lands in a wallet), so only WALLET merchants appear.
+   */
+  async listReceived(partyId: string, limit = 100): Promise<PaymentIntent[]> {
+    const { rows } = await this.db.query<IntentRow>(
+      `SELECT i.* FROM payment_intents i JOIN merchants m ON m.id = i.merchant_id
+        WHERE m.party_id = $1 AND m.settlement_kind = 'WALLET' AND i.status = 'SETTLED'
+        ORDER BY i.settled_at DESC LIMIT $2`,
+      [partyId, limit],
+    );
+    return rows.map(toIntent);
+  }
+
+  /** All-time gross and fee per currency over the same receipts, for the merchant's statement total. */
+  async receivedTotals(partyId: string): Promise<Array<{ currency: string; gross: string; fee: string }>> {
+    const { rows } = await this.db.query<{ currency: string; gross: string; fee: string }>(
+      `SELECT i.currency, SUM(i.amount::numeric)::text AS gross, SUM(COALESCE(i.merchant_fee, '0')::numeric)::text AS fee
+         FROM payment_intents i JOIN merchants m ON m.id = i.merchant_id
+        WHERE m.party_id = $1 AND m.settlement_kind = 'WALLET' AND i.status = 'SETTLED'
+        GROUP BY i.currency ORDER BY i.currency`,
+      [partyId],
+    );
+    return rows;
+  }
+
+  /** The settled receipts of these intents, for the till's charge list. */
+  async findSettled(ids: string[]): Promise<PaymentIntent[]> {
+    const { rows } = await this.db.query<IntentRow>(`SELECT * FROM payment_intents WHERE id = ANY($1) AND status = 'SETTLED'`, [ids]);
+    return rows.map(toIntent);
+  }
+
+  // --- The merchant fee's work queue ---------------------------------------
+
+  /**
+   * Settled receipts into a merchant's wallet whose fee has not been decided
+   * (the migration backfills older ones, so these are all new), oldest first.
+   */
+  async feePending(limit: number): Promise<string[]> {
+    const { rows } = await this.db.query<{ id: string }>(
+      `SELECT id FROM payment_intents
+        WHERE merchant_id IS NOT NULL AND status = 'SETTLED' AND direction = 'TRANSFER'
+          AND metadata ? 'payeeWalletId' AND merchant_fee IS NULL AND merchant_fee_failed_reason IS NULL
+        ORDER BY settled_at LIMIT $1`,
+      [limit],
+    );
+    return rows.map((r) => r.id);
+  }
+
+  /** Locks one pending receipt for the transaction; null when another poller has it or it has been decided. */
+  async lockFeePending(q: Queryable, id: string): Promise<PaymentIntent | null> {
+    const { rows } = await q.query<IntentRow>(
+      `SELECT * FROM payment_intents WHERE id = $1 AND merchant_fee IS NULL AND merchant_fee_failed_reason IS NULL FOR UPDATE SKIP LOCKED`,
+      [id],
+    );
+    return rows[0] ? toIntent(rows[0]) : null;
+  }
+
+  async recordMerchantFee(q: Queryable, id: string, fee: string, bps: number): Promise<void> {
+    await q.query('UPDATE payment_intents SET merchant_fee = $2, merchant_fee_bps = $3 WHERE id = $1', [id, fee, bps]);
+  }
+
+  async recordMerchantFeeFailure(q: Queryable, id: string, reason: string): Promise<void> {
+    await q.query('UPDATE payment_intents SET merchant_fee_failed_reason = $2 WHERE id = $1', [id, reason.slice(0, 2000)]);
   }
 
   async recordRailAccepted(id: string, railRef: string, status: IntentStatus, q: Queryable = this.db): Promise<void> {
@@ -309,5 +384,8 @@ function toIntent(row: IntentRow): PaymentIntent {
     sourceAmount: row.source_amount ?? null,
     conversionRef: row.conversion_ref ?? '',
     withdrawalFee: row.withdrawal_fee ?? null,
+    merchantFee: row.merchant_fee ?? null,
+    merchantFeeBps: row.merchant_fee_bps ?? null,
+    merchantFeeFailedReason: row.merchant_fee_failed_reason ?? null,
   };
 }

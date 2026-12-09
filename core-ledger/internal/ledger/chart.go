@@ -39,6 +39,7 @@ import (
 //	  4400 Transfer fees                4400.<CCY>
 //	  4500 Loan interest income         4500.<CCY>
 //	  4600 Loan fee income              4600.<CCY>
+//	  4700 Merchant fee income          4700.<CCY>
 //	5000 Expenses
 //	  5100 On-chain gas                 5100.<CCY>
 //	  5200 Bank charges                 5200.<CCY>
@@ -67,13 +68,14 @@ const (
 	GLEquity   = "3000"
 	GLRetained = "3100"
 
-	GLRevenue      = "4000"
-	GLIssuanceHd   = "4100"
-	GLRedemptionHd = "4200"
-	GLFxSpreadHd   = "4300"
-	GLTransferHd   = "4400"
-	GLLoanInterHd  = "4500"
-	GLLoanFeesHd   = "4600"
+	GLRevenue       = "4000"
+	GLIssuanceHd    = "4100"
+	GLRedemptionHd  = "4200"
+	GLFxSpreadHd    = "4300"
+	GLTransferHd    = "4400"
+	GLLoanInterHd   = "4500"
+	GLLoanFeesHd    = "4600"
+	GLMerchantFeeHd = "4700"
 
 	GLExpenses    = "5000"
 	GLGasHd       = "5100"
@@ -100,6 +102,7 @@ func GLLoanInterest(ccy string) string      { return GLLoanInterHd + "." + ccy }
 func GLLoanFees(ccy string) string          { return GLLoanFeesHd + "." + ccy }
 func GLLoanLosses(ccy string) string        { return GLLoanLossHd + "." + ccy }
 func GLPromotions(ccy string) string        { return GLPromoHd + "." + ccy }
+func GLMerchantFees(ccy string) string      { return GLMerchantFeeHd + "." + ccy }
 func GLIssuanceFee(ccy string) string       { return GLIssuanceHd + "." + ccy }
 func GLRedemptionFee(ccy string) string     { return GLRedemptionHd + "." + ccy }
 func GLFxSpread(ccy string) string          { return GLFxSpreadHd + "." + ccy }
@@ -179,6 +182,8 @@ var baseChart = []accountSpec{
 
 	{code: GLLoanInterHd, name: "Loan interest income", parent: GLRevenue, typ: REVENUE, usage: UsageHeader},
 	{code: GLLoanFeesHd, name: "Loan fee income", parent: GLRevenue, typ: REVENUE, usage: UsageHeader},
+	{code: GLMerchantFeeHd, name: "Merchant fee income", parent: GLRevenue, typ: REVENUE, usage: UsageHeader,
+		desc: "What a merchant pays to be paid (founder/pricing.md). Moves only through MERCHANT_FEE."},
 
 	{code: GLExpenses, name: "Expenses", typ: EXPENSE, usage: UsageHeader},
 	{code: GLGasHd, name: "On-chain gas", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
@@ -215,6 +220,8 @@ func perCurrencyChart(c Currency) []accountSpec {
 		{code: GLLoanInterest(c.Code), name: "Loan interest income — " + c.Code, parent: GLLoanInterHd,
 			typ: REVENUE, currency: c.Code, usage: UsageDetail},
 		{code: GLLoanFees(c.Code), name: "Loan fee income — " + c.Code, parent: GLLoanFeesHd,
+			typ: REVENUE, currency: c.Code, usage: UsageDetail},
+		{code: GLMerchantFees(c.Code), name: "Merchant fee income — " + c.Code, parent: GLMerchantFeeHd,
 			typ: REVENUE, currency: c.Code, usage: UsageDetail},
 		{code: GLLoanLosses(c.Code), name: "Loan losses — " + c.Code, parent: GLLoanLossHd,
 			typ: EXPENSE, currency: c.Code, usage: UsageDetail},
