@@ -1,28 +1,18 @@
-# Board brief: DAMP / USD-X
+# Board brief v2: DAMP
 
-(Self-contained: the board members cannot see any other conversation.)
+(Self-contained: board members cannot see any other conversation.)
 
 ## The idea
-- **What it is:** a Kenya-first custodial money app. One account holds Kenyan shillings (KES), USD, EUR, GBP, crypto (BTC, ETH, SOL) and USD-X, a USD stablecoin the company issues itself on Ethereum and Solana, backed 1:1 by reserves with published attestations.
-- **Target customer (founder's choice):** mass-market Kenyan consumers. Companies and merchants are secondary.
-- **Pricing:** undecided. Every fee in the built system is currently 0 (issuance, redemption, transfer, withdrawal). There is an FX spread on conversions. The founder wants a pricing model recommended.
-- **Budget and runway:** unknown.
-- **Stage:** the software is largely built by a small team but has never run live. No customers, no revenue, no licence yet. The founder has explicitly chosen "real money with regulatory intent", not demo grade.
+- **What it is:** a Kenya-first custodial money app. One account holds KES, USD and crypto (BTC, ETH, SOL) and USD-X (a USD token the company issues, backed 1:1 by reserves with published attestations). **Users pay directly in whichever currency they hold:** to friends, merchants (QR/point of sale), billers, invoices and payment requests. If payer and payee hold different currencies, the app can convert at a quoted rate, but conversion is an optional feature, not required to pay. A merchant can accept KES, USD or crypto and keep what it receives.
+- **Target customer:** mass-market Kenyan consumers who use M-Pesa daily, especially the subset who already hold dollars or crypto and today must cash out through P2P or exchanges before spending. Merchants are the second side of the network.
+- **Pricing:** undecided; fees are configurable. A previous review priced a 1% conversion fee; the founder says conversion is not the core.
+- **Budget and runway:** unknown. **Stage:** largely built, never run live, no customers, no revenue, no licence. The founder chose "real money with regulatory intent".
 
-## What is already built (feature list)
-- Multi-currency custodial wallets (fiat + crypto + USD-X); no external crypto deposits/withdrawals yet (crypto is acquired by converting fiat inside the app).
-- Pay anyone in any currency; the payer picks any wallet and the payee receives in their own currency at a quoted rate, converted atomically.
-- Deposits and withdrawals via M-Pesa and banks.
-- Invoices, payment requests with links/QR, merchant QR/point-of-sale, scan-to-pay.
-- Bill pay to billers (utilities, airtime, TV, streaming), saved merchants, subscriptions.
-- Scheduled and recurring payments.
-- Crypto limit/stop orders and price charts.
-- Budgets, spend categories, savings goals, insights.
-- Loans with an internal credit score, staff underwriting (dual approval above a threshold), repayment schedules.
-- Micro-insurance (device, hospital cash, travel, life, home, motor) with premiums and claims.
-- Investments (stocks, bonds, funds) planned next.
-- Staff ops console: KYC review, compliance alerts and cases, reserve reconciliation, treasury exposure, maker-checker approvals, audit trail, support tickets.
+## Built already
+Multi-currency custodial wallets; pay-anyone in any held currency (with optional auto-convert); M-Pesa and bank deposits/withdrawals; invoices, payment requests with links/QR, merchant QR/POS and scan-to-pay; bill pay; scheduled payments; crypto limit/stop orders; budgets and savings goals; loans; micro-insurance; an ops console (KYC, compliance, reserve reconciliation, treasury, maker-checker, audit, support). Feature switches allow launching with a subset.
 
 ## Context a stranger needs
-- Kenya's dominant money rail is M-Pesa (mobile money). Any consumer money app competes with it and also depends on it.
-- In Kenya, holding customer money, issuing a stablecoin, lending, insurance and investments are each regulated activities; the founder has no licences yet.
+- M-Pesa is Kenya's dominant money rail; every consumer money app competes with and depends on it.
+- Holding customer money, issuing a token, offering crypto custody (VASP regime, 2026 regulations; reportedly no VASP licences issued as of late Nov 2026), lending, insurance and investments are separately regulated in Kenya; the company holds no licence yet.
+- A prior simulated buyer panel on a "dollar savings account" pitch: 0/20 buys, then 1/20 after adding trust features. 19/20 cited trust (no licence, fear of money getting stuck); later "need" rose (low earners have no surplus to hold). The one buyer already bought USDT on Binance P2P.
+- Competitor research found Grey (USD accounts with M-Pesa in/out, about 1% plus $0.50, and a card for spending the USD balance), Chipper Cash (cards), M-Pesa GlobalPay (a card that spends KES at a 3.5% markup), and Binance P2P / Yellow Card for USDT. The research did not look for, and did not find, a Kenyan app where local merchants and billers accept and keep crypto or dollars directly. Treat that as unverified.

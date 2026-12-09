@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I earn and spend shillings, so why would I hold dollars? My emergency fund is on M-Pesa and M-Shwari and it works fine. I would not install a new app for this.",
+  "objection": "Paying 1% each way just to hold dollars I will never spend, and it is not even open yet. I do not know this company or if my money is safe.",
+  "would_change_my_mind": "If it worked right inside M-Pesa with no new app, and I saw a few people I know use it and get their money back fast.",
+  "price_too_cheap": 0.2,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

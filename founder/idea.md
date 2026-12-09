@@ -1,7 +1,8 @@
-# DAMP (working name; the stablecoin is USD-X)
+# DAMP (working name)
 
-- What it is: a Kenya-first, licensed-intent custodial money app where one account holds Kenyan shillings, major fiat currencies and crypto, and pays anyone in any currency with automatic conversion.
-- Who it is for: mass-market Kenyan consumers. The same app runs bills, savings, loans and insurance for everyday people, not just crypto users. Companies and merchants are a secondary audience (invoices, QR/POS).
-- What it sells, at what price: holding and moving money (KES, USD, EUR, GBP, BTC, ETH, SOL and USD-X, a platform-issued USD stablecoin backed 1:1 by reserves) plus add-on financial products (loans, micro-insurance, investments). Pricing is undecided: every fee in the system is currently set to 0, and the founder wants the pack to recommend a model.
-- Where and how: Kenya, delivered as a web app (portal) with M-Pesa and bank rails for deposits and withdrawals, and an internal ops console for compliance, treasury and audit. How customers will find it is not decided.
-- Budget and constraints: budget and runway unknown; a small technical team; the software is largely built but has never been run live and has no customers or revenue. The founder has decided the target bar is real money with regulatory intent (not a demo), so licensing, KYC, reserves and reconciliation are in scope.
+- What it is: a Kenya-first, licensed-intent custodial money app where one account holds Kenyan shillings, US dollars and crypto (BTC, ETH, SOL, plus USD-X, a reserve-backed dollar token), and you **pay directly in whichever of them you hold**: to people, merchants, billers, invoices and QR tills. Conversion between currencies is an optional feature, not a step in paying.
+- Who it is for: mass-market Kenyan adults who use M-Pesa daily, plus the growing group who already hold dollars or crypto and today must cash out to KES through P2P or exchanges before they can spend. Merchants and companies are the second side: they can accept KES, USD or crypto and keep what they receive.
+- What it sells, at what price: undecided. Fees in the system are configurable; the founder wants the pack to recommend the model now that payments don't require conversion.
+- Where and how: Kenya; a web app with M-Pesa and bank rails for KES in and out; an ops console for compliance, treasury and audit.
+- Budget and constraints: budget and runway unknown; small technical team; software largely built, never run live, no customers or revenue, no licence. The founder has decided the bar is real money with regulatory intent.
+- Changed since the first review (founder/v1/): the first review assumed revenue from a 1% conversion fee on a "dollar account". The founder corrected the premise: paying in crypto, dollars or shillings directly is the core; conversion is just a feature.

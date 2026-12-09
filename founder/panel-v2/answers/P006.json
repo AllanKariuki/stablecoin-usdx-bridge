@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "It sounds like crypto and I know someone who lost money on one of these apps. M-Pesa and M-Shwari already work for me, so I don't need another app.",
+  "objection": "Dollars on an app I have never heard of. If it goes wrong, who gives me my money back? I have seen what happens to people who trust these things.",
+  "would_change_my_mind": "It is licensed by the Central Bank and open, and someone I know uses it and has taken money out to M-Pesa without trouble. Then I would try KES 100.",
+  "price_too_cheap": 0.2,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I already hold my savings on M-Pesa and I don't have a real need for dollars in a normal week. It isn't even open yet, and another app wanting my ID and selfie makes me hesitate.",
+  "objection": "Is my data safe? A new app with my ID and selfie, and I only have their word that the reserves are really there.",
+  "would_change_my_mind": "The CBK licence actually granted, plus people I know using it for months with no problems, and the 1% fee being the only charge.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

@@ -1,0 +1,102 @@
+{
+ "n": 20,
+ "seed": 101021,
+ "customer": {
+  "business": "DAMP: a dollar account for everyday Kenyans (save in dollars, spend in shillings via M-Pesa)",
+  "target": "Mass-market Kenyan adults, 20 to 45, who already use M-Pesa daily and keep some savings on their phone",
+  "where": "Kenya (Nairobi, Mombasa, Kisumu and towns), on a smartphone",
+  "age": [
+   20,
+   45
+  ],
+  "segments": [
+   {
+    "name": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+    "share": 0.35,
+    "income": [
+     10000,
+     30000
+    ]
+   },
+   {
+    "name": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+    "share": 0.35,
+    "income": [
+     30000,
+     80000
+    ]
+   },
+   {
+    "name": "Urban professional or freelancer, income in KES per month",
+    "share": 0.2,
+    "income": [
+     80000,
+     250000
+    ]
+   },
+   {
+    "name": "Receives money from family abroad, income in KES per month",
+    "share": 0.1,
+    "income": [
+     15000,
+     60000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "M-Pesa loyalist",
+    "share": 0.25,
+    "how": "Does everything on M-Pesa, uses M-Shwari or Fuliza, rarely installs new money apps."
+   },
+   {
+    "name": "Chama saver",
+    "share": 0.15,
+    "how": "Saves through a chama or SACCO and trusts people more than apps."
+   },
+   {
+    "name": "Burned before",
+    "share": 0.15,
+    "how": "Lost money or had funds stuck on an app or pyramid scheme and is now very cautious."
+   },
+   {
+    "name": "Deal and fee watcher",
+    "share": 0.15,
+    "how": "Compares M-Pesa charges and avoids anything with hidden fees."
+   },
+   {
+    "name": "Crypto curious",
+    "share": 0.1,
+    "how": "Has bought USDT on Binance P2P or watched YouTube about dollars and crypto."
+   },
+   {
+    "name": "Asks friends first",
+    "share": 0.1,
+    "how": "Only tries an app after a friend or family member vouches for it."
+   },
+   {
+    "name": "Reads every review",
+    "share": 0.1,
+    "how": "Checks Play Store ratings and complaints before signing up."
+   }
+  ],
+  "objections": [
+   "What if my money gets stuck and I can't withdraw to M-Pesa?",
+   "Is this licensed by the Central Bank of Kenya?",
+   "Why do I need dollars when I earn and spend shillings?",
+   "The conversion fee eats my small savings",
+   "Another app asking for my ID and selfie, is my data safe?",
+   "M-Shwari and Ziidi already pay interest, why move?",
+   "Sounds like crypto, crypto is a scam"
+  ],
+  "habits": [
+   "you watch the shilling rate on the news when prices go up",
+   "you send money home to your parents every month",
+   "you keep a small emergency fund on M-Pesa",
+   "you buy airtime and pay KPLC tokens on your phone",
+   "you heard about someone who lost money on a crypto app",
+   "you get paid at the end of the month and it is gone by the 15th"
+  ]
+ },
+ "pitch": "DAMP: dollars you can always get back to M-Pesa.\nDAMP opens only after the Central Bank of Kenya grants its licence; until then you can join the waitlist, and nothing is charged.\nTop up from M-Pesa and your money is held in US dollars, backed one-to-one by reserves kept at a licensed Kenyan bank, with the balance published daily on a public page anyone can check.\nPrice: a single 1% fee when you convert between dollars and shillings, shown before you confirm. Top-up and withdrawal to M-Pesa are free.\nWithdrawal promise: if a withdrawal to M-Pesa has not arrived within 30 minutes, we refund the fee and add KES 100 to your account.\nTry it small first: your first round trip (top up KES 100, convert, withdraw) costs nothing, and waitlist members convert their first $100 free in the first 60 days.\nReal people on a Kenyan phone line and WhatsApp, 7am to 10pm. Free to open with your national ID and a selfie, checked once."
+}

@@ -16,12 +16,13 @@ Alternatives, only if the trademark check fails: **Rudi** (Swahili "return", whi
 
 ## Promise, tagline, voice
 
-- **Promise:** *Your money always comes back to M-Pesa.*
-- **Taglines:** "Dollars you can always get back." · "Watch it come back." · "Licensed. Reserved. Returnable."
+- **Promise (v2):** *Pay with what you hold.* Shillings, dollars or crypto, straight to people, shops and bills. *(v1 was "Your money always comes back to M-Pesa". That line stays as the withdrawal promise.)*
+- **Taglines (v2):** "Pay with what you hold." · "Send free. Pay anywhere on DAMP." · "Your dollars, spent here."
+- **Taglines (v1):** "Dollars you can always get back." · "Watch it come back." · "Licensed. Reserved. Returnable."
 - **Voice:**
   - **Plain.** Do: "1% to convert." Don't: "competitive FX pricing".
   - **Accountable.** Do: "If it's late, we pay you." Don't: "we strive to process promptly".
-  - **Kenyan.** Do: shillings, M-Pesa, chama. Don't: "fiat on-ramp", "stablecoin", "USD-X".
+  - **Kenyan.** Do: shillings, M-Pesa, chama. Don't: "fiat on-ramp", "stablecoin", "USD-X". **v2:** don't lead with "crypto" to the mass market (v3 panel); say "dollars". Show crypto to people who opt in.
 - **Before → after** (from pitch v1): "your money is held in US dollars, backed one-to-one by reserves we publish every month" → "We hold your dollars at a licensed Kenyan bank. Check the balance any day."
 
 ## The look (keep the existing system)

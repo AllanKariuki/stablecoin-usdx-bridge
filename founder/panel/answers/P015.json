@@ -2,12 +2,12 @@
   "id": "P015",
   "buys": false,
   "purchases_first_month": 0,
-  "reason_code": "trust",
-  "reason": "Dollars on my phone sounds like crypto to me, and I have never heard of this DAMP. M-Pesa and Fuliza already do what I need and my money is gone by the 15th anyway, so I have nothing to hold in dollars.",
-  "objection": "Sounds like crypto, and crypto is a scam. They are not even licensed yet, so why would I put my money there?",
-  "would_change_my_mind": "The CBK licence is granted and people I know already use it and withdraw to M-Pesa without trouble.",
-  "price_too_cheap": 0.2,
+  "reason_code": "habit",
+  "reason": "M-Pesa already does everything I need and I'm broke by the 15th anyway, so I have no dollars or crypto to keep. The crypto word makes me nervous and I don't install new money apps.",
+  "objection": "It sounds like crypto and crypto is a scam. I'd have to trust a new app with my money when M-Pesa already works and I don't need dollars.",
+  "would_change_my_mind": "If it worked entirely inside M-Pesa with only shillings, and a friend I trust had used it for months without losing money.",
+  "price_too_cheap": 0.1,
   "price_cheap": 0.5,
-  "price_expensive": 1.5,
+  "price_expensive": 2,
   "price_too_expensive": 3
 }

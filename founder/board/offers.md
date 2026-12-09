@@ -1,30 +1,27 @@
 # Offers lens
-Score: 3/10 | Vote: FUND IF
+Score: 3/10 | Vote: PASS
 
 ## What is strong
-- The market pain is real in principle. Kenyan consumers live with M-Pesa's limits on holding foreign currency and on cross-currency payments, so "one account, pay anyone in any currency" targets a genuine gap. The market is mass-market, so reach is possible, but whether the pain is massive and whether buyers will pay for it are untested (see questions).
-- A concrete, demonstrable mechanic: the payer picks any wallet and the payee receives in their own currency at a quoted rate. That is a clear outcome a buyer can understand in one sentence.
-- Zero fees today leaves room to price later, and the FX spread is already a revenue line that rides on usage rather than a subscription ask.
-- The founder chose "real money with regulatory intent", which makes a guarantee and trust claims (reserves, attestations) possible rather than fake.
+- The pain is real for a narrow group: people who already hold dollars or crypto and must cash out through P2P or exchanges before they can spend. They have proven they will act (one buyer already uses Binance P2P).
+- The market is reachable in principle: M-Pesa is used daily, so the audience is already in the habit of mobile money.
+- Paying directly in the held currency, with merchants keeping what they receive, would remove a step (cash-out) for the buyer. This is a real effort reduction, if it works.
+- The product is largely built, so the cost to test an offer is low.
 
 ## What would kill it (the top 3, most dangerous first)
-1. **No offer, only a feature list.** The brief lists about a dozen product areas (loans, insurance, investments, bills, budgets, trading) and no single dream outcome for a single buyer. Value equation: the outcome is vague, likelihood has no proof (nothing has run live, no customers), time-to-result and effort are unknown. A bundle of everything is the usual way this lens sees offers fail.
-2. **Zero licences and a market where trust is the product.** Holding customer money, issuing a stablecoin, lending, insurance and investments are each regulated. A buyer handing over savings needs belief in likelihood, and the company has no licence and no live track record. Without one, there is no honest guarantee to put in front of them, and the launch may be blocked outright.
-3. **Competing with and depending on M-Pesa, with nothing to separate on except price.** Every fee is 0, which is a commodity position and is not sustainable as a business. Whether buyers will pay enough, and for what, is unknown. If the only edge is cheaper, a larger rival can match it.
+1. **Likelihood of the outcome is near zero in the buyer's mind.** The prior panel gave 0/20, then 1/20 buys, and 19/20 cited trust: no licence, fear of money getting stuck. The founder is asking people to hand custody of their money to an unlicensed company. Features do not fix a belief problem. No proof, no guarantee, no licence means the value equation collapses on likelihood.
+2. **The market is weak on money.** The panel said low earners have no surplus to hold. The subset who hold dollars or crypto is small and already served by Grey, Binance P2P and Yellow Card. Without a clear, proven pain with money behind it, a good offer cannot rescue it.
+3. **The headline offer is unproven and two-sided.** "Merchants accept and keep crypto or dollars" only works if merchants and payers both show up. Competitor research did not look for this, so the gap is unverified. A merchant gains little unless customers pay this way, and customers gain little unless merchants accept it. Nothing in the brief says why either side moves first. The fallback, a dollar account, is a price comparison with Grey (about 1% plus $0.50), which is commodity competition.
 
 ## The questions I would ask the founder
-- Who exactly is the first buyer: which person, with what income, holding which foreign currency, for what reason today? What do they do now, and what does it cost them?
-- What is the single result they get, and how fast? Could you state it in one sentence without listing features?
-- Why would they believe it works before there is any live track record? What proof can you show?
-- What is the guarantee, and can the CFO afford it?
-- How will the first 100 customers be reached, and at what cost? (Acquisition cost is an open question; nobody has a number.)
-- What share of target buyers hold or need foreign currency at all? (Market size is an open question.)
-- Which one of loans, insurance, investments, trading earns the buyer's first payment, and which can wait?
-- Could you double the price and still be the obvious choice? What is the price you would test first?
+- Name ten real people who hold dollars or crypto and would move money to you this month. Who are they, and what do they hold? (Open question: no count exists.)
+- What would make a buyer feel safe: a licence, a bank safeguarding partner, a refund guarantee? Which of these can you actually get, and by when?
+- Which merchants or billers have said, in writing, that they want to keep dollars or crypto? How many?
+- What is the one sentence a buyer hears, and what result do they get in the first week?
+- What does it cost you to deliver a guarantee on stuck funds? (Open question: no budget or runway is known.)
+- If conversion is not the core, how do you make money, and at what price? (Open question: pricing is undecided.)
 
 ## If FUND IF: the conditions
-1. Name one buyer and one outcome, written in one sentence, and cut or defer everything not needed to deliver it.
-2. Show real buyer proof before more building: a waitlist or pre-sale at a real price, with a number against it.
-3. A clear licensing path with a named regulator route and timeline for the first launched activity, before any customer money moves.
-4. A price model that earns revenue (for example FX spread and fees) and is not zero, with the CFO showing unit economics.
-5. A guarantee the company can honestly afford, tied to the reserves and attestations already planned.
+Not applicable, the vote is PASS. What would change the vote to FUND IF:
+- A licence, or a licensed partner holding the money, so trust is no longer the blocker.
+- Evidence from real pre-sales (not a simulated panel) of paying buyers in the dollar-or-crypto subset.
+- A tested offer for one side first, for example merchants who already hold dollars, with a named guarantee on withdrawals.

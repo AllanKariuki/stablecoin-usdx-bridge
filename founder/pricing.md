@@ -1,42 +1,44 @@
-# Pricing: DAMP dollar account
+# Pricing v2: pay with what you hold
 
-Units: every "price" here is the **fee in percent of the amount converted** between USD and KES. The panel tool prints `$`, but the answers are percentages ([pricing-curve.md](pricing-curve.md)).
+v1 priced a 1% conversion fee as the business. The founder corrected the premise: **paying directly in KES, USD or crypto is the core, and conversion is optional.** So the money comes from payments, mostly the merchant side, not from converting. v1 is in [v1/pricing.md](v1/pricing.md).
 
-## 1. The price: 1% to convert; free to hold; no DAMP fee on M-Pesa top-ups or withdrawals (M-Pesa's own charge applies)
+## 1. The price list
 
-> **Revised after `/founder-cfo`:** absorbing M-Pesa's charges took KES 35 of every KES 64.50, so they are passed through at cost. The first round trip and the launch $100 stay free as time-boxed promotions. See [cfo.md](cfo.md).
+| who | what | price | why |
+|---|---|---|---|
+| Customer | Hold any currency | free | "Holding should cost nothing" (v1 panel) |
+| Customer | Pay a person on DAMP, in any held currency | **free** | The v3 panel's one new switching reason: "sending money cost clearly less than M-Pesa". Internal transfers cost DAMP almost nothing. |
+| Customer | Pay a bill or a shop on DAMP | free | The merchant pays (below) |
+| Customer | Convert between currencies (optional) | **1%**, shown before confirm | Unchanged. v3 panel acceptable range **0.11%–2.0%**, bargain at a median 0.5% ([pricing-curve.md](pricing-curve.md)) |
+| Customer | M-Pesa top-up / withdrawal / pay an M-Pesa number | M-Pesa's own charge, at cost | CFO v1: absorbing it ate the margin |
+| Merchant | Receive a payment, in any currency, and keep it | **free up to KES 500 equivalent; 0.5% above; capped at KES 200 equivalent** | Just under Lipa na M-Pesa Buy Goods (free ≤ KES 500, 0.55%, cap KES 200, from 7 Aug 2026; [competitors-v2.md](competitors-v2.md)). DAMP doesn't win on price; it wins on "keep USD or crypto, no cash-out". Above about 1% it would compete with cards instead. |
+| Merchant | Convert what was received (optional) | 1% | Same as customers |
 
-- **Buyers (simulated, 19 complete answers):** acceptable range **0.21% to 2.0%**, bargain at a median 0.5%, "getting expensive" at a median 1.5%. 1% sits mid-range, below the point where buyers start to resist.
-- **Competitors** ([competitors.md](competitors.md), n = 3 primary prices, weak): Grey 1% + $0.50 per M-Pesa withdrawal (the lowest), Payoneer 1.2%–4%, M-Pesa GlobalPay 3.5% markup on spend. At 1% with a free withdrawal, DAMP is the cheapest verified option for a small cash-out. On a $20 withdrawal, Grey's $0.50 fee alone is 2.5%.
-- **Margin (cfo.md, estimates):** with M-Pesa charges passed through, a USD 50 conversion leaves KES 49.50 (77%) and break-even is 2,021 conversions a day. Absorbing them would have left KES 14.50 (22%). The "free withdrawal" competitor comparison above applies only to the promotional first round trip.
-- **Price was not the objection.** 19 of 20 passed on trust and 1 on need. Cutting the fee won't move the buy rate; licence and withdrawal proof will (see [panel results](panel/results.md)).
+## 2. The ladder (merchant side)
 
-## 2. The ladder
+| rung | price | for |
+|---|---|---|
+| Starter | the merchant fee above | any shop with a DAMP QR |
+| Business | 0.4%, same cap, plus invoices, scheduled billing, team logins | merchants above KES 1M/month |
+| Founding merchants | **0% for 6 months**, then Starter | the first 50 merchants recruited for the pilot (launch.md). True scarcity: the pilot is capped. |
 
-| rung | price | who | reason to step up |
-| --- | --- | --- | --- |
-| Standard | 1% per conversion, free M-Pesa in and out | everyone | default |
-| Regular | 0.75% on conversions above $500 in a calendar month | salaried and freelancers converting monthly | rewards volume; the panel's professionals moved larger sums |
-| Business | 0.5% plus invoicing and QR checkout | companies and merchants (later) | only once business features return |
+## 3. Opening offers (time-boxed, server-enforced)
 
-No subscription rung: the panel's lowest-income buyers ("broke by the 15th") reject fixed monthly fees, and holding should cost nothing.
+- The first round trip is free (built in #74).
+- The first USD 100 converted at 0% within a party's first 60 days (built in #74).
+- Founding merchants: 0% merchant fee for 6 months (to build with the merchant fee).
 
-## 3. The opening offer
+## 4. Margin (cfo.md, estimates)
 
-**Waitlist members convert their first $100 free during the first 60 days after launch.** The offer is bounded by amount and date, so it doesn't train people to wait. It is tied to the trust problem: a small, free first round trip (top up, convert, withdraw to M-Pesa) is exactly the "I got my money out" proof every panel no asked for.
+A typical active customer-month earns KES 77.25: KES 45 from merchant fees and KES 32.25 from optional conversion. Free P2P costs about nothing. After variable costs, KES 58.80 (76%) is left. Merchant payments, not conversion, are the bigger line.
 
-## 4. What to test with real buyers
+## 5. What to test with real buyers
 
-- **0.75% vs 1.25%** on two otherwise identical waitlist landing pages. Measure sign-up rate and, after launch, conversion volume per user.
-- **"Free withdrawals to M-Pesa" vs "KES 30 per withdrawal, 0.75% to convert."** Tests whether buyers notice withdrawal fees more than conversion fees, as the Grey reviews suggest.
+- **Merchant fee:** 0.5% vs 0.3% with founding merchants in the pilot. Measure sign-up and the share of sales taken through DAMP.
+- **Free P2P as the headline vs "pay with dollars"** on two waitlist landing pages. v3 suggests free sending moves mass-market buyers and "dollars/crypto" moves holders.
 
-## 5. The panel's price objections (verbatim, for marketing)
+## 6. Price objections (v3, verbatim; research, not ad copy)
 
-Price was a minor theme. These were the only cost remarks:
-- "I am broke by the 15th, so I am not parking my salary in an app that is not licensed yet. The 1% fee looks fine, but I would wait and see who else uses it first." (P001)
-- The conversion fee "eats her small savings", raised as a main objection by low-income savers (P005, P019).
-- "A CBK licence, plenty of good Play Store reviews from real people, and proof it pays me more than M-Shwari or Ziidi." Interest is the competing price, not the fee.
-
-## Open question for the offer and CFO
-
-Buyers compare against M-Shwari and Ziidi, which **pay** them. The reserves backing USD-X can earn treasury-bill yield. Whether part of that yield can be shared with holders (and whether a licence allows it) is the biggest pricing lever left, and is for `/founder-offer` and `/founder-cfo`.
+- "If I could pay with it at my usual shops and sending money cost clearly less than M-Pesa, and a neighbour I know had already used it." (P011)
+- "The 1% conversion fee takes from small savings." (P019; conversion is now optional, which answers this)
+- "Proof that it pays more than M-Shwari or Ziidi on my shillings." Interest is still the competing "price" for savers.

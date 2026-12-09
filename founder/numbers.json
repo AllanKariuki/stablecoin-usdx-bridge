@@ -1,15 +1,19 @@
 {
-  "business": "DAMP Get-It-Back Dollar Account (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)",
-  "unit": "conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)",
-  "price": 64.5,
+  "business": "DAMP v2: pay with what you hold (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)",
+  "unit": "active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months",
+  "price": 77.25,
   "variable": [
     {
-      "label": "FX hedging / liquidity cost ~0.2% (estimate)",
-      "cost": 13
+      "label": "FX hedging on conversions ~0.2% of converted (estimate)",
+      "cost": 6.45
     },
     {
-      "label": "Withdrawal promise payouts: KES 100 x 2% late (estimate)",
+      "label": "Withdrawal promise payouts (estimate)",
       "cost": 2
+    },
+    {
+      "label": "Per-customer KYC/SMS/support amortised (estimate)",
+      "cost": 10
     }
   ],
   "fixed_monthly": [
@@ -41,20 +45,20 @@
     }
   ],
   "days_per_month": 30,
-  "capacity_per_day": 100000,
-  "plan_per_day": 3000,
+  "capacity_per_day": 1000000,
+  "plan_per_day": 2000.0,
   "ramp_per_day": [
-    30,
-    80,
-    150,
-    250,
-    400,
-    600,
-    850,
-    1100,
-    1400,
-    1800,
-    2300,
-    3000
+    10.0,
+    26.67,
+    50.0,
+    83.33,
+    133.33,
+    200.0,
+    300.0,
+    433.33,
+    600.0,
+    866.67,
+    1333.33,
+    2000.0
   ]
 }

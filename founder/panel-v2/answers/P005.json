@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I don't put my money in an app nobody I know has used, and this one isn't even open until the licence comes. I might put my name on the waitlist, but I'm not converting anything this month.",
+  "objection": "Every conversion costs me 1%, and with my small savings that adds up each time I go dollars to shillings and back. I also don't know anyone who has got their money out of it.",
+  "would_change_my_mind": "A friend or relative I trust tells me they used it, and the money came back to M-Pesa on time.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 2.5
+}

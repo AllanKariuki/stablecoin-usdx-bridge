@@ -1,6 +1,6 @@
 # Buyer panel: DAMP: a dollar account for everyday Kenyans (save in dollars, spend in shillings via M-Pesa)
 
-**1 buy · 19 pass** (5% buy) out of 20 simulated buyers. Seed 101021, so the same cards can be dealt again.
+**0 buy · 20 pass** (0% buy) out of 20 simulated buyers. Seed 101021, so the same cards can be dealt again.
 
 These are simulated buyers, not customers. Use this to find objections and weak spots, then confirm the big ones with real people before you spend.
 
@@ -8,28 +8,28 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| Urban professional or freelancer, income in KES per month | 4 | 25%  (thin) |
 | Salaried lower-middle (teacher, clerk, shop staff), income in KES per month | 7 | 0%  (thin) |
 | Informal or hustle earner (boda, mama mboga, casual work), income in KES per month | 7 | 0%  (thin) |
 | Receives money from family abroad, income in KES per month | 2 | 0%  (thin) |
+| Urban professional or freelancer, income in KES per month | 4 | 0%  (thin) |
 
 ## By buying behaviour
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| Crypto curious | 2 | 50%  (thin) |
 | Deal and fee watcher | 3 | 0%  (thin) |
 | Reads every review | 2 | 0%  (thin) |
 | Asks friends first | 2 | 0%  (thin) |
 | M-Pesa loyalist | 5 | 0%  (thin) |
 | Burned before | 3 | 0%  (thin) |
 | Chama saver | 3 | 0%  (thin) |
+| Crypto curious | 2 | 0%  (thin) |
 
 ## By income
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| $58,000 and up | 7 | 14%  (thin) |
+| $58,000 and up | 7 | 0%  (thin) |
 | $26,000 to $58,000 | 7 | 0%  (thin) |
 | under $26,000 | 6 | 0%  (thin) |
 
@@ -37,30 +37,29 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 
 | reason | buyers | in their words |
 | --- | ---: | --- |
-| trust | 14 | "It is not even open yet, and I know someone who lost money on a crypto app. I might join the waitlist since it costs nothing, but I am not moving my savings into dollars on an app I cannot use or trust yet." (P002) · "It is not even open yet and I see no Play Store reviews to read, so I have nothing to judge it by. My pay is gone by the 15th, I am not parking money in an app I cannot check yet." (P003) |
-| need | 5 | "My salary is in shillings and it is finished by the 15th, so I have no dollars to hold. I might put my name on the waitlist since it is free, but I would not actually top up." (P001) · "I earn in shillings and it is finished by the 15th, so I am not holding dollars. M-Shwari already gives me a little interest, why would I move to something that is not even open yet?" (P004) |
+| trust | 16 | "I can't even use it yet, it's just a waitlist, and my money is gone by the 15th so I don't have dollars or crypto sitting around. M-Pesa already works for me and I'd have to trust a new app with my ID and selfie first." (P001) · "I only use M-Pesa and I have no dollars or crypto, so I don't need this today. It isn't licensed yet and I know someone who lost money on a crypto app, so I'd wait and watch." (P002) |
+| need | 2 | "I earn and spend shillings and everything already works on M-Pesa, so I don't see why I'd hold dollars or crypto. It's not even open yet, so I'm not installing another money app for that." (P011) · "I earn and spend shillings, so I have no reason to hold dollars or crypto. I have lost money on an app before, and this isn't even open yet, so I won't put my savings on it." (P020) |
+| habit | 1 | "M-Pesa already does everything I need and I'm broke by the 15th anyway, so I have no dollars or crypto to keep. The crypto word makes me nervous and I don't install new money apps." (P015) |
+| timing | 1 | "It is not open yet, so there is nothing to buy; I would maybe join the waitlist. I already move shillings to USDT on Binance P2P and M-Pesa works fine, so I would only switch once it is live and proven." (P018) |
 
 ## Why they buy
 
 | reason | buyers | in their words |
 | --- | ---: | --- |
-| need | 1 | "I already buy USDT on Binance P2P and the spreads and scam risk annoy me, so dollars held at a licensed bank that I can pull back to M-Pesa is useful. The free first round trip means I can test it with KES 100 and lose nothing." (P018) |
 
 ## What would flip a no
 
-- Seeing the CBK licence granted, plus people I know using it and getting their money back on M-Pesa fast, and a clear reason to hold dollars at all.
-- The CBK licence actually granted and visible on the CBK list, plus a few months of people I know withdrawing to M-Pesa without trouble.
-- The CBK licence granted, plus a good Play Store rating with real reviews from people who withdrew to M-Pesa, and a free KES 100 round trip that works for me first.
-- Once the licence is granted and I see good Play Store ratings and real people saying their withdrawals arrived, I might try the free first round trip with KES 100.
-- A friend or relative I trust tells me they used it, and the money came back to M-Pesa on time.
-- It is licensed by the Central Bank and open, and someone I know uses it and has taken money out to M-Pesa without trouble. Then I would try KES 100.
-- Seeing the actual CBK licence and then someone I know (a neighbour or a chama member) withdrawing to M-Pesa successfully, after I try the free KES 100 round trip myself.
-- The CBK licence granted, and someone in my chama or a person I know having withdrawn to M-Pesa without trouble.
-- A friend or family member who has topped up and withdrawn to M-Pesa, plus the CBK licence actually granted.
-- Seeing the CBK licence granted and several neighbours or colleagues telling me they withdrew to M-Pesa quickly and without problems.
-- If it worked right inside M-Pesa with no new app, and I saw a few people I know use it and get their money back fast.
-- Someone in my chama or a SACCO I know already using it and getting their money back to M-Pesa fast, or it being offered through the chama.
-
-Buyers say they would buy **2.0 times** in the first month on average.
+- The licence actually granted, plus people I know using it and getting their KES 100 test withdrawal back in minutes without any extra charge.
+- The CBK licence granted, plus a few months of people I know saying their withdrawals to M-Pesa arrived on time.
+- Licence granted, plus a few months of good Play Store ratings and reviews from people who withdrew to M-Pesa without trouble.
+- Licence granted, plenty of good Play Store reviews, and proof that it pays more than M-Shwari or Ziidi on my shillings.
+- A relative or friend I trust tells me they used it, got their money out to M-Pesa on time, and the licence is actually granted.
+- If it were just a plain M-Pesa and dollars thing with no crypto, already licensed, and someone I trust at my school was using it and got their money back.
+- The CBK licence actually granted, plus people I know telling me they withdrew to M-Pesa without any trouble.
+- Seeing the licence granted, then people I know in my chama or SACCO using it for months and withdrawing to M-Pesa without trouble.
+- Licence granted, plus two friends telling me they withdrew to M-Pesa fine.
+- The CBK licence granted, plus a few months of people I know withdrawing to M-Pesa without trouble.
+- If I could pay with it at my usual shops and sending money cost clearly less than M-Pesa, and a neighbour I know had already used it.
+- If my chama or people I know already used it for months without losing money, and it was licensed by CBK.
 
 20 buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder.
