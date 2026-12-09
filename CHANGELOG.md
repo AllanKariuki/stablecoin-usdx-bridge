@@ -3,6 +3,26 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-09 — Launch profile v2: crypto on, USDT, opt-in crypto (#83)
+
+### Changed
+- The launch profile now disables only
+  `loans,insurance,investments,trading,planning,usdx`. Crypto, bills/merchants
+  and POS are on, so customers can pay in crypto. `DISABLED_CURRENCIES` is empty.
+- Landing copy leads with "shillings and dollars", with crypto as "if you hold
+  it".
+
+### Added
+- USDT (Tether USD, 6 decimals, ERC-20) is a custodial currency in core-ledger,
+  priced from the stub, Coinbase and Kraken feeds.
+  - Pricing migration 006 seeds its pairs.
+  - rms migration 004 adds a USDT custodian and a 250,000 USDT launch exposure
+    limit each way, to be confirmed.
+  - It is used instead of issuing USD-X at launch.
+- New "Show crypto" preference (`/me/preferences`, off by default). Crypto stays
+  hidden from pickers and the dashboard until the user opts in or holds crypto.
+  Balances already held always show.
+
 ## 2026-12-09 — Merchant fee: just under M-Pesa Buy Goods (#82)
 
 ### Added

@@ -1,7 +1,7 @@
 # services/pricing
 
 The **only issuer of FX quotes** on the platform. It prices
-USD/EUR/GBP/KES/BTC/ETH/SOL from external feeds, refuses to quote anything
+USD/EUR/GBP/KES/BTC/ETH/SOL/USDT from external feeds, refuses to quote anything
 it cannot defend, and mints single-use quotes — pinned to one party and one
 amount — in core-ledger through `POST /fx/quotes` under the `ledger.pricing`
 role.
@@ -30,8 +30,8 @@ fails at boot.
 
 | feed | symbols | source |
 |---|---|---|
-| `coinbase` | BTC/USD, ETH/USD, SOL/USD | GET api.exchange.coinbase.com/products/{base}-USD/ticker; mid = (bid+ask)/2 |
-| `kraken` | BTC/USD, ETH/USD, SOL/USD | GET api.kraken.com/0/public/Ticker; mid from b[0]/a[0]; handles the decorated pair keys (XXBTZUSD) and the XBT→BTC rename |
+| `coinbase` | BTC/USD, ETH/USD, SOL/USD, USDT/USD | GET api.exchange.coinbase.com/products/{base}-USD/ticker; mid = (bid+ask)/2 |
+| `kraken` | BTC/USD, ETH/USD, SOL/USD, USDT/USD | GET api.kraken.com/0/public/Ticker; mid from b[0]/a[0]; handles the decorated pair keys (XXBTZUSD) and the XBT→BTC rename |
 | `fiat` | USD/EUR, USD/GBP, USD/KES | `FIAT_FEED_URL` (default open.er-api.com/v6/latest/USD), a daily reference rate |
 | `stub` | whatever `PRICING_STUB_RATES` JSON configures | fixed rates, fresh every poll — tests, e2e, and the offline local stack |
 
@@ -45,7 +45,7 @@ lets its age speak for itself. All rate arithmetic is BigInt fixed-point at
 The aggregator polls every enabled feed every `PRICING_POLL_MS` and keeps
 the last observation per (feed, symbol). A quote is refused unless:
 
-- **Crypto** (BTC/ETH/SOL side): at least `PRICING_MIN_SOURCES` (2) fresh
+- **Crypto** (BTC/ETH/SOL/USDT side): at least `PRICING_MIN_SOURCES` (2) fresh
   observations (age ≤ `PRICING_MAX_AGE_MS`, 30s). The rate is the median.
 - **Fiat**: `PRICING_FIAT_MIN_SOURCES` (1) fresh within
   `PRICING_FIAT_MAX_AGE_MS` (1h) — a daily reference rate is not stale at

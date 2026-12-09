@@ -24,6 +24,7 @@ export const CURRENCY_DECIMALS: Record<string, number> = {
   BTC: 8,
   ETH: 18,
   SOL: 9,
+  USDT: 6,
   USDX: 6,
 };
 
@@ -33,7 +34,7 @@ export const CURRENCY_DECIMALS: Record<string, number> = {
  * USD-X pair with USDX_USES_ISSUANCE, and pricing must refuse before the
  * call is even made.
  */
-export const QUOTABLE_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL'] as const;
+export const QUOTABLE_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL', 'USDT'] as const;
 
 export function decimalsFor(currency: string): number {
   return CURRENCY_DECIMALS[currency] ?? 2;

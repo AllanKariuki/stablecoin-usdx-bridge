@@ -98,7 +98,7 @@ func TestTreasuryPositionsAndRebalanceOverHTTP(t *testing.T) {
 	bearer := treasuryBearer(t, h)
 
 	before := positionsOf(t, h, h.bearer)
-	for _, ccy := range []string{"BTC", "ETH", "SOL"} {
+	for _, ccy := range []string{"BTC", "ETH", "SOL", "USDT"} {
 		if _, ok := before[ccy]; !ok {
 			t.Fatalf("positions missing %s", ccy)
 		}

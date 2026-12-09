@@ -51,7 +51,7 @@ export class PricingRateError extends Error {
   }
 }
 
-const CRYPTO = new Set(['BTC', 'ETH', 'SOL']);
+const CRYPTO = new Set(['BTC', 'ETH', 'SOL', 'USDT']);
 
 interface Observation {
   mid: bigint;
@@ -214,7 +214,7 @@ export class Aggregator implements OnModuleInit, OnModuleDestroy {
     }
     return {
       base: normalized,
-      entries: (['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL'] as const)
+      entries: (['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL', 'USDT'] as const)
         .filter((currency) => currency !== normalized)
         .map((currency) => {
           try {

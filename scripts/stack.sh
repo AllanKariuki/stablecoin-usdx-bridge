@@ -476,8 +476,8 @@ service_env() {
 		echo "PRICING_FEEDS=stub"
 		echo "PRICING_MIN_SOURCES=1"
 		# Launch scope: refuse quotes involving these currencies (default: none).
-		# echo "DISABLED_CURRENCIES=BTC,ETH,SOL"
-		echo 'PRICING_STUB_RATES={"BTC/USD":"100000.00","ETH/USD":"3500.00","SOL/USD":"200.00","USD/EUR":"0.92","USD/GBP":"0.79","USD/KES":"129.50"}'
+		# echo "DISABLED_CURRENCIES="
+		echo 'PRICING_STUB_RATES={"BTC/USD":"100000.00","ETH/USD":"3500.00","SOL/USD":"200.00","USDT/USD":"1.0000","USD/EUR":"0.92","USD/GBP":"0.79","USD/KES":"129.50"}'
 		;;
 	bff)
 		echo "PORT=13002"
@@ -504,7 +504,7 @@ service_env() {
 		echo "KEYCLOAK_BASE_URL=http://localhost:8080"
 		echo "KEYCLOAK_REALM=damp"
 		# Launch scope: switch modules off at the gateway (default: all on).
-		# echo "DISABLED_FEATURES=loans,insurance,investments,trading,planning,bills,pos,usdx,crypto"
+		# echo "DISABLED_FEATURES=loans,insurance,investments,trading,planning,usdx"
 		;;
 	esac
 }

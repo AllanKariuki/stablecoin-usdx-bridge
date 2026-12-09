@@ -16,9 +16,9 @@ import { formatRate, inverseRate, isQuotable, mulRate, parseRate } from '../mone
 
 /** The feed symbols recorded after each poll: every crypto USD leg plus the
  * fiat USD legs. These are the series GET /rates/history converts between. */
-export const HISTORY_SYMBOLS = ['BTC/USD', 'ETH/USD', 'SOL/USD', 'USD/EUR', 'USD/GBP', 'USD/KES'] as const;
+export const HISTORY_SYMBOLS = ['BTC/USD', 'ETH/USD', 'SOL/USD', 'USDT/USD', 'USD/EUR', 'USD/GBP', 'USD/KES'] as const;
 
-const CRYPTO = new Set(['BTC', 'ETH', 'SOL']);
+const CRYPTO = new Set(['BTC', 'ETH', 'SOL', 'USDT']);
 
 /** Whether a currency's stored series is its own USD leg (crypto) rather
  * than the USD leg the fiat feed observes. */

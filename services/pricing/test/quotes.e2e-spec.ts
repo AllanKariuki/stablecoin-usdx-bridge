@@ -61,7 +61,7 @@ describe('pricing quotes endpoint (e2e, FakeIssuer, overridden ledger/guard/db)'
     process.env.AUDIT_TRAIL_URL = '';
     process.env.PRICING_FEEDS = 'stub';
     process.env.PRICING_STUB_RATES =
-      '{"BTC/USD":"100000.00","ETH/USD":"3500.00","SOL/USD":"200.00","USD/EUR":"0.92","USD/GBP":"0.79","USD/KES":"129.50"}';
+      '{"BTC/USD":"100000.00","ETH/USD":"3500.00","SOL/USD":"200.00","USDT/USD":"1.0000","USD/EUR":"0.92","USD/GBP":"0.79","USD/KES":"129.50"}';
     process.env.PRICING_POLL_MS = '60000';
     // The stub is a single feed, so the two-source crypto minimum can never
     // be met in this spec — min-sources is the aggregator spec's subject,

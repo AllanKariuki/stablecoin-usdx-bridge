@@ -7,12 +7,13 @@ import { currencyMeta } from '../lib/currency';
 import CurrencyIcon from './CurrencyIcon';
 import { featureEnabled } from '@damp/web-shared';
 import OpenUsdxWalletForm from './OpenUsdxWalletForm';
+import { useShowCrypto } from '../hooks/useShowCrypto';
 
 type Type = 'fiat' | 'crypto' | 'usdx';
 
 const TYPES: Array<{ value: Type; title: string; body: string; icon: typeof Banknote }> = [
   { value: 'fiat', title: 'Fiat', body: 'USD, EUR, GBP and KES — held at our custodian.', icon: Banknote },
-  { value: 'crypto', title: 'Crypto', body: 'BTC, ETH and SOL — held on chain for you.', icon: Coins },
+  { value: 'crypto', title: 'Crypto', body: 'BTC, ETH, SOL and USDT — held on chain for you.', icon: Coins },
   { value: 'usdx', title: 'USD-X', body: 'The dollar on chain — one wallet per chain.', icon: Sparkles },
 ];
 
@@ -23,6 +24,7 @@ const TYPES: Array<{ value: Type; title: string; body: string; icon: typeof Bank
  */
 export default function AddWalletWizard({ open, onClose, wallets, onAdded }: { open: boolean; onClose: () => void; wallets: Wallet[]; onAdded?: (w: Wallet) => void }) {
   const currencies = useAsync<Currency[]>(() => walletsApi.currencies());
+  const showCrypto = useShowCrypto(wallets);
   const [step, setStep] = useState(1);
   const [type, setType] = useState<Type>('fiat');
   const [code, setCode] = useState('');
@@ -106,7 +108,7 @@ export default function AddWalletWizard({ open, onClose, wallets, onAdded }: { o
     >
       {step === 1 && (
         <div className="flex flex-col gap-3" role="radiogroup" aria-label="Wallet type">
-          {TYPES.filter((t) => t.value === 'fiat' || featureEnabled(t.value)).map((t) => (
+          {TYPES.filter((t) => t.value === 'fiat' || (featureEnabled(t.value) && (t.value !== 'crypto' || showCrypto))).map((t) => (
             <button
               key={t.value}
               type="button"

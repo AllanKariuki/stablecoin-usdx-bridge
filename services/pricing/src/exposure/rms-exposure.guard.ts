@@ -6,7 +6,7 @@ import { PricingPair } from '../pairs/pairs.repository';
 import { DbExposureGuard } from './db-exposure.guard';
 import { ExposureReservation, ReservationQuote } from './exposure-guard';
 
-const CUSTODIAL_CRYPTO = ['BTC', 'ETH', 'SOL'];
+const CUSTODIAL_CRYPTO = ['BTC', 'ETH', 'SOL', 'USDT'];
 
 /**
  * The slice-3 guard: before a quote is minted, ask rms whether the trade

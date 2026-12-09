@@ -113,10 +113,10 @@ func TestChartGivesCustodialCryptoCustodyAccounts(t *testing.T) {
 	byCode := buildDefaultChart(t)
 
 	for _, code := range []string{
-		GLCryptoCustody("BTC"), GLCryptoCustody("ETH"), GLCryptoCustody("SOL"),
-		GLFxPosition("BTC"), GLFxPosition("ETH"), GLFxPosition("SOL"),
-		GLFxSpread("BTC"), GLFxSpread("ETH"), GLFxSpread("SOL"),
-		GLCryptoInTransit("BTC"), GLCryptoInTransit("ETH"), GLCryptoInTransit("SOL"),
+		GLCryptoCustody("BTC"), GLCryptoCustody("ETH"), GLCryptoCustody("SOL"), GLCryptoCustody("USDT"),
+		GLFxPosition("BTC"), GLFxPosition("ETH"), GLFxPosition("SOL"), GLFxPosition("USDT"),
+		GLFxSpread("BTC"), GLFxSpread("ETH"), GLFxSpread("SOL"), GLFxSpread("USDT"),
+		GLCryptoInTransit("BTC"), GLCryptoInTransit("ETH"), GLCryptoInTransit("SOL"), GLCryptoInTransit("USDT"),
 	} {
 		if _, ok := byCode[code]; !ok {
 			t.Errorf("chart is missing %s, which a custodial-crypto flow resolves by name", code)

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ExternalLink, KeyRound, Plus, Webhook } from 'lucide-react';
 import { apiErrorMessage } from '@damp/web-shared/api';
+import { featureEnabled } from '@damp/web-shared';
 import { accountApi, LOCALES } from '@damp/web-shared/api/account';
 import { NOTIFICATION_EVENTS, notificationsApi } from '@damp/web-shared/api/notifications';
 import { accountConsoleUrl, ROLE_LABELS, useAuth } from '@damp/web-shared/auth';
@@ -9,6 +10,7 @@ import { formatDateTime, useAsync } from '@damp/web-shared/lib';
 import { NotFoundPage } from '@damp/web-shared/pages';
 import { Badge, Button, buttonClass, Callout, Card, CardHeader, Checkbox, ConfirmDialog, DataTable, Field, Input, KeyValueList, Modal, MonoRef, NavTabs, PageHeader, Select } from '@damp/web-shared/ui';
 import NotificationPreferences from '../components/NotificationPreferences';
+import { setShowCryptoCache } from '../hooks/useShowCrypto';
 import { CURRENCY_META } from '../lib/currency';
 import BankAccountsTab from './payments/BankAccountsTab';
 
@@ -62,16 +64,18 @@ function ProfileTab() {
 
 function PreferencesCard() {
   const prefs = useAsync(() => accountApi.preferences(), []);
-  const [draft, setDraft] = useState<{ displayCurrency?: string; locale?: string }>({});
+  const [draft, setDraft] = useState<{ displayCurrency?: string; locale?: string; showCrypto?: boolean }>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
-  const current = { displayCurrency: draft.displayCurrency ?? prefs.data?.displayCurrency ?? 'USD', locale: draft.locale ?? prefs.data?.locale ?? 'en-KE' };
+  const current = { displayCurrency: draft.displayCurrency ?? prefs.data?.displayCurrency ?? 'USD', locale: draft.locale ?? prefs.data?.locale ?? 'en-KE', showCrypto: draft.showCrypto ?? prefs.data?.showCrypto ?? false };
 
   const save = async () => {
     setBusy(true);
     setMessage(null);
     try {
-      prefs.setData(await accountApi.setPreferences(current));
+      const saved = await accountApi.setPreferences(current);
+      prefs.setData(saved);
+      setShowCryptoCache(saved.showCrypto);
       setDraft({});
       setMessage({ tone: 'success', text: 'Preferences saved.' });
     } catch (err) {
@@ -99,6 +103,17 @@ function PreferencesCard() {
             ))}
           </Select>
         </Field>
+        {featureEnabled('crypto') && (
+          <div className="flex flex-col gap-1">
+            <Checkbox
+              checked={current.showCrypto}
+              onChange={(e) => setDraft((d) => ({ ...d, showCrypto: e.target.checked }))}
+              disabled={prefs.loading}
+              label="Show crypto (BTC, ETH, SOL, USDT)"
+            />
+            <p className="m-0 text-sm text-muted">Off by default, so shillings and dollars come first. Crypto you already hold always shows.</p>
+          </div>
+        )}
         {message && <Callout tone={message.tone}>{message.text}</Callout>}
         <Button className="w-fit" onClick={save} loading={busy} disabled={prefs.loading || !!prefs.error}>
           Save preferences

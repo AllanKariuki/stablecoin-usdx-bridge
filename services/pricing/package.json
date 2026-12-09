@@ -1,7 +1,7 @@
 {
   "name": "@damp/pricing",
   "version": "0.1.0",
-  "description": "The only issuer of FX quotes: prices USD/EUR/GBP/KES/BTC/ETH/SOL from external feeds with a deviation breaker, and mints single-use, amount- and party-pinned quotes in core-ledger through POST /fx/quotes under the ledger.pricing role. Owns its own Postgres database (see migrations/).",
+  "description": "The only issuer of FX quotes: prices USD/EUR/GBP/KES/BTC/ETH/SOL/USDT from external feeds with a deviation breaker, and mints single-use, amount- and party-pinned quotes in core-ledger through POST /fx/quotes under the ledger.pricing role. Owns its own Postgres database (see migrations/).",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

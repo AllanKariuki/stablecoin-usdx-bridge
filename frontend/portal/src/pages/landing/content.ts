@@ -70,7 +70,7 @@ export const FACTS = [
         { value: '3 currencies', label: 'USD, EUR and KES wallets, plus USD-X' },
       ]
     : [
-        { value: 'USD + KES', label: 'Hold dollars and shillings in one account' },
+        { value: 'KES + USD', label: 'Hold shillings and dollars in one account' },
         { value: 'M-Pesa', label: 'Top up and cash out with mobile money or your bank' },
       ]),
   { value: 'Every move', label: 'has a ledger entry and a notification' },

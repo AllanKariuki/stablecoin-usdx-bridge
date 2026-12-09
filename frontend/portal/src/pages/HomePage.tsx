@@ -15,6 +15,7 @@ import CurrencyIcon from '../components/CurrencyIcon';
 import { boardRates, change24hFor, formatMoney, formatPct, portfolioTotal, walletUsdValue, type RateMap } from '../lib/portfolio';
 import { featureEnabled } from '@damp/web-shared';
 import { currencyMeta } from '../lib/currency';
+import { useShowCrypto } from '../hooks/useShowCrypto';
 import { toggleBalancesHidden, useBalancesHidden } from '../lib/balancesVisibility';
 
 function PendingApprovals() {
@@ -82,6 +83,7 @@ export default function HomePage() {
   const currency = prefs.data?.displayCurrency ?? 'USD';
   const base = currency === 'USDX' ? 'USD' : currency; // USD-X is never quoted
   const valueBoard = useAsync(() => (base === 'USD' ? Promise.resolve(undefined) : ratesApi.rates(base)), [base]);
+  const showCrypto = useShowCrypto(dash.data?.wallets);
   const [openTx, setOpenTx] = useState<string | null>(null);
   const hidden = useBalancesHidden();
 
@@ -138,7 +140,7 @@ export default function HomePage() {
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        {featureEnabled('crypto') && (
+        {featureEnabled('crypto') && showCrypto && (
           <div className="lg:col-span-7">
             <MarketsChart rates={rateMap} />
           </div>
@@ -150,7 +152,7 @@ export default function HomePage() {
             <div className="relative">
               <Logo inverted />
               <h2 className="mt-4 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Pay with anything.</h2>
-              <p className="mt-1 max-w-xs text-sm leading-relaxed text-on-navy-muted">Hold dollars and shillings, pay in either, convert in seconds.</p>
+              <p className="mt-1 max-w-xs text-sm leading-relaxed text-on-navy-muted">Hold shillings and dollars, pay in either, convert in seconds.</p>
             </div>
           </section>
 

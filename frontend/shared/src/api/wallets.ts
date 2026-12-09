@@ -13,7 +13,7 @@ export interface Currency {
 }
 
 /** Not `kind === 'CRYPTO'`: USD-X shares that kind but is its own module. */
-const HELD_CRYPTO = ['BTC', 'ETH', 'SOL'];
+export const HELD_CRYPTO = ['BTC', 'ETH', 'SOL', 'USDT'];
 
 export const walletsApi = {
   /** The supported currencies (slice 4b), read from core-ledger's chart —

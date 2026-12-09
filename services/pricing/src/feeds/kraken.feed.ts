@@ -18,7 +18,7 @@ const BASE_URL = 'https://api.kraken.com/0/public';
  */
 export class KrakenFeed implements PriceFeed {
   readonly name = 'kraken';
-  readonly symbols = ['BTC/USD', 'ETH/USD', 'SOL/USD'];
+  readonly symbols = ['BTC/USD', 'ETH/USD', 'SOL/USD', 'USDT/USD'];
 
   private readonly logger = new Logger(KrakenFeed.name);
 

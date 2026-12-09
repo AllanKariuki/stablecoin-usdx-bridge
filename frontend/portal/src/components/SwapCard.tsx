@@ -6,6 +6,7 @@ import { AmountInput, Button, Callout, Card, CardHeader, EmptyState, IconButton,
 import { useQuote } from '../hooks/useQuote';
 import { useWallets } from '../hooks/useWallets';
 import { currencyMeta } from '../lib/currency';
+import { offerable, useShowCrypto } from '../hooks/useShowCrypto';
 import CurrencyIcon from './CurrencyIcon';
 import OpenUsdxWalletForm from './OpenUsdxWalletForm';
 
@@ -22,6 +23,7 @@ export default function SwapCard({ initialFromId, initialToCurrency, onChanged }
   const wallets = useWallets();
   const currencies = useAsync<Currency[]>(() => walletsApi.currencies());
   const list = useMemo(() => wallets.data ?? [], [wallets.data]);
+  const showCrypto = useShowCrypto(list);
 
   const [fromId, setFromId] = useState('');
   const [to, setTo] = useState('');
@@ -98,7 +100,7 @@ export default function SwapCard({ initialFromId, initialToCurrency, onChanged }
   };
 
   const heldCurrencies = useMemo(() => new Set(list.map((w) => w.currency)), [list]);
-  const addable = (currencies.data ?? []).filter((c) => !heldCurrencies.has(c.code));
+  const addable = offerable(currencies.data ?? [], showCrypto).filter((c) => !heldCurrencies.has(c.code));
   const toOptions: Array<{ value: string; label: string; disabled?: boolean }> = [
     ...list.filter((w) => w.id !== fromId).map((w) => ({ value: w.id, label: optionLabel(w), disabled: w.status.toUpperCase() === 'FROZEN' })),
     ...addable.map((c) => ({ value: `new:${c.code}`, label: `${currencyMeta(c.code).glyph} ${c.code} — new wallet` })),

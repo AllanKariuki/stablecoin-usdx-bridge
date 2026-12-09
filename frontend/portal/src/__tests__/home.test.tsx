@@ -5,6 +5,7 @@ import type { DashboardView, Wallet } from '@damp/web-shared/api';
 import HomePage from '../pages/HomePage';
 import { renderSignedIn } from '../test/auth';
 import { resetBalancesVisibility } from '../lib/balancesVisibility';
+import { setShowCryptoCache } from '../hooks/useShowCrypto';
 
 const { ledger, rates, kyc, approvals, walletsApi, account } = vi.hoisted(() => ({
   ledger: { dashboard: vi.fn(), wallets: vi.fn() },
@@ -68,7 +69,8 @@ describe('HomePage', () => {
     approvals.list.mockReset().mockResolvedValue([]);
     ledger.wallets.mockResolvedValue([]);
     walletsApi.currencies.mockReset().mockResolvedValue([]);
-    account.preferences.mockReset().mockResolvedValue({ displayCurrency: 'USD', locale: 'en-KE' });
+    account.preferences.mockReset().mockResolvedValue({ displayCurrency: 'USD', locale: 'en-KE', showCrypto: false });
+    setShowCryptoCache();
     sessionStorage.clear();
     localStorage.clear();
     resetBalancesVisibility();
@@ -130,7 +132,21 @@ describe('HomePage', () => {
     expect(screen.getByText('price unavailable')).toBeInTheDocument();
   });
 
+  it('hides the crypto markets chart until the user opts in or holds crypto', async () => {
+    ledger.dashboard.mockResolvedValue({ wallets: [wallet({})], recentTransactions: [] });
+    rates.rates.mockResolvedValue(board([]));
+    rates.history.mockResolvedValue({ base: 'USD', range: '1M', series: [] });
+
+    renderSignedIn(<HomePage />);
+
+    expect(await screen.findByText('Pay with anything.')).toBeInTheDocument();
+    await waitFor(() => expect(account.preferences).toHaveBeenCalled());
+    expect(screen.queryByRole('group', { name: 'Chart range' })).not.toBeInTheDocument();
+    expect(rates.history).not.toHaveBeenCalled();
+  });
+
   it('refetches history with the right range when a tab is picked', async () => {
+    account.preferences.mockResolvedValue({ displayCurrency: 'USD', locale: 'en-KE', showCrypto: true });
     ledger.dashboard.mockResolvedValue({ wallets: [], recentTransactions: [] });
     rates.rates.mockResolvedValue(board([]));
     rates.history.mockResolvedValue({ base: 'USD', range: '1M', series: [] });

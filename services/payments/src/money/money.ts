@@ -25,11 +25,12 @@ const CURRENCY_DECIMALS: Record<string, number> = {
   EUR: 2,
   KES: 2,
   USDX: 6,
-  // Custodial crypto (slice 4a): a cross-asset payment may move BTC, ETH or
-  // SOL — the same scales core-ledger's chart and services/pricing use.
+  // Custodial crypto (slice 4a): a cross-asset payment may move BTC, ETH, SOL
+  // or USDT — the same scales core-ledger's chart and services/pricing use.
   BTC: 8,
   ETH: 18,
   SOL: 9,
+  USDT: 6,
 };
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -71,7 +72,7 @@ export function addDecimal(base: Money, delta: string): Money {
 const RATE_SCALE = 18;
 
 /** The currencies pricing can quote, so the only ones an invoice can be priced in at a reference rate. */
-export const PRICEABLE_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL'];
+export const PRICEABLE_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL', 'USDT'];
 
 /**
  * `amount` of `from`, priced at `rate` (units of `to` per one `from`), rounded

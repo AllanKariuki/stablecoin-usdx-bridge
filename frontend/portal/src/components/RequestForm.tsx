@@ -3,11 +3,15 @@ import { apiErrorMessage, parseAmountInput, walletsApi, type Currency } from '@d
 import { paymentsApi, type Invoice } from '@damp/web-shared/api/payments';
 import { useAsync } from '@damp/web-shared/lib';
 import { AmountInput, Button, Callout, Field, Input, MonoRef, Select } from '@damp/web-shared/ui';
+import { offerable, useShowCrypto } from '../hooks/useShowCrypto';
+import { useWallets } from '../hooks/useWallets';
 import QrCode from './QrCode';
 
 /** Creates a payment request. `withPayer` adds the optional payer email and expiry; without it the request is link-only. */
 export default function RequestForm({ withPayer, onCreated }: { withPayer: boolean; onCreated: (request: Invoice) => void }) {
   const currencies = useAsync<Currency[]>(() => walletsApi.currencies(), []);
+  const wallets = useWallets();
+  const showCrypto = useShowCrypto(wallets.data);
   const [form, setForm] = useState({ amount: '', currency: 'USD', payerEmail: '', description: '', expiresInDays: '14' });
   const [amountError, setAmountError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -45,7 +49,7 @@ export default function RequestForm({ withPayer, onCreated }: { withPayer: boole
         </Field>
         <Field label="Currency">
           <Select value={form.currency} onChange={set('currency')}>
-            {(currencies.data?.map((c) => c.code) ?? ['USD']).map((c) => (
+            {(currencies.data ? offerable(currencies.data, showCrypto).map((c) => c.code) : ['USD']).map((c) => (
               <option key={c}>{c}</option>
             ))}
           </Select>
