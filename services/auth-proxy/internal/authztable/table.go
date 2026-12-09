@@ -258,6 +258,7 @@ var Default = Table{
 	compile("GET", "/merchants/review", authz.PermissionMerchantsReview),
 	compile("GET", "/merchants/:merchantId", authz.PermissionPaymentsReadOwn),
 	compile("POST", "/merchants/:merchantId/pay", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/merchants/:merchantId/currencies", authz.PermissionMerchantsApply),
 	compile("POST", "/merchants/:merchantId/charges", authz.PermissionMerchantsApply),
 	compile("GET", "/merchants/:merchantId/charges", authz.PermissionMerchantsApply),
 	compile("GET", "/merchants/:merchantId/charges/:invoiceId", authz.PermissionMerchantsApply),
@@ -287,6 +288,7 @@ var Default = Table{
 	compile("POST", "/invoices", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/invoices/:invoiceId/void", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/invoices/:invoiceId/pay", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/invoices/:invoiceId/price-lock", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/invoices/:invoiceId/decline", authz.PermissionPaymentsWriteOwn),
 
 	// Notifications (P4).

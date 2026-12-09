@@ -58,6 +58,8 @@ export interface Invoice {
   lineItems: unknown[];
   payerName: string;
   payerEmail: string;
+  /** Extra currencies the issuer takes, each priced by a price-lock (POST /invoices/:id/price-lock). */
+  acceptedCurrencies?: string[];
   /** Only returned to the issuer. */
   payLink: string | null;
   paidAt: string | null;
@@ -78,6 +80,17 @@ export interface PublicInvoice {
   payerName: string;
   /** Set on a POS charge: who is being paid. */
   merchantName?: string | null;
+  acceptedCurrencies?: string[];
+}
+
+/** A reference-rate price for paying an invoice in an alternative currency; single use, short lived. */
+export interface PriceLock {
+  id: string;
+  invoiceId: string;
+  /** What the payer pays, in the lock's currency. */
+  amount: Money;
+  rate: string;
+  expiresAt: string;
 }
 
 export interface Bank {
@@ -176,6 +189,8 @@ export const paymentsApi = {
       sourceWalletId?: string;
       sourceAmount?: string;
       quoteId?: string;
+      /** Opt-in conversion: the payee is credited in this currency. Omit to pay directly in the source wallet's. */
+      convertTo?: string;
     },
     key: string,
   ) => post<PaymentIntent>('/payment-intents', input, withIdempotency(key)),
@@ -192,8 +207,19 @@ export const paymentsApi = {
   invoices: async (role: 'issued' | 'payer' = 'issued', kind?: InvoiceKind) =>
     (await get<{ invoices: Invoice[] }>(`/invoices${qs({ role: role === 'payer' ? 'payer' : undefined, kind })}`)).invoices,
   invoice: (id: string) => get<Invoice>(`/invoices/${encodeURIComponent(id)}`),
-  createInvoice: (input: { amount: string; currency: string; payerEmail?: string; payerName?: string; dueDate?: string; description?: string; kind?: InvoiceKind; expiresInDays?: number }) =>
-    post<Invoice>('/invoices', input),
+  createInvoice: (input: {
+    amount: string;
+    currency: string;
+    payerEmail?: string;
+    payerName?: string;
+    dueDate?: string;
+    description?: string;
+    kind?: InvoiceKind;
+    expiresInDays?: number;
+    acceptedCurrencies?: string[];
+  }) => post<Invoice>('/invoices', input),
+  /** Prices an open invoice in one of its accepted currencies, valid for about two minutes. */
+  priceLock: (id: string, currency: string) => post<PriceLock>(`/invoices/${encodeURIComponent(id)}/price-lock`, { currency }),
   voidInvoice: (id: string) => post<{ id: string; status: 'VOID' }>(`/invoices/${encodeURIComponent(id)}/void`),
   /** The payer refusing a request addressed to them. */
   declineInvoice: (id: string) => post<{ id: string; status: 'DECLINED' }>(`/invoices/${encodeURIComponent(id)}/decline`),
@@ -202,7 +228,7 @@ export const paymentsApi = {
   payInvoice: (
     id: string,
     key: string,
-    input: { sourceWalletId?: string; sourceAmount?: string; quoteId?: string } = {},
+    input: { sourceWalletId?: string; sourceAmount?: string; quoteId?: string; priceLockId?: string } = {},
   ) => post<PaymentIntent>(`/invoices/${encodeURIComponent(id)}/pay`, input, withIdempotency(key)),
 
   availableBanks: () => get<Bank[]>('/banks/available'),

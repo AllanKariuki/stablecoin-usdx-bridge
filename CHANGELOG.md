@@ -3,6 +3,34 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-09 — Pay directly in any held currency; conversion is opt-in (#81)
+
+### Changed
+- Payments no longer convert automatically.
+  - The payer's wallet picker lists wallets that "Pay directly" first. Other
+    wallets sit under "Convert and pay (1%)", and a quote is only requested once
+    one of those is chosen.
+  - A cross-currency source without `convertTo` is refused with
+    `CONVERSION_NOT_REQUESTED`.
+- Sending to a DAMP user credits them in the payer's currency, creating their
+  wallet if missing.
+- Merchants accept several currencies (`merchant_accepted_currencies`, backfilled)
+  and keep what they receive, in each currency's settlement wallet. An
+  unaccepted currency is a 422 unless the payer opts into conversion.
+- Invoices, requests and POS charges can also accept other currencies.
+  - `POST /invoices/:id/price-lock` prices the amount in another currency from
+    pricing's reference rate, rounded up, locked for 120 s, single use and tied
+    to the payer.
+  - The issuer receives the currency paid. It is priced, not traded, so no
+    spread is charged.
+
+### Fixed
+- Plain invoices and requests paid without a payee now credit the issuer's
+  wallet in the paid currency. Before, settlement had no wallet to credit.
+- Only one live payment per invoice (payments migration 014). Two concurrent
+  pays with different idempotency keys could both move money; the second now
+  gets 409.
+
 ## 2026-12-09 — Founder pack v2: pay with what you hold
 
 ### Changed

@@ -278,6 +278,8 @@ describe('payments outbox (real Postgres)', () => {
       relay,
       config({ PUBLIC_APP_URL: 'http://localhost:5173' }),
       {} as never,
+      {} as never,
+      {} as never,
     );
 
     const rendered = (await controller.create('issuer_1', {

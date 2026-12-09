@@ -155,6 +155,9 @@ const input = (over: Record<string, unknown> = {}) => ({
   currency: 'KES',
   beneficiaryId: 'ben_1',
   idempotencyKey: 'key-1',
+  // These tests exercise the conversion rules, so a payer with a source wallet
+  // has opted in; the opt-out case overrides convertTo with undefined.
+  ...(over.sourceWalletId ? { convertTo: (over.currency as string | undefined) ?? 'KES' } : {}),
   ...over,
 });
 
@@ -162,6 +165,23 @@ const BTC_WALLET = { id: 'wal_btc', user_id: 'party_1', currency: 'BTC', chain: 
 const USDX_WALLET = { id: 'wal_usdx', user_id: 'party_1', currency: 'USDX', chain: 'ethereum', status: 'ACTIVE' };
 
 describe('IntentsService source-wallet rules (slice 4a)', () => {
+  it('422s CONVERSION_NOT_REQUESTED for a source wallet in another currency when the payer did not opt in', async () => {
+    const h = harness();
+    h.ledger.getWallet.mockResolvedValueOnce(BTC_WALLET);
+    const err = await rejection(h.service.create(input({ sourceWalletId: 'wal_btc', convertTo: undefined, quoteId: 'q_1', sourceAmount: '0.01' })));
+    expect(err).toEqual({ status: 422, code: 'CONVERSION_NOT_REQUESTED' });
+    expect(h.createCalls).toHaveLength(0);
+  });
+
+  it('pays a WALLET beneficiary directly in the source wallet currency: no quote, internal rail', async () => {
+    const h = harness();
+    h.ledger.getWallet.mockResolvedValueOnce({ ...USDX_WALLET, id: 'wal_usd', currency: 'USD' });
+
+    await h.service.create(input({ currency: 'USD', amount: '25.00', sourceWalletId: 'wal_usd' }));
+
+    expect(h.createCalls[0]).toMatchObject({ currency: 'USD', rail: 'internal', sourceCurrency: 'USD', quoteId: null, sourceAmount: null });
+  });
+
   it('uses a same-currency source wallet instead of ensuring one', async () => {
     const h = harness();
     h.ledger.getWallet.mockResolvedValueOnce({ ...USDX_WALLET, id: 'wal_kes', currency: 'KES' });

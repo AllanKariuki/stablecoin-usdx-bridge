@@ -49,6 +49,10 @@ spec:
             # (svc-payments holds identity.resolve).
             - name: IDENTITY_URL
               value: "http://identity.default.svc.cluster.local:3001"
+            # Reference rates for invoice price-locks (svc-payments holds
+            # pricing.read; GET /rates is read-only and mints nothing).
+            - name: PRICING_URL
+              value: "http://pricing.default.svc.cluster.local:3006"
             # Service-account credentials for core-ledger (H2): core-ledger
             # rejects any call without a svc-payments bearer token.
             - name: SERVICE_CLIENT_ID

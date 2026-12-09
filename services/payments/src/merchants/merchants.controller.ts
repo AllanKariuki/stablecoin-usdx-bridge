@@ -28,7 +28,7 @@ export class MerchantsController {
   @Get()
   async list(@Query('category') category?: string, @Query('q') q?: string) {
     const merchants = await this.repo.listApproved(category || undefined, q?.trim() || undefined);
-    return { merchants: merchants.map(render) };
+    return { merchants: merchants.map((m) => render(m)) };
   }
 
   // --- Saved merchants ----------------------------------------------------
@@ -118,12 +118,51 @@ export class MerchantsController {
       );
       return created;
     });
-    return render(merchant);
+    return render(merchant, partyId);
   }
 
   @Get('mine')
   async mine(@CurrentUser() partyId: string) {
-    return { merchants: (await this.repo.listForParty(partyId)).map(render) };
+    return { merchants: (await this.repo.listForParty(partyId)).map((m) => render(m, partyId)) };
+  }
+
+  /**
+   * A company taking another currency, settling into a wallet of its own in
+   * that currency (the currency is the wallet's, as on apply). Naming a
+   * currency already accepted re-points it at the new wallet. Takes effect
+   * for payments created afterwards: an intent snapshots its payee wallet.
+   */
+  @Post(':merchantId/currencies')
+  async acceptCurrency(
+    @CurrentUser() partyId: string,
+    @Param('merchantId') id: string,
+    @Body() body: { settlementWalletId: string },
+    @AuditContext() audit: AuditRequest = {},
+  ) {
+    // 404 unless this party's own WALLET merchant, so ids can't be probed.
+    const merchant = await this.repo.find(id);
+    if (!merchant || merchant.partyId !== partyId || merchant.settlementKind !== 'WALLET') throw new NotFoundException('no such merchant');
+    const wallet = await this.ledger.getWallet(body?.settlementWalletId, partyId);
+    if (!wallet || wallet.user_id !== partyId) throw new NotFoundException('no such wallet');
+    const currency = wallet.currency.toUpperCase();
+
+    const updated = await this.db.transaction(async (q) => {
+      await this.repo.setAccepted(id, currency, wallet.id, q);
+      await enqueueAuditEvent(
+        q,
+        {
+          actor: partyId,
+          action: AUDIT.merchantCurrencyAccepted,
+          subjectType: 'MERCHANT',
+          subjectId: id,
+          service: SERVICE,
+          afterState: { currency, settlementWalletId: wallet.id },
+        },
+        audit,
+      );
+      return (await this.repo.find(id, q))!;
+    });
+    return render(updated, partyId);
   }
 
   // --- Staff review -------------------------------------------------------
@@ -132,7 +171,7 @@ export class MerchantsController {
   async review(@Query('status') status?: string) {
     const s = (status ?? 'PENDING') as MerchantStatus;
     if (!['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'].includes(s)) throw new BadRequestException('unknown status');
-    return { merchants: (await this.repo.listByStatus(s)).map(render) };
+    return { merchants: (await this.repo.listByStatus(s)).map((m) => render(m)) };
   }
 
   @Post(':merchantId/approve')
@@ -160,7 +199,7 @@ export class MerchantsController {
     @CurrentUser() partyId: string,
     @IdempotencyKey() idempotencyKey: string,
     @Param('merchantId') id: string,
-    @Body() body: { billReference: string; amount: string; currency?: string; sourceWalletId?: string; sourceAmount?: string; quoteId?: string },
+    @Body() body: { billReference: string; amount: string; currency?: string; sourceWalletId?: string; sourceAmount?: string; quoteId?: string; convertTo?: string },
     @AuditContext() audit: AuditRequest = {},
   ) {
     const merchant = await this.approved(id);
@@ -178,6 +217,7 @@ export class MerchantsController {
       sourceWalletId: body.sourceWalletId,
       sourceAmount: body.sourceAmount,
       quoteId: body.quoteId,
+      convertTo: body.convertTo,
       audit,
     });
     if (intent.rail === 'internal' && intent.status === 'PROCESSING') {
@@ -237,13 +277,18 @@ export class MerchantsController {
   }
 }
 
-function render(m: Merchant) {
+/** Settlement wallet ids are shown to the owning company only. */
+function render(m: Merchant, viewerPartyId?: string) {
   return {
     id: m.id,
     name: m.name,
     category: m.category,
     description: m.description,
     currency: m.currency,
+    acceptedCurrencies: m.acceptedCurrencies.map((a) => ({
+      currency: a.currency,
+      settlementWalletId: m.partyId !== null && m.partyId === viewerPartyId ? a.settlementWalletId : null,
+    })),
     settlementKind: m.settlementKind,
     referenceLabel: m.referenceLabel,
     referencePattern: m.referencePattern,

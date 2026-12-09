@@ -13,6 +13,7 @@ import { LoansModule } from './loans/loans.module';
 import { MerchantsModule } from './merchants/merchants.module';
 import { OutboxModule } from './outbox/outbox.module';
 import { PlanningModule } from './planning/planning.module';
+import { PricingModule } from './pricing/pricing.module';
 import { RailsModule } from './rails/rails.module';
 import { ScheduledModule } from './scheduled/scheduled.module';
 
@@ -32,6 +33,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       DbModule,
       CoreLedgerModule,
       IdentityModule,
+      PricingModule,
       OutboxModule,
       RailsModule,
       BanksModule,

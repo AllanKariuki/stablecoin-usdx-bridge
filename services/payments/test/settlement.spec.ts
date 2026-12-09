@@ -106,6 +106,7 @@ function harness(over: { current?: PaymentIntent; settleWins?: boolean; withdraw
   const banks = { findBeneficiary: jest.fn(async (): Promise<unknown> => null) };
   const invoices = {
     markPaid: jest.fn(async () => undefined),
+    markLockUsed: jest.fn(async () => undefined),
     find: jest.fn(async (id: string) => ({ id, number: 'INV-2026-0001', issuerPartyId: 'party_2', payerPartyId: 'party_1', amount: '1000.00', currency: 'KES', status: 'OPEN' })),
   };
   // A transaction that runs its callback against a marker executor, so the
@@ -315,6 +316,24 @@ describe('SettlementService', () => {
     await h.service.onRailCallback('stub', callback());
 
     expect(h.invoices.markPaid).toHaveBeenCalledWith('inv_1', 'pi_1', h.tx);
+  });
+
+  it('spends the price-lock in the same transaction that marks the invoice paid', async () => {
+    const h = harness({ current: intent({ direction: 'WITHDRAWAL', invoiceId: 'inv_1', metadata: { priceLockId: 'pl_1' } }) });
+    await h.service.onRailCallback('stub', callback());
+
+    expect(h.invoices.markLockUsed).toHaveBeenCalledWith('pl_1', h.tx);
+  });
+
+  it('credits a P2P payment to the payee in the payer\'s own currency, with no conversion', async () => {
+    const h = harness();
+    h.banks.findBeneficiary.mockResolvedValue({ partyId: 'party_1', kind: 'WALLET', targetPartyId: 'party_2', accountRef: '', name: 'Recipient' });
+    h.ledger.ensureWallet.mockImplementation(async (_party: string, currency: string) => ({ id: `wal_${currency.toLowerCase()}_2`, user_id: 'party_2', currency, chain: '', status: 'ACTIVE' }));
+    await h.service.settle(intent({ direction: 'TRANSFER', beneficiaryId: 'ben_1', currency: 'USD', sourceWalletId: 'wal_usd', sourceCurrency: 'USD' }), '250.00');
+
+    expect(h.ledger.ensureWallet).toHaveBeenCalledWith('party_2', 'USD');
+    expect(h.ledger.transfer).toHaveBeenCalledWith(expect.objectContaining({ toWalletId: 'wal_usd_2', amount: '250.00' }));
+    expect(h.calls.payConverted).toBe(0);
   });
 
   describe('cross-currency TRANSFER (slice 4a)', () => {

@@ -181,7 +181,6 @@ describe('invoice pay', () => {
 
     renderPayInvoice();
 
-    await userEvent.click(await screen.findByRole('radio', { name: 'USD-X' }));
     await userEvent.click(await screen.findByRole('radio', { name: /Stack/ }));
 
     // The 1:1 redemption needs no quote, and the note says it settles after the burn.

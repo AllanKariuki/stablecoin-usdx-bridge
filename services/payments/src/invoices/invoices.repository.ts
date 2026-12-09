@@ -19,10 +19,23 @@ export interface Invoice {
   dueDate: Date | null;
   description: string;
   lineItems: unknown[];
+  /** Extra currencies the issuer takes besides `currency`, each priced by a price-lock. */
+  acceptedCurrencies: string[];
   payToken: string | null;
   paidIntentId: string | null;
   paidAt: Date | null;
   createdAt: Date;
+}
+
+export interface PriceLock {
+  id: string;
+  invoiceId: string;
+  partyId: string;
+  currency: string;
+  amount: string;
+  rate: string;
+  expiresAt: Date;
+  usedAt: Date | null;
 }
 
 /** An OPEN request past its expiry: reported as EXPIRED, never rewritten. */
@@ -49,14 +62,16 @@ export class InvoicesRepository {
       kind?: 'INVOICE' | 'REQUEST' | 'CHARGE';
       expiresAt?: Date | null;
       merchantId?: string;
+      acceptedCurrencies?: string[];
     },
     q: Queryable = this.db,
   ): Promise<Invoice> {
     const { rows } = await q.query<Record<string, any>>(
       `INSERT INTO invoices
          (id, number, issuer_party_id, payer_party_id, payer_email, payer_name,
-          amount, currency, status, due_date, description, line_items, pay_token, kind, expires_at, merchant_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14,$15)
+          amount, currency, status, due_date, description, line_items, pay_token, kind, expires_at, merchant_id,
+          accepted_currencies)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14,$15,$16)
        RETURNING *`,
       [
         `inv_${randomUUID()}`,
@@ -78,6 +93,7 @@ export class InvoicesRepository {
         input.kind ?? 'INVOICE',
         input.expiresAt ?? null,
         input.merchantId ?? null,
+        input.acceptedCurrencies ?? [],
       ],
     );
     return toInvoice(rows[0]);
@@ -145,6 +161,27 @@ export class InvoicesRepository {
     );
   }
 
+  async createLock(
+    input: { invoiceId: string; partyId: string; currency: string; amount: string; rate: string; ttlSeconds: number },
+  ): Promise<PriceLock> {
+    const { rows } = await this.db.query<Record<string, any>>(
+      `INSERT INTO payment_price_locks (id, invoice_id, party_id, currency, amount, rate, expires_at)
+       VALUES ($1,$2,$3,$4,$5,$6, now() + make_interval(secs => $7)) RETURNING *`,
+      [`pl_${randomUUID()}`, input.invoiceId, input.partyId, input.currency, input.amount, input.rate, input.ttlSeconds],
+    );
+    return toLock(rows[0]);
+  }
+
+  async findLock(id: string): Promise<PriceLock | null> {
+    const { rows } = await this.db.query<Record<string, any>>('SELECT * FROM payment_price_locks WHERE id = $1', [id]);
+    return rows[0] ? toLock(rows[0]) : null;
+  }
+
+  /** Spends a lock; runs in settlement's transaction beside markPaid. Guarded so a second spend is a no-op. */
+  async markLockUsed(id: string, q: Queryable = this.db): Promise<void> {
+    await q.query('UPDATE payment_price_locks SET used_at = now() WHERE id = $1 AND used_at IS NULL', [id]);
+  }
+
   /**
    * Voids an invoice and returns the status it had, or null if there was no
    * DRAFT/OPEN invoice of this issuer's to void. `q` lets the controller
@@ -209,9 +246,23 @@ function toInvoice(row: Record<string, any>): Invoice {
     dueDate: row.due_date,
     description: row.description,
     lineItems: row.line_items ?? [],
+    acceptedCurrencies: row.accepted_currencies ?? [],
     payToken: row.pay_token,
     paidIntentId: row.paid_intent_id,
     paidAt: row.paid_at,
     createdAt: row.created_at,
+  };
+}
+
+function toLock(row: Record<string, any>): PriceLock {
+  return {
+    id: row.id,
+    invoiceId: row.invoice_id,
+    partyId: row.party_id,
+    currency: row.currency,
+    amount: row.amount,
+    rate: row.rate,
+    expiresAt: row.expires_at,
+    usedAt: row.used_at,
   };
 }

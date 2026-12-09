@@ -236,3 +236,22 @@ func TestMatch_MpesaChargesNeedsPaymentsReadOwn(t *testing.T) {
 		t.Error("expected an unrelated permission not to satisfy the M-Pesa charges rule")
 	}
 }
+
+func TestMatch_PayDirectRoutes(t *testing.T) {
+	cases := []struct {
+		path       string
+		permission authz.Permission
+	}{
+		{"/invoices/inv_1/price-lock", authz.PermissionPaymentsWriteOwn},
+		{"/merchants/mer_1/currencies", authz.PermissionMerchantsApply},
+	}
+	for _, c := range cases {
+		rule, found := authztable.Default.Match("POST", c.path)
+		if !found {
+			t.Fatalf("expected a rule for POST %s", c.path)
+		}
+		if !rule.Allows([]authz.Permission{c.permission}) {
+			t.Errorf("POST %s should be allowed by %s", c.path, c.permission)
+		}
+	}
+}

@@ -78,7 +78,13 @@ export class ScheduledController {
       const merchant = await this.merchants.findApproved(body.merchantId);
       if (!merchant) throw new NotFoundException('no such merchant');
       if (!referenceMatches(merchant, body.billReference ?? '')) throw new BadRequestException(`invalid ${merchant.referenceLabel}`);
-      if (body.currency.toUpperCase() !== merchant.currency) throw new BadRequestException(`${merchant.name} is paid in ${merchant.currency}`);
+      if (!merchant.acceptedCurrencies.some((a) => a.currency === body.currency.toUpperCase())) {
+        throw new PlatformException(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'CURRENCY_NOT_ACCEPTED',
+          `${merchant.name} accepts ${merchant.acceptedCurrencies.map((a) => a.currency).join(', ')}`,
+        );
+      }
       walletPayee = merchant.settlementKind === 'WALLET';
     } else {
       const beneficiary = await this.banks.findBeneficiary(body.beneficiaryId!);

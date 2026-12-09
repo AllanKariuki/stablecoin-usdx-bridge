@@ -64,7 +64,7 @@ describe('bills and merchants', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Review' }));
     await userEvent.click(screen.getByRole('button', { name: /^Pay 500/ }));
 
-    await waitFor(() => expect(merchants.pay).toHaveBeenCalledWith('mer_power', { billReference: '12345678901', amount: '500' }, expect.any(String)));
+    await waitFor(() => expect(merchants.pay).toHaveBeenCalledWith('mer_power', { billReference: '12345678901', amount: '500', currency: 'KES' }, expect.any(String)));
     expect(await screen.findByText('Payment sent')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save this merchant' })).toBeInTheDocument();
   });

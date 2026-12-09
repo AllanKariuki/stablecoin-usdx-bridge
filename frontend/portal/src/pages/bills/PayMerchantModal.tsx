@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { featureEnabled } from '@damp/web-shared';
 import { apiErrorMessage, newIdempotencyKey, parseAmountInput, walletsApi, type Currency, type Wallet } from '@damp/web-shared/api';
 import { merchantsApi, referenceValid, type Merchant } from '@damp/web-shared/api/merchants';
 import type { PaymentIntent } from '@damp/web-shared/api/payments';
@@ -7,12 +8,14 @@ import { useAsync } from '@damp/web-shared/lib';
 import { AmountInput, Button, Callout, Field, Input, KeyValueList, Modal, MonoRef, StatusBadge } from '@damp/web-shared/ui';
 import ConvertingTracker from '../../components/ConvertingTracker';
 import PayFromPicker, { type PayFromSelection } from '../../components/PayFromPicker';
+import { walletSection } from '../../lib/currency';
 
 /**
  * Pay a merchant: reference, amount and source wallet, then confirm. A RAIL
  * biller is paid over one currency, so only wallets in the merchant's
- * currency can fund it; a company merchant takes any wallet through the same
- * quote-pinned conversion as send.
+ * currency can fund it. A company merchant takes each currency it lists
+ * directly — the amount is then in the wallet's own currency — and any other
+ * wallet only through an explicit, quote-pinned conversion, as in send.
  */
 export default function PayMerchantModal({
   merchant,
@@ -50,7 +53,11 @@ function PayForm({ merchant, initialReference, wallets, saved, onClose, onSaved 
   const [result, setResult] = useState<PaymentIntent | null>(null);
   const [savedNow, setSavedNow] = useState(saved);
 
-  const decimals = currencies.data?.find((c) => c.code === merchant.currency)?.decimals ?? 2;
+  const accepted = (merchant.acceptedCurrencies?.map((a) => a.currency) ?? [merchant.currency]).filter((c) => featureEnabled('crypto') || walletSection({ currency: c }) !== 'crypto');
+  // The amount is in the chosen wallet's currency when it pays directly, else the merchant's own.
+  const sourceWallet = source.sourceWallet;
+  const payCurrency = sourceWallet && !source.convertTo ? sourceWallet.currency : merchant.currency;
+  const decimals = currencies.data?.find((c) => c.code === payCurrency)?.decimals ?? 2;
   const parsed = useMemo(() => (amount ? parseAmountInput(amount, decimals) : ({ ok: false } as const)), [amount, decimals]);
   const amountOk = parsed.ok ? parsed.value : null;
   const refOk = referenceValid(merchant, reference);
@@ -58,9 +65,7 @@ function PayForm({ merchant, initialReference, wallets, saved, onClose, onSaved 
     () => (merchant.settlementKind === 'RAIL' ? new Set(wallets.map((w) => w.currency).filter((c) => c !== merchant.currency)) : undefined),
     [merchant, wallets],
   );
-  const sourceWallet = source.sourceWallet;
-  const needsQuote = Boolean(sourceWallet && sourceWallet.currency !== merchant.currency && !(sourceWallet.currency === 'USDX' && merchant.currency === 'USD'));
-  const ready = refOk && amountOk !== null && (!needsQuote || Boolean(source.quoteId));
+  const ready = refOk && amountOk !== null && source.ready !== false;
 
   const pay = async () => {
     setBusy(true);
@@ -71,6 +76,8 @@ function PayForm({ merchant, initialReference, wallets, saved, onClose, onSaved 
         {
           billReference: reference,
           amount: amountOk!,
+          currency: payCurrency,
+          ...(source.convertTo ? { convertTo: source.convertTo } : {}),
           ...(source.sourceWalletId ? { sourceWalletId: source.sourceWalletId } : {}),
           ...(source.quoteId ? { quoteId: source.quoteId, sourceAmount: source.sourceAmount } : {}),
         },
@@ -125,7 +132,7 @@ function PayForm({ merchant, initialReference, wallets, saved, onClose, onSaved 
           items={[
             { label: 'Merchant', value: merchant.name },
             { label: merchant.referenceLabel, value: reference },
-            { label: 'Amount', value: `${amountOk} ${merchant.currency}` },
+            { label: 'Amount', value: `${amountOk} ${payCurrency}` },
             { label: 'Paid from', value: sourceWallet ? `${sourceWallet.label || sourceWallet.currency} (${sourceWallet.currency})` : `Automatic ${merchant.currency} wallet` },
           ]}
         />
@@ -135,7 +142,7 @@ function PayForm({ merchant, initialReference, wallets, saved, onClose, onSaved 
             Back
           </Button>
           <Button onClick={pay} loading={busy}>
-            Pay {amountOk} {merchant.currency}
+            Pay {amountOk} {payCurrency}
           </Button>
         </div>
       </div>
@@ -147,10 +154,10 @@ function PayForm({ merchant, initialReference, wallets, saved, onClose, onSaved 
       <Field label={merchant.referenceLabel} error={reference && !refOk ? `Doesn’t look like a valid ${merchant.referenceLabel.toLowerCase()}` : undefined}>
         <Input value={reference} onChange={(e) => setReference(e.target.value.trim())} />
       </Field>
-      <Field label="Amount">
-        <AmountInput currency={merchant.currency} value={amount} onChange={(e) => setAmount(e.target.value)} />
+      <Field label="Amount" hint={accepted.length > 1 ? `${merchant.name} accepts ${accepted.join(', ')}. Pay in the currency of the wallet you pick.` : undefined}>
+        <AmountInput currency={payCurrency} value={amount} onChange={(e) => setAmount(e.target.value)} />
       </Field>
-      <PayFromPicker wallets={wallets} targetCurrency={merchant.currency} targetAmount={amountOk} disabledCurrencies={disabledCurrencies} onChange={setSource} />
+      <PayFromPicker wallets={wallets} targetCurrency={merchant.currency} acceptedCurrencies={accepted} targetAmount={amountOk} disabledCurrencies={disabledCurrencies} onChange={setSource} />
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
           Cancel

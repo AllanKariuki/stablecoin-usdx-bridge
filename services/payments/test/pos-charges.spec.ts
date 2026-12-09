@@ -9,14 +9,15 @@ import { InvoicesController } from '../src/invoices/invoices.controller';
  */
 
 const merchant = (over: Record<string, unknown> = {}) => ({
-  id: 'mer_1', partyId: 'party_co', name: 'Acme', currency: 'USD', settlementKind: 'WALLET', status: 'APPROVED', ...over,
+  id: 'mer_1', partyId: 'party_co', name: 'Acme', currency: 'USD', settlementKind: 'WALLET', status: 'APPROVED',
+  acceptedCurrencies: [{ currency: 'USD', settlementWalletId: 'wal_usd' }, { currency: 'KES', settlementWalletId: 'wal_kes' }, { currency: 'USDX', settlementWalletId: 'wal_x' }], ...over,
 });
 
 function charge(over: Record<string, unknown> = {}) {
   return {
     id: 'inv_1', number: 'INV-2026-0001', kind: 'CHARGE', issuerPartyId: 'party_co', payerPartyId: '', amount: '12.50',
     currency: 'USD', status: 'OPEN', expiresAt: new Date(Date.now() + 60_000), merchantId: 'mer_1', payToken: 'tok',
-    description: '', lineItems: [], createdAt: new Date(), ...over,
+    description: '', lineItems: [], acceptedCurrencies: [], createdAt: new Date(), ...over,
   };
 }
 
@@ -41,6 +42,8 @@ describe('POS charges', () => {
       expect.objectContaining({ kind: 'CHARGE', merchantId: 'mer_1', currency: 'USD', issuerPartyId: 'party_co' }),
       expect.anything(),
     );
+    // The till takes the merchant's other priceable currencies; USD-X can't be priced.
+    expect(repo.create.mock.calls[0][0]).toMatchObject({ acceptedCurrencies: ['KES'] });
     expect(out.payLink).toBe('http://localhost:5173/pay/tok');
   });
 
@@ -77,7 +80,7 @@ describe('paying a charge', () => {
       intents as never,
       { find: jest.fn(async () => ({ id: 'pi_1', amount: { amount: '12.50' }, createdAt: new Date() })) } as never,
       { settle: jest.fn() } as never,
-      {} as never, {} as never, {} as never, config, {} as never,
+      {} as never, {} as never, {} as never, config, {} as never, {} as never, {} as never,
     );
     return { controller, intents };
   }

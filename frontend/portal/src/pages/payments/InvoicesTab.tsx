@@ -2,12 +2,19 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, FileText, Plus } from 'lucide-react';
 import { apiErrorMessage, newIdempotencyKey, parseAmountInput, type Wallet } from '@damp/web-shared/api';
 import { paymentsApi, type Invoice, type PaymentIntent } from '@damp/web-shared/api/payments';
+import { featureEnabled } from '@damp/web-shared';
 import { Can } from '@damp/web-shared/auth';
 import { formatDate, useAsync } from '@damp/web-shared/lib';
 import { AmountInput, Button, Callout, Card, CardHeader, ConfirmDialog, DataTable, Field, Input, KeyValueList, Modal, MonoRef, MoneyText, Select, StatusBadge, Tabs } from '@damp/web-shared/ui';
 import ConvertingTracker from '../../components/ConvertingTracker';
 import PayFromPicker, { type PayFromSelection } from '../../components/PayFromPicker';
+import PriceLockCard from '../../components/PriceLockCard';
+import { usePriceLock } from '../../hooks/usePriceLock';
+import { altCurrency, invoicePayBody } from '../../lib/invoicePay';
 import { useWallets } from '../../hooks/useWallets';
+
+const PRICEABLE = ['USD', 'EUR', 'KES'];
+const CRYPTO_PRICEABLE = ['BTC', 'ETH', 'SOL'];
 
 export default function InvoicesTab() {
   const [role, setRole] = useState<'issued' | 'payer'>('issued');
@@ -135,9 +142,10 @@ export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { i
   const targetCurrency = invoice?.amount.currency ?? 'USD';
   const targetAmount = invoice?.amount.amount ?? null;
 
-  const sourceWallet = source.sourceWallet;
-  const needsQuote = Boolean(sourceWallet && sourceWallet.currency !== targetCurrency && !(sourceWallet.currency === 'USDX' && targetCurrency === 'USD'));
-  const quoteReady = !needsQuote || Boolean(source.quoteId);
+  // An alternative currency the invoice accepts is priced by a lock, not converted.
+  const alt = altCurrency(source, targetCurrency);
+  const priceLock = usePriceLock(alt && invoice ? invoice.id : null, alt);
+  const ready = alt ? Boolean(priceLock.lock) && !priceLock.expired : source.ready !== false;
 
   const submit = async () => {
     if (!invoice) return;
@@ -148,10 +156,7 @@ export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { i
     setError(null);
     setResult(null);
     try {
-      const intent = await paymentsApi.payInvoice(invoice.id, key, {
-        ...(source.sourceWalletId ? { sourceWalletId: source.sourceWalletId } : {}),
-        ...(source.quoteId ? { quoteId: source.quoteId, sourceAmount: source.sourceAmount } : {}),
-      });
+      const intent = await paymentsApi.payInvoice(invoice.id, key, invoicePayBody(source, alt ? priceLock.lock : null));
       setResult(intent);
       onPaid();
     } catch (err) {
@@ -174,8 +179,8 @@ export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { i
             <Button variant="secondary" onClick={onClose} disabled={busy}>
               Cancel
             </Button>
-            <Button onClick={submit} loading={busy} disabled={!quoteReady}>
-              Pay {invoice?.amount.display ?? ''}
+            <Button onClick={submit} loading={busy} disabled={!ready}>
+              Pay {(alt && priceLock.lock ? priceLock.lock.amount.display : invoice?.amount.display) ?? ''}
             </Button>
           </>
         )
@@ -202,7 +207,8 @@ export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { i
         )
       ) : (
         <div className="flex flex-col gap-4">
-          <PayFromPicker wallets={wallets} targetCurrency={targetCurrency} targetAmount={targetAmount} onChange={setSource} />
+          <PayFromPicker wallets={wallets} targetCurrency={targetCurrency} acceptedCurrencies={invoice?.acceptedCurrencies} targetAmount={targetAmount} onChange={setSource} />
+          {alt && <PriceLockCard state={priceLock} />}
           {error && <Callout tone="danger">{error}</Callout>}
         </div>
       )}
@@ -212,16 +218,19 @@ export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { i
 
 function NewInvoiceModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
   const [form, setForm] = useState({ amount: '', currency: 'USD', payerName: '', payerEmail: '', dueDate: '', description: '' });
+  const [alsoAccept, setAlsoAccept] = useState<string[]>([]);
   const [amountError, setAmountError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<Invoice | null>(null);
+  const alternatives = [...PRICEABLE, ...(featureEnabled('crypto') ? CRYPTO_PRICEABLE : [])].filter((c) => c !== form.currency);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const close = () => {
     setCreated(null);
     setError(null);
     setForm({ amount: '', currency: 'USD', payerName: '', payerEmail: '', dueDate: '', description: '' });
+    setAlsoAccept([]);
     onClose();
   };
 
@@ -240,6 +249,7 @@ function NewInvoiceModal({ open, onClose, onCreated }: { open: boolean; onClose:
           payerEmail: form.payerEmail.trim() || undefined,
           dueDate: form.dueDate || undefined,
           description: form.description.trim() || undefined,
+          acceptedCurrencies: alsoAccept.filter((c) => alternatives.includes(c)),
         }),
       );
       onCreated();
@@ -293,6 +303,22 @@ function NewInvoiceModal({ open, onClose, onCreated }: { open: boolean; onClose:
               </Select>
             </Field>
           </div>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="text-sm font-semibold text-ink">Also accept payment in</legend>
+            <div className="flex flex-wrap gap-3">
+              {alternatives.map((c) => (
+                <label key={c} className="flex items-center gap-1.5 text-sm text-ink">
+                  <input
+                    type="checkbox"
+                    checked={alsoAccept.includes(c)}
+                    onChange={(e) => setAlsoAccept((list) => (e.target.checked ? [...list, c] : list.filter((x) => x !== c)))}
+                  />
+                  {c}
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-muted">The payer pays you in that currency at a rate locked for two minutes. You keep what you receive.</p>
+          </fieldset>
           <Field label="Payer name" optional>
             <Input value={form.payerName} onChange={set('payerName')} />
           </Field>

@@ -23,6 +23,8 @@ export interface Merchant {
   description: string;
   /** Settlement currency: what the merchant is paid in. */
   currency: string;
+  /** What it takes. A RAIL biller lists just its one currency; settlementWalletId is only given to the owning company. */
+  acceptedCurrencies?: Array<{ currency: string; settlementWalletId: string | null }>;
   /** WALLET = a DAMP company (internal transfer); RAIL = an external biller. */
   settlementKind: 'WALLET' | 'RAIL';
   /** e.g. "Meter number", and the regex its values must satisfy. */
@@ -74,12 +76,15 @@ export const merchantsApi = {
   /** sourceWalletId/sourceAmount/quoteId are the same cross-asset legs as a payment intent. */
   pay: (
     merchantId: string,
-    input: { billReference: string; amount: string; sourceWalletId?: string; sourceAmount?: string; quoteId?: string },
+    input: { billReference: string; amount: string; currency?: string; sourceWalletId?: string; sourceAmount?: string; quoteId?: string; convertTo?: string },
     key: string,
   ) => post<PaymentIntent>(`/merchants/${encodeURIComponent(merchantId)}/pay`, input, withIdempotency(key)),
 
   apply: (input: MerchantApplication) => post<Merchant>('/merchants/apply', input),
   mine: async () => (await get<{ merchants: Merchant[] }>('/merchants/mine')).merchants,
+  /** Take another currency, settling into the given wallet (its currency is the one accepted). */
+  acceptCurrency: (merchantId: string, settlementWalletId: string) =>
+    post<Merchant>(`/merchants/${encodeURIComponent(merchantId)}/currencies`, { settlementWalletId }),
 
   createCharge: (merchantId: string, input: { amount: string; description?: string; expiresInMinutes?: number }) =>
     post<Charge>(`/merchants/${encodeURIComponent(merchantId)}/charges`, input),

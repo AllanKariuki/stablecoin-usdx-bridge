@@ -54,6 +54,8 @@ function harness(identity: { partyByEmail: jest.Mock } = { partyByEmail: jest.fn
     { kick: jest.fn() } as never,
     { get: () => 'http://localhost:5173' } as unknown as ConfigService,
     identity as never,
+    {} as never,
+    {} as never,
   );
   return { controller, repo, created, outbox, intents };
 }

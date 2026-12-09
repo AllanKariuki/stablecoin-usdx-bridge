@@ -480,6 +480,10 @@ export class SettlementService {
       if (intent.invoiceId) {
         await this.invoices.markPaid(intent.invoiceId, intent.id, q);
       }
+      // A price-lock is spent by the settlement that used it, atomically with
+      // the invoice going PAID, so one lock can't price two payments.
+      const lockId = (intent.metadata as { priceLockId?: string }).priceLockId;
+      if (lockId) await this.invoices.markLockUsed(lockId, q);
       if (intent.direction === 'WITHDRAWAL') {
         // The ledger's Withdraw splits the debit into the payout and a fee
         // leg; its response is the only place payments can read the fee, and

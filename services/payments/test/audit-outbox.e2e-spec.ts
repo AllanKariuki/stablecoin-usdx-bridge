@@ -208,7 +208,7 @@ describe('payments audit producer (real Postgres)', () => {
   });
 
   it('audits invoice issue and void, and a void that matches nothing not at all', async () => {
-    const controller = new InvoicesController(invoices, {} as never, {} as never, {} as never, db, outbox, relay, config({}), {} as never);
+    const controller = new InvoicesController(invoices, {} as never, {} as never, {} as never, db, outbox, relay, config({}), {} as never, {} as never, {} as never);
     const issuer = `party_${randomUUID()}`;
     const invoice = (await controller.create(issuer, { amount: '10.00', currency: 'USD', payerPartyId: 'payer_1' })) as {
       id: string;

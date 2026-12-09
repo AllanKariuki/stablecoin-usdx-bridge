@@ -8,6 +8,9 @@ import { formatDate, useAsync } from '@damp/web-shared/lib';
 import { Button, Callout, Card, ErrorState, HeroPanel, KeyValueList, LinkButton, Logo, MonoRef, MoneyText, SkeletonRows, StatusBadge } from '@damp/web-shared/ui';
 import ConvertingTracker from '../components/ConvertingTracker';
 import PayFromPicker, { type PayFromSelection } from '../components/PayFromPicker';
+import PriceLockCard from '../components/PriceLockCard';
+import { usePriceLock } from '../hooks/usePriceLock';
+import { altCurrency, invoicePayBody } from '../lib/invoicePay';
 
 /**
  * Where an invoice's payment link lands. Opens without an account (the token
@@ -42,9 +45,11 @@ export default function PayInvoicePage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PaymentIntent | null>(null);
 
-  const sourceWallet = source.sourceWallet;
-  const needsQuote = Boolean(sourceWallet && sourceWallet.currency !== targetCurrency && !(sourceWallet.currency === 'USDX' && targetCurrency === 'USD'));
-  const quoteReady = !needsQuote || Boolean(source.quoteId);
+  // Paying directly in one of the invoice's other accepted currencies is priced
+  // by a short-lived lock at a reference rate — no conversion, no fee.
+  const alt = altCurrency(source, targetCurrency);
+  const priceLock = usePriceLock(alt && match ? match.id : null, alt);
+  const ready = alt ? Boolean(priceLock.lock) && !priceLock.expired : source.ready !== false;
 
   const pay = async () => {
     if (!match) return;
@@ -55,10 +60,7 @@ export default function PayInvoicePage() {
     setError(null);
     setResult(null);
     try {
-      const intent = await paymentsApi.payInvoice(match.id, key, {
-        ...(source.sourceWalletId ? { sourceWalletId: source.sourceWalletId } : {}),
-        ...(source.quoteId ? { quoteId: source.quoteId, sourceAmount: source.sourceAmount } : {}),
-      });
+      const intent = await paymentsApi.payInvoice(match.id, key, invoicePayBody(source, alt ? priceLock.lock : null));
       setResult(intent);
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -135,10 +137,11 @@ export default function PayInvoicePage() {
                     {wallets.loading && !wallets.data ? (
                       <SkeletonRows rows={4} />
                     ) : (
-                      <PayFromPicker wallets={wallets.data ?? []} targetCurrency={targetCurrency} targetAmount={targetAmount} onChange={setSource} />
+                      <PayFromPicker wallets={wallets.data ?? []} targetCurrency={targetCurrency} acceptedCurrencies={invoice.data.acceptedCurrencies} targetAmount={targetAmount} onChange={setSource} />
                     )}
-                    <Button size="lg" onClick={pay} loading={submitting} disabled={wallets.loading || !quoteReady}>
-                      Pay {invoice.data.amount.display}
+                    {alt && <PriceLockCard state={priceLock} />}
+                    <Button size="lg" onClick={pay} loading={submitting} disabled={wallets.loading || !ready}>
+                      Pay {alt && priceLock.lock ? priceLock.lock.amount.display : invoice.data.amount.display}
                     </Button>
                   </>
                 ) : (
