@@ -7,3 +7,4 @@ export * from './kyc';
 export * from './wallets';
 export * from './fx';
 export * from './rates';
+export * from './orders';

@@ -6,6 +6,7 @@ import { PricingConfig } from './config/pricing-config';
 import { CoreLedgerModule } from './core-ledger/core-ledger.module';
 import { DbModule } from './db/db.module';
 import { ExposureModule } from './exposure/exposure.module';
+import { OrdersModule } from './orders/orders.module';
 import { PairsModule } from './pairs/pairs.module';
 import { QuotesModule } from './quotes/quotes.module';
 import { RatesModule } from './rates/rates.module';
@@ -29,6 +30,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       PairsModule,
       ExposureModule,
       QuotesModule,
+      OrdersModule,
     ],
     // In the root module, beside the other producers'.
     providers: [

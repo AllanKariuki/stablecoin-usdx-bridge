@@ -3,6 +3,34 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Trading: limit and stop orders (#56)
+
+### Added
+- Trade (`/trade`, `/trade/:asset`): BTC, ETH and SOL markets with 24h change,
+  an asset page with a price chart, 24h high and low, and an order ticket
+  (Market hands off to Convert; Limit and Stop orders, with optional expiry).
+  The page also lists open orders (with Cancel) and order history. A wallet's
+  page shows how much is on hold for orders.
+- core-ledger fund holds:
+  - `POST /holds`, top-up, release, `GET`, and `hold_id` on `/fx/conversions`
+    (migration 00011).
+  - A hold moves money from the wallet into `2400.<CCY>` "Customer funds on
+    hold". A conversion can capture a hold in full.
+  - New role `ledger.holds`, granted to svc-pricing.
+- pricing owns orders (migration 004):
+  - Placing an order puts the funds on hold.
+  - An executor (`ORDER_POLL_SECONDS`, default 5) fills an order only when the
+    minted quote's effective rate meets the trigger.
+  - The fill quote is persisted before converting and keyed
+    `order-fill:<order>:<quote>`, so a crash replays and an expired quote retries.
+  - A captured hold is always reported FILLED.
+  - Cancel and expiry release the hold.
+  - `POST /orders` honours `Idempotency-Key`.
+
+### Fixed
+- Treasury positions count funds on hold as customer liabilities, so holds
+  don't overstate net exposure.
+
 ## 2026-12-07 — POS payments (#55)
 
 ### Added

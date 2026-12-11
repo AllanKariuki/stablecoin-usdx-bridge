@@ -8,6 +8,8 @@ import HomePage from './pages/HomePage';
 import WalletsPage from './pages/WalletsPage';
 import WalletDetailPage from './pages/WalletDetailPage';
 import ConvertPage from './pages/ConvertPage';
+import TradePage from './pages/TradePage';
+import AssetDetailPage from './pages/AssetDetailPage';
 import MoveMoneyPage from './pages/MoveMoneyPage';
 import UsdxPage from './pages/UsdxPage';
 import TransactionsPage from './pages/TransactionsPage';
@@ -57,6 +59,8 @@ export default function App() {
         <Route path="/wallets" element={<RequirePermission anyOf={['wallets:read:own']}><WalletsPage /></RequirePermission>} />
         <Route path="/wallets/:walletId" element={<RequirePermission anyOf={['wallets:read:own']}><WalletDetailPage /></RequirePermission>} />
         <Route path="/convert" element={<RequirePermission anyOf={['fx:convert']}><ConvertPage /></RequirePermission>} />
+        <Route path="/trade" element={<RequirePermission anyOf={['fx:convert']}><TradePage /></RequirePermission>} />
+        <Route path="/trade/:asset" element={<RequirePermission anyOf={['fx:convert']}><AssetDetailPage /></RequirePermission>} />
         <Route path="/move" element={<Navigate to="/move/deposit" replace />} />
         <Route path="/move/deposit" element={<RequirePermission anyOf={['wallets:write:own']}><DepositPage /></RequirePermission>} />
         <Route path="/move/withdraw" element={<RequirePermission anyOf={['wallets:write:own']}><WithdrawPage /></RequirePermission>} />

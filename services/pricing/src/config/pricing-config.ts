@@ -160,4 +160,11 @@ export class PricingConfig {
   // {"result":"success","rates":{"EUR":...}} with rates denominated in USD.
   @IsUrl({ require_tld: true })
   FIAT_FEED_URL = 'https://open.er-api.com/v6/latest/USD';
+
+  // How often the order executor checks OPEN limit/stop orders against the
+  // live rate.
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  ORDER_POLL_SECONDS = 5;
 }

@@ -175,7 +175,7 @@ func TestAuthEachRoleAuthorizesExactlyItsRoutes(t *testing.T) {
 	roles := []string{
 		roleUserProxy, roleSettlement, roleWalletProvision, roleWalletStatus,
 		roleReservesCustodian, roleReservesChainSupply, roleReportsRead, roleEnforcement, rolePricing,
-		roleTreasury,
+		roleTreasury, roleHolds,
 	}
 
 	for _, role := range roles {
@@ -357,4 +357,34 @@ func TestAuthMiddlewareStoresAzpForActor(t *testing.T) {
 	if seen != "svc-bff" {
 		t.Fatalf("azp seen by handler = %q, want %q", seen, "svc-bff")
 	}
+}
+
+// ledger.holds opens the hold routes and the conversion that captures one,
+// and nothing that mints a rate or moves money another way; a role without it
+// is refused on the hold routes.
+func TestAuthHoldsRoleOpensHoldRoutesOnly(t *testing.T) {
+	app, issuer := newAuthTestApp(t)
+
+	holds := issuer.SignToken(t, testAuthAudience, oidctest.Claims{
+		Azp:         "svc-pricing",
+		ClientRoles: map[string][]string{authClient: {roleHolds}},
+	})
+	for _, r := range []struct{ method, path string }{
+		{http.MethodPost, "/holds"},
+		{http.MethodPost, "/holds/h_1/top-up"},
+		{http.MethodPost, "/holds/h_1/release"},
+		{http.MethodGet, "/holds/h_1"},
+		{http.MethodGet, "/holds"},
+		{http.MethodPost, "/fx/conversions"},
+	} {
+		expectStatus(t, do(app, r.method, r.path, holds), fiber.StatusOK)
+	}
+	expectStatus(t, do(app, http.MethodPost, "/transfers", holds), fiber.StatusForbidden)
+
+	settlement := issuer.SignToken(t, testAuthAudience, oidctest.Claims{
+		Azp:         "svc-payments",
+		ClientRoles: map[string][]string{authClient: {roleSettlement}},
+	})
+	expectStatus(t, do(app, http.MethodPost, "/holds", settlement), fiber.StatusForbidden)
+	expectStatus(t, do(app, http.MethodGet, "/holds/h_1", settlement), fiber.StatusForbidden)
 }

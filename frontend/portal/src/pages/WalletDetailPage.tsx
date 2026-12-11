@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Pencil, ReceiptText, Star } from 'lucide-react';
-import { apiErrorMessage, apiStatus, ledgerApi, walletsApi } from '@damp/web-shared/api';
+import { addDecimal, apiErrorMessage, apiStatus, ledgerApi, ordersApi, walletsApi } from '@damp/web-shared/api';
 import { Can } from '@damp/web-shared/auth';
 import { formatDate, humanize, useAsync } from '@damp/web-shared/lib';
 import { NotFoundPage } from '@damp/web-shared/pages';
@@ -69,6 +69,9 @@ export default function WalletDetailPage() {
   const [applied, setApplied] = useState({ from: '', to: '' });
   const statement = useAsync(() => ledgerApi.statement(walletId, { from: applied.from || undefined, to: applied.to || undefined, limit: 100 }), [walletId, applied.from, applied.to]);
   const [openTx, setOpenTx] = useState<string | null>(null);
+  // Funds set aside for open orders are no longer in the balance. Orders are a nicety here, so a failure just hides the line.
+  const openOrders = useAsync(() => ordersApi.list('OPEN').catch(() => []), [walletId]);
+  const held = (openOrders.data ?? []).filter((o) => o.fromWalletId === walletId).reduce((sum, o) => addDecimal(sum, o.amount), '0');
 
   if (wallet.error && apiStatus(wallet.error) === 404) return <NotFoundPage />;
   const w = wallet.data;
@@ -110,6 +113,11 @@ export default function WalletDetailPage() {
               <p className="text-[13px] text-on-navy-muted">Available balance</p>
               {w ? <MoneyText money={w.balance} size="xl" className="mt-2 text-white" /> : <Skeleton className="mt-2 h-8 w-40" />}
             </HeroPanel>
+            {w && held !== '0' && (
+              <Callout tone="info" title={`On hold for orders: ${held} ${w.currency}`}>
+                Held funds are set aside for your open limit and stop orders, so they are not in the balance above. They return to it if an order is cancelled or expires.
+              </Callout>
+            )}
             {w && isFrozen(w) && (
               <Callout tone="warn" title="This wallet is frozen">
                 Money can’t move in or out while it’s frozen. This usually means our compliance team needs to check something. Contact support and quote the wallet reference below.

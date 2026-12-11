@@ -75,6 +75,12 @@
           "clientRole": true
         },
         {
+          "name": "ledger.holds",
+          "description": "services/pricing: fund holds (POST /holds, /holds/:id/top-up, /holds/:id/release, GET /holds) and POST /fx/conversions funded from a hold",
+          "composite": false,
+          "clientRole": true
+        },
+        {
           "name": "ledger.reserves.custodian",
           "description": "services/rms: POST /reserves/custodian-snapshots, GET /reserves/status",
           "composite": false,
@@ -1249,7 +1255,8 @@
       {
         "client": "svc-pricing",
         "roles": [
-          "ledger.pricing"
+          "ledger.pricing",
+          "ledger.holds"
         ]
       },
       {
@@ -1622,7 +1629,8 @@
       "serviceAccountClientId": "svc-pricing",
       "clientRoles": {
         "core-ledger": [
-          "ledger.pricing"
+          "ledger.pricing",
+          "ledger.holds"
         ],
         "rms": [
           "rms.exposure.check"

@@ -45,4 +45,13 @@ export class PricingProxyController {
   rates(@Req() req: Request, @Res() res: Response) {
     return this.proxy.forward(this.baseUrl, req, res);
   }
+
+  /**
+   * Limit and stop orders (trading slice). pricing owns them and scopes
+   * every row to the party in X-User-Id, which UpstreamProxy forwards.
+   */
+  @All(['orders', 'orders/:orderId', 'orders/:orderId/cancel'])
+  orders(@Req() req: Request, @Res() res: Response) {
+    return this.proxy.forward(this.baseUrl, req, res);
+  }
 }

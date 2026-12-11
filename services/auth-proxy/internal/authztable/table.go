@@ -143,6 +143,13 @@ var Default = Table{
 	// bff's proxy — distinct from the ops console's /pricing/* paths above).
 	compile("GET", "/rates", authz.PermissionWalletsReadOwn),
 	compile("GET", "/rates/history", authz.PermissionWalletsReadOwn),
+	// Limit and stop orders (services/pricing, through bff's proxy): placing
+	// and cancelling convert funds, so they need the same permission as
+	// /conversions; reads sit with the rates board.
+	compile("POST", "/orders", authz.PermissionFxConvert),
+	compile("GET", "/orders", authz.PermissionWalletsReadOwn),
+	compile("GET", "/orders/:orderId", authz.PermissionWalletsReadOwn),
+	compile("POST", "/orders/:orderId/cancel", authz.PermissionFxConvert),
 
 	// Journal / ledger
 	compile("GET", "/transactions", authz.PermissionTransactionsReadOwn, authz.PermissionTransactionsReadAny),

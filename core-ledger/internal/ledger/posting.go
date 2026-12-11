@@ -78,6 +78,14 @@ type PostRequest struct {
 	// court-ordered debit both have to reach a frozen wallet, so those paths
 	// set this explicitly rather than the engine guessing.
 	AllowFrozen bool
+
+	// InTx runs inside the posting transaction, after validation and the
+	// overdraft check and before the journal lines are written, so a row the
+	// posting is about (a hold's remaining balance) commits or rolls back with
+	// it. It may run more than once — a serialization conflict replays the
+	// whole transaction — so it must read its own state afresh each time. A
+	// *PostingError it returns reaches the caller unchanged.
+	InTx func(tx *gorm.DB) error
 }
 
 // ValidatePostings is the whole balance rule, as a pure function over the
@@ -341,6 +349,12 @@ func (r *Repository) postOnce(ctx context.Context, req PostRequest) (*Transactio
 				}
 				return postErr("INSUFFICIENT_FUNDS",
 					"account %s would be overdrawn by %s", glCode, shortfall)
+			}
+		}
+
+		if req.InTx != nil {
+			if err := req.InTx(tx); err != nil {
+				return err
 			}
 		}
 

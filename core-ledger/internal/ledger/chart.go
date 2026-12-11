@@ -25,6 +25,7 @@ import (
 //	  2100 Customer wallets             2100.<CCY> -> 2100.<CCY>.<walletID>
 //	  2200 Reserve backing              2200.<CCY>
 //	  2300 Suspense                     2300.BRIDGE, 2300.FIAT.<CCY>, 2300.CRYPTO.<CCY>
+//	  2400 Customer funds on hold       2400.<CCY>
 //	3000 Equity
 //	  3100 Retained earnings
 //	4000 Revenue
@@ -49,6 +50,7 @@ const (
 	GLReserveHd      = "2200"
 	GLSuspenseHd     = "2300"
 	GLBridgeSuspense = "2300.BRIDGE"
+	GLHeldFundsHd    = "2400"
 
 	GLEquity   = "3000"
 	GLRetained = "3100"
@@ -73,6 +75,7 @@ func GLFiatSuspense(ccy string) string   { return GLSuspenseHd + ".FIAT." + ccy 
 func GLCryptoInTransit(ccy string) string {
 	return GLSuspenseHd + ".CRYPTO." + ccy
 }
+func GLHeldFunds(ccy string) string     { return GLHeldFundsHd + "." + ccy }
 func GLIssuanceFee(ccy string) string   { return GLIssuanceHd + "." + ccy }
 func GLRedemptionFee(ccy string) string { return GLRedemptionHd + "." + ccy }
 func GLFxSpread(ccy string) string      { return GLFxSpreadHd + "." + ccy }
@@ -127,6 +130,8 @@ var baseChart = []accountSpec{
 		desc: "Fiat set aside against issued USD-X; no longer a customer fiat claim, not yet the platform's own money."},
 	{code: GLSuspenseHd, name: "Suspense", parent: GLLiabilities, typ: LIABILITY, usage: UsageHeader,
 		desc: "Value in flight between two settled states."},
+	{code: GLHeldFundsHd, name: "Customer funds on hold", parent: GLLiabilities, typ: LIABILITY, usage: UsageHeader,
+		desc: "Customer money set aside for an order or goal. Still owed to the customer, but out of the wallet balance so it cannot be spent twice."},
 	{code: GLBridgeSuspense, name: "Bridge in transit", parent: GLSuspenseHd, typ: LIABILITY, currency: USDXCode, usage: UsageDetail,
 		desc: "USD-X burned on a source chain but not yet minted on the destination. Its balance at any instant is live cross-chain exposure."},
 
@@ -155,6 +160,9 @@ func perCurrencyChart(c Currency) []accountSpec {
 			typ: LIABILITY, currency: c.Code, usage: UsageHeader},
 		{code: GLTransferFee(c.Code), name: "Transfer fees — " + c.Code, parent: GLTransferHd,
 			typ: REVENUE, currency: c.Code, usage: UsageDetail},
+		// Every currency a wallet can hold can be held, USD-X included.
+		{code: GLHeldFunds(c.Code), name: "Customer funds on hold — " + c.Code, parent: GLHeldFundsHd,
+			typ: LIABILITY, currency: c.Code, usage: UsageDetail},
 	}
 
 	if c.Kind == CurrencyCrypto {

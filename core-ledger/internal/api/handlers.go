@@ -122,6 +122,9 @@ func (h *Handlers) Register(app *fiber.App) {
 	app.Post("/ledger/fees", h.idempotent, h.chargeFee)
 	app.Post("/ledger/journals", h.idempotent, h.manualJournal)
 
+	// Fund holds — see holds.go.
+	h.registerHolds(app)
+
 	// Reserves and reconciliation (P3) — see reserves.go.
 	h.registerReserves(app)
 
@@ -518,6 +521,7 @@ func (h *Handlers) convert(c *fiber.Ctx) error {
 		ToWalletID   string               `json:"to_wallet_id"`
 		Amount       ledger.DecimalAmount `json:"amount"`
 		QuoteID      string               `json:"quote_id"`
+		HoldID       string               `json:"hold_id"` // fund from this hold; see ledger.ConvertRequest
 		EntityType   ledger.EntityType    `json:"entity_type"`
 		EntityID     string               `json:"entity_id"`
 	}
@@ -538,6 +542,7 @@ func (h *Handlers) convert(c *fiber.Ctx) error {
 		ToWalletID:     req.ToWalletID,
 		Amount:         amount,
 		QuoteID:        req.QuoteID,
+		HoldID:         req.HoldID,
 		IdempotencyKey: key,
 		InitiatedBy:    actor(c),
 		EntityType:     req.EntityType,
@@ -1514,14 +1519,15 @@ func fail(c *fiber.Ctx, err error) error {
 
 func statusFor(code string) int {
 	switch code {
-	case "UNKNOWN_ACCOUNT", "UNKNOWN_WALLET", "UNKNOWN_QUOTE", "UNKNOWN_CURRENCY":
+	case "UNKNOWN_ACCOUNT", "UNKNOWN_WALLET", "UNKNOWN_QUOTE", "UNKNOWN_CURRENCY", "UNKNOWN_HOLD":
 		return fiber.StatusNotFound
 	case "NO_OPEN_DEAD_LETTER":
 		return fiber.StatusNotFound
 	case "INSUFFICIENT_FUNDS", "ACCOUNT_FROZEN", "ACCOUNT_CLOSED", "PERIOD_CLOSED",
 		"ALREADY_REVERSED", "WALLET_NOT_EMPTY", "QUOTE_EXPIRED", "QUOTE_ALREADY_USED",
 		"IDEMPOTENCY_KEY_REUSED", "IDEMPOTENT_REQUEST_IN_PROGRESS",
-		"BREAK_GLASS_PENDING", "SAGA_ALREADY_SETTLED":
+		"BREAK_GLASS_PENDING", "SAGA_ALREADY_SETTLED",
+		"HOLD_EXISTS", "HOLD_NOT_ACTIVE", "HOLD_INSUFFICIENT", "HOLD_AMOUNT_MISMATCH":
 		return fiber.StatusConflict
 	default:
 		return fiber.StatusBadRequest
