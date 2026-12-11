@@ -1,78 +1,75 @@
-# CFO note (read this first)
+# CFO note v2 (read this first)
 
-**numbers.json now uses the adopted pricing: 1% to convert, with M-Pesa charges passed through at cost (scenario b below).** The table under the line is that scenario.
+**The premise changed:** paying directly in KES, USD or crypto is the core, and conversion is optional. The unit is now **one active customer-month**: 6 merchant payments averaging KES 1,500, 4 free person-to-person sends, and 0.5 optional conversions of KES 6,450. "Per day" volume is active customers ÷ 30, so the plan of 2,000/day means 60,000 active customers. Every input is an **estimate** ([cfo-sources.md](cfo-sources.md)); this is the shape, not a forecast, and not financial, tax or legal advice. Amounts are KES (the tool prints `$`). v1 is in [v1/cfo.md](v1/cfo.md).
 
-**Every input is an ESTIMATE** (see [cfo-sources.md](cfo-sources.md)). This is the shape of the economics, not a forecast. Have an accountant check the structure, payroll and tax before money moves; this is not financial, tax or legal advice. All amounts are KES (the tool prints `$`).
-
-- **The margin:** at 1% on a USD 50 conversion, revenue is KES 64.50. Absorbing both M-Pesa charges leaves **KES 14.50 (22%)**. Break-even is **6,897 conversions a day**, and the margin at plan (3,000/day) is **-29%**.
-- **The line to watch: absorbed M-Pesa charges, not the price.** They eat KES 35 of every KES 64.50.
-  - Stop absorbing the top-up charge (the customer pays M-Pesa's normal paybill charge, as for any bill): contribution **KES 34.50 (53%)**, break-even **2,899/day**, margin at plan **+2%**.
-  - Also pass the withdrawal charge through at cost: contribution **KES 49.50 (77%)**, break-even **2,021/day**, margin at plan **+25%**.
-  - Raising the fee to 1.25% while absorbing both charges is worse: margin at plan **-3%**, break-even 3,268/day.
-- **Cash:** every scenario loses money in year 1 because of the ramp. The base case needs **KES ~40.8M** before it pays for itself, excluding regulatory capital, which is unknown and is likely the largest item. The best scenario (b) still loses **KES ~18.2M** in year 1 operations.
-- **Three ways to improve the margin (from the what-ifs):**
-  1. Don't absorb the M-Pesa top-up charge: +20 points of margin at plan (-29% to +2%).
-  2. Pass the withdrawal charge through at cost, keeping the free *first* round trip and the free-$100 launch offer as promotions: +23 more points (to +25%).
-  3. Earn on the float. Reserves held in T-bills earn yield that this model doesn't count (it isn't modelled because the rate and the licence's investment rules are unknown). At any positive yield, this is the lever that pays the fixed costs at low volume.
-- **Board money conditions:** "non-zero pricing with unit economics" is **partly met**: 1% works only if M-Pesa charges are passed through. "An honest guarantee the CFO can afford" is **met on estimates**: the withdrawal promise costs about KES 2 per conversion at a 2% late rate. It becomes unaffordable only if late withdrawals pass about 20%.
-
-**Pricing change this implies:** keep 1% to convert, but say "no DAMP fee on top-ups or withdrawals; M-Pesa's own charge applies", rather than "free". The first round trip and the launch $100 stay free as true, time-boxed promotions.
+- **The margin:** KES 77.25 revenue per active customer-month (merchant fees 45, optional conversion 32.25) leaves **KES 58.80 (76%)**. Break-even is about **51,000 active customers** (1,701/day). The margin at plan (60,000) is **+11%**.
+- **The line to watch: merchant payments per customer.** They are the biggest revenue line, and the business only works if customers actually pay shops through DAMP.
+  - With no conversions at all (pure payments), break-even rises to about **113,000 customers** (3,767/day) and the margin at plan is -52%. Conversion is optional for the customer but still material to the P&L.
+  - Merchant fee at 0.3% instead of 0.5%: break-even about **73,500 customers**, margin at plan -16%.
+  - Half the planned volume: margin -53%.
+- **Cash:** year 1 operations lose **about KES 25.4M**, and **about KES 35.9M** is needed before payback. That excludes regulatory capital, which is unknown. Competitors-v2 reports KES 300M capital for **stablecoin issuers** under the 2026 VASP regulations, so issuing USD-X under DAMP's own licence may be out of reach. Using a licensed third-party stablecoin (USDT/USDC) or a partner issuer avoids that line.
+- **Three ways to improve:**
+  1. Keep merchant fees at 0.5% (0.3% costs about 22,500 extra break-even customers).
+  2. Grow merchant payments per customer. Each extra KES 1,500 shop payment a month adds KES 7.50 per customer, by arithmetic on the inputs.
+  3. Earn on the float (reserve yield), which isn't modelled because the rate and licence rules are unknown.
+- **Board money conditions:** "disclosed runway and budget" is **not met** (founder action). Pricing is now on the payment, as the v2 board recommended.
 
 ---
 
-# Unit economics: DAMP Get-It-Back Dollar Account (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)
+# Unit economics: DAMP v2: pay with what you hold (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)
 
 Every number below comes from the input file. Nothing is looked up or guessed.
 
-## One conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)
+## One active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months
 
-| line | per conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) |
+| line | per active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months |
 | --- | ---: |
-| Price | $64.50 |
-| FX hedging / liquidity cost ~0.2% (estimate) | -$13.00 |
-| Withdrawal promise payouts: KES 100 x 2% late (estimate) | -$2.00 |
-| **Contribution** (what each conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) leaves to pay the fixed costs) | **$49.50** (77%) |
+| Price | $77.25 |
+| FX hedging on conversions ~0.2% of converted (estimate) | -$6.45 |
+| Withdrawal promise payouts (estimate) | -$2.00 |
+| Per-customer KYC/SMS/support amortised (estimate) | -$10.00 |
+| **Contribution** (what each active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months leaves to pay the fixed costs) | **$58.80** (76%) |
 
 ## The margin that matters
 
 Fixed costs: $3,000,000 a month (Team: 4 engineers, 1 compliance officer, 2 support (estimate) $2,500,000, Cloud, KYC vendor minimums, SMS (estimate) $250,000, Monthly reserve attestation + legal retainer (estimate) $250,000).
 
-- **Break-even: 2,021 conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)s a day.** Below that you lose money every month.
-- **Profit margin at your plan** (3,000 a day): **25%** of every sale, after every cost.
-- Capacity: 100000 a day.
+- **Break-even: 1,701 active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-monthss a day.** Below that you lose money every month.
+- **Profit margin at your plan** (2,000 a day): **11%** of every sale, after every cost.
+- Capacity: 1000000 a day.
 
 ## Year 1, month by month
 
-| month | conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)s a day | revenue | profit | cumulative (after $10,000,000 startup) |
+| month | active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-monthss a day | revenue | profit | cumulative (after $10,000,000 startup) |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 30 | $58,050 | -$2,955,450 | -$12,955,450 |
-| 2 | 80 | $154,800 | -$2,881,200 | -$15,836,650 |
-| 3 | 150 | $290,250 | -$2,777,250 | -$18,613,900 |
-| 4 | 250 | $483,750 | -$2,628,750 | -$21,242,650 |
-| 5 | 400 | $774,000 | -$2,406,000 | -$23,648,650 |
-| 6 | 600 | $1,161,000 | -$2,109,000 | -$25,757,650 |
-| 7 | 850 | $1,644,750 | -$1,737,750 | -$27,495,400 |
-| 8 | 1,100 | $2,128,500 | -$1,366,500 | -$28,861,900 |
-| 9 | 1,400 | $2,709,000 | -$921,000 | -$29,782,900 |
-| 10 | 1,800 | $3,483,000 | -$327,000 | -$30,109,900 |
-| 11 | 2,300 | $4,450,500 | $415,500 | -$29,694,400 |
-| 12 | 3,000 | $5,805,000 | $1,455,000 | -$28,239,400 |
+| 1 | 10 | $23,175 | -$2,982,360 | -$12,982,360 |
+| 2 | 27 | $61,808 | -$2,952,954 | -$15,935,314 |
+| 3 | 50 | $115,875 | -$2,911,800 | -$18,847,114 |
+| 4 | 83 | $193,117 | -$2,853,006 | -$21,700,120 |
+| 5 | 133 | $308,992 | -$2,764,806 | -$24,464,926 |
+| 6 | 200 | $463,500 | -$2,647,200 | -$27,112,126 |
+| 7 | 300 | $695,250 | -$2,470,800 | -$29,582,926 |
+| 8 | 433 | $1,004,242 | -$2,235,606 | -$31,818,532 |
+| 9 | 600 | $1,390,500 | -$1,941,600 | -$33,760,132 |
+| 10 | 867 | $2,008,508 | -$1,471,194 | -$35,231,326 |
+| 11 | 1,333 | $3,089,992 | -$648,006 | -$35,879,332 |
+| 12 | 2,000 | $4,635,000 | $528,000 | -$35,351,332 |
 
-- **Year 1 operating profit: -$18,239,400** on $23,142,600 of revenue.
-- After the $10,000,000 startup spend: -$28,239,400.
+- **Year 1 operating profit: -$25,351,332** on $13,989,960 of revenue.
+- After the $10,000,000 startup spend: -$35,351,332.
 - Startup money earned back: not within year 1.
-- Cash you need before it pays for itself: **$30,109,900**.
+- Cash you need before it pays for itself: **$35,879,332**.
 
 ## What if
 
 | scenario | margin at plan | break-even a day | year 1 profit |
 | --- | ---: | ---: | ---: |
-| Base plan | 25% | 2,021 | -$18,239,400 |
-| Price -10% | 17% | 2,323 | -$20,553,660 |
-| Volume -20% | 12% | 2,021 | -$21,791,520 |
-| Unit costs +15% | 22% | 2,117 | -$19,046,700 |
+| Base plan | 11% | 1,701 | -$25,351,332 |
+| Price -10% | 2% | 1,958 | -$26,750,328 |
+| Volume -20% | -5% | 1,701 | -$27,481,065 |
+| Unit costs +15% | 8% | 1,785 | -$25,852,525 |
 
 ## Red flags
 
-- Year 1 loses money on operations (-$18,239,400).
+- Year 1 loses money on operations (-$25,351,332).
 - The startup spend is not earned back within year 1.

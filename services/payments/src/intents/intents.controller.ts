@@ -61,13 +61,19 @@ export class IntentsController {
       sourceWalletId?: string;
       sourceAmount?: string;
       quoteId?: string;
+      // Opt-in conversion: the payee is credited in this currency (and
+      // `amount` is what they receive in it). Without it the payment is
+      // direct, in the source wallet's currency.
+      convertTo?: string;
     },
     @AuditContext() audit: AuditRequest = {},
   ) {
     // invoiceId is never taken from the caller: settling an intent marks its
     // invoice PAID, so a client-supplied one would let a 0.01 transfer "pay" a
     // 1000 invoice. Invoices are paid only through POST /invoices/:id/pay.
-    const intent = await this.service.create({ ...body, invoiceId: undefined, partyId, idempotencyKey, audit });
+    // The same goes for payeeWalletId and priceLockId: they name where money
+    // lands and which lock is spent, and only the invoice path may set them.
+    const intent = await this.service.create({ ...body, invoiceId: undefined, payeeWalletId: undefined, priceLockId: undefined, partyId, idempotencyKey, audit });
 
     // An internal transfer has no rail to wait on, so it settles here. It
     // goes through the same SettlementService the rails do rather than a

@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { featureEnabled } from '@damp/web-shared';
 import { apiErrorMessage, type Wallet } from '@damp/web-shared/api';
 import { MERCHANT_CATEGORIES, merchantsApi, type Merchant, type MerchantCategory } from '@damp/web-shared/api/merchants';
 import { humanize, useAsync } from '@damp/web-shared/lib';
 import { Button, Callout, Card, CardHeader, DataTable, Field, Input, Select, StatusBadge } from '@damp/web-shared/ui';
 import { walletOptionLabel } from '../../hooks/useWallets';
+import { walletSection } from '../../lib/currency';
 
 /** A company applies to become a merchant (paid into one of its wallets); ops approves. */
 export default function MerchantProfileTab({ wallets }: { wallets: Wallet[] }) {
@@ -97,6 +99,67 @@ export default function MerchantProfileTab({ wallets }: { wallets: Wallet[] }) {
           ]}
         />
       </Card>
+      {(mine.data ?? []).filter((m) => m.settlementKind === 'WALLET').map((m) => (
+        <AcceptedCurrencies key={m.id} merchant={m} wallets={wallets} onChanged={mine.reload} />
+      ))}
     </div>
+  );
+}
+
+/** The currencies a company takes, each settling into a wallet of its own: customers can pay in any of them directly. */
+function AcceptedCurrencies({ merchant, wallets, onChanged }: { merchant: Merchant; wallets: Wallet[]; onChanged: () => void }) {
+  const [walletId, setWalletId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const accepted = merchant.acceptedCurrencies ?? [];
+  const options = wallets.filter((w) => featureEnabled('crypto') || walletSection(w) !== 'crypto');
+
+  const add = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await merchantsApi.acceptCurrency(merchant.id, walletId);
+      setWalletId('');
+      onChanged();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader title={`${merchant.name}: accepted currencies`} description="Customers pay in any of these directly and you keep what you receive — no conversion." />
+      <div className="flex flex-col gap-4">
+        <ul className="grid gap-1.5 text-sm">
+          {accepted.map((a) => {
+            const w = wallets.find((x) => x.id === a.settlementWalletId);
+            return (
+              <li key={a.currency} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2">
+                <span className="font-semibold text-ink">{a.currency}</span>
+                <span className="text-muted">{w ? walletOptionLabel(w) : 'Settles to your wallet'}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <Field label="Accept another currency" hint="Choose the wallet it settles into. A currency already listed moves to the wallet you choose.">
+          <Select value={walletId} onChange={(e) => setWalletId(e.target.value)}>
+            <option value="">Choose a wallet</option>
+            {options.map((w) => (
+              <option key={w.id} value={w.id}>
+                {walletOptionLabel(w)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {error && <Callout tone="danger">{error}</Callout>}
+        <div>
+          <Button onClick={add} loading={busy} disabled={!walletId}>
+            Accept currency
+          </Button>
+        </div>
+      </div>
+    </Card>
   );
 }

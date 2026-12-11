@@ -1,3 +1,32 @@
+# Marketing v2: pay with what you hold
+
+> v2 (2026-12-09): the premise changed to paying directly in KES, USD or crypto. Positioning, channels and hooks below replace v1's where they differ. v1 is in [v1/marketing.md](v1/marketing.md).
+
+## Positioning v2
+
+1. **(Recommended, two doors)**
+   - **Mass market:** For Kenyans who send money every week, DAMP sends to anyone on DAMP free, in shillings or dollars, and pays shops and bills from the same balance, unlike M-Pesa's send charges.
+   - **Holders:** For Kenyans who already hold dollars or USDT, DAMP lets you spend them at shops and bills without cashing out first, and shops keep what you pay.
+   - *Evidence:* v3 P011 ("sending money cost clearly less than M-Pesa"). The v2 buyer (P018) held USDT. P006 and P015 reject a crypto-first pitch.
+2. Single message "pay with crypto anywhere". *Rejected:* "crypto" loses the mass market (v3), and merchant coverage starts tiny.
+
+## Channels v2 (add to v1's three)
+
+| channel | why | cost | worked if |
+|---|---|---|---|
+| **Founding-merchant field sales in one area** (e.g. one Nairobi neighbourhood market) | the two-sided start needs density, so shops come first | 2 field agents (estimate) | 50 merchants live and 30% of their customers paying via DAMP by week 8 |
+| **Merchant-led referral:** the shop offers "pay with DAMP" at the till | the shop vouches, which answers "someone I know" | free sends + founding 0% | 20% of new customers from merchant QR |
+
+## Hooks v2
+
+1. "Send to anyone on DAMP. Free."
+2. "Pay the shop in dollars. They keep dollars."
+3. "Spend your USDT at the shop. No P2P."
+4. "Shillings, dollars, crypto. One balance. Pay with any."
+5. "No conversion unless you want one."
+
+---
+
 # Marketing: DAMP
 
 Evidence: [panel v2](panel/results.md), [offer](offer.md), [competitors](competitors.md), [pricing](pricing.md), [cfo](cfo.md). Panel quotes below are research, never ad copy.

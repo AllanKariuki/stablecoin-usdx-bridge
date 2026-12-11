@@ -1,3 +1,31 @@
+# Launch v2: add a merchant pilot
+
+> v2 (2026-12-09): the premise is pay-with-what-you-hold, so launch needs both sides. Everything in v1 below still applies (licence-first, waitlist test, countdown, run sheet). These changes come first. v1 is in [v1/launch.md](v1/launch.md).
+
+## Test before you spend (v2)
+
+1. **Waitlist test (unchanged):** 500 sign-ups in 4 weeks. Now A/B the two doors (free sending vs spend-your-dollars) and record which door converts.
+2. **Merchant pilot (new, no licence needed for the conversations):** walk one market area and ask 100 merchants: would you accept DAMP payments in KES, USD or stablecoin and keep what you receive, at 0% for 6 months, then 0.5%?
+   - **Success line, written now:** ≥ 30 commit in writing, and ≥ 10 say they would keep USD/stablecoin rather than convert.
+   - If fewer than 10 want to keep foreign currency, the "merchants keep what they receive" gap isn't real; fall back to free sending plus bills.
+
+## Countdown changes
+
+| when | task | owner |
+|---|---|---|
+| Now → W+4 | Merchant pilot conversations (100) in one area | founder + 1 field agent |
+| W+2 → W+8 | **CRITICAL:** licence route must cover e-money (KES/USD) **and** the VASP side for crypto custody; decide third-party stablecoin vs USD-X issuance (KES 300M issuer capital reported) | counsel |
+| L-4 weeks | Closed beta = 50 waitlist customers **and** the committed merchants in the same area, so both sides exist on day one | all |
+
+## First 30 days (added)
+
+| number | target | trigger |
+|---|---|---|
+| Merchant payments per active customer per month | ≥ 6 (cfo.md assumption) | < 3: the payments thesis is weak; lean on free sending + bills |
+| Share of merchant receipts kept in USD/stablecoin | measure | ~0%: drop the multi-currency merchant pitch |
+
+---
+
 # Launch: DAMP
 
 The target date depends on the CBK licence, which has no date. The countdown is therefore relative: **L = the week after authorisation.** Nothing takes customer money before L.

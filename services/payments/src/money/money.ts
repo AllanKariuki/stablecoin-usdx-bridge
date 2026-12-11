@@ -67,6 +67,25 @@ export function addDecimal(base: Money, delta: string): Money {
   return toMoney(fromScaled(sum, decimals), base.currency);
 }
 
+/** pricing's rate scale: rates are decimal strings of up to 18 places. */
+const RATE_SCALE = 18;
+
+/** The currencies pricing can quote, so the only ones an invoice can be priced in at a reference rate. */
+export const PRICEABLE_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL'];
+
+/**
+ * `amount` of `from`, priced at `rate` (units of `to` per one `from`), rounded
+ * UP at `to`'s decimals. Up, never to nearest: the party being paid is never
+ * left short by the rounding. Exact BigInt arithmetic, no floats.
+ */
+export function convertRoundUp(amount: string, from: string, rate: string, to: string): string {
+  const fromDecimals = decimalsFor(from);
+  const toDecimals = decimalsFor(to);
+  const numerator = toScaled(amount, fromDecimals) * toScaled(rate, RATE_SCALE) * 10n ** BigInt(toDecimals);
+  const denominator = 10n ** BigInt(fromDecimals + RATE_SCALE);
+  return fromScaled((numerator + denominator - 1n) / denominator, toDecimals);
+}
+
 /** Compares two same-currency decimal strings. Returns -1, 0 or 1. */
 export function compareDecimal(a: string, b: string, decimals: number): number {
   const left = toScaled(a, decimals);

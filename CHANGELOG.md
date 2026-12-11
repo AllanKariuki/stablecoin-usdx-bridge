@@ -3,6 +3,50 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-09 — Pay directly in any held currency; conversion is opt-in (#81)
+
+### Changed
+- Payments no longer convert automatically.
+  - The payer's wallet picker lists wallets that "Pay directly" first. Other
+    wallets sit under "Convert and pay (1%)", and a quote is only requested once
+    one of those is chosen.
+  - A cross-currency source without `convertTo` is refused with
+    `CONVERSION_NOT_REQUESTED`.
+- Sending to a DAMP user credits them in the payer's currency, creating their
+  wallet if missing.
+- Merchants accept several currencies (`merchant_accepted_currencies`, backfilled)
+  and keep what they receive, in each currency's settlement wallet. An
+  unaccepted currency is a 422 unless the payer opts into conversion.
+- Invoices, requests and POS charges can also accept other currencies.
+  - `POST /invoices/:id/price-lock` prices the amount in another currency from
+    pricing's reference rate, rounded up, locked for 120 s, single use and tied
+    to the payer.
+  - The issuer receives the currency paid. It is priced, not traded, so no
+    spread is charged.
+
+### Fixed
+- Plain invoices and requests paid without a payee now credit the issuer's
+  wallet in the paid currency. Before, settlement had no wallet to credit.
+- Only one live payment per invoice (payments migration 014). Two concurrent
+  pays with different idempotency keys could both move money; the second now
+  gets 409.
+
+## 2026-12-09 — Founder pack v2: pay with what you hold
+
+### Changed
+- Re-ran the founder pack on the corrected premise: customers pay directly in
+  KES, USD or crypto, and conversion is an optional feature. The v1 outputs are
+  kept in `founder/v1/`.
+  - **Board:** 2 fund-if, 1 pass, average 3.3.
+  - **Competitor addendum:** `founder/competitors-v2.md`. Merchants who keep
+    USD or stablecoin are the open gap.
+  - **Panel v3:** 0/20. Pre-licence pitches can't convert. Free sending is the
+    new lever, and "crypto" mustn't lead with the mass market.
+  - **Pricing v2:** free sending, a merchant fee just under M-Pesa Buy Goods
+    (0.5% above KES 500, capped at KES 200), optional 1% conversion.
+- The CFO model is now per active customer-month: KES 58.80 contribution (76%),
+  break-even about 51,000 active customers. The verdict is still **Not yet**.
+
 ## 2026-12-08 — Pricing: 1% conversion, M-Pesa at cost, launch promotions (#74)
 
 ### Changed

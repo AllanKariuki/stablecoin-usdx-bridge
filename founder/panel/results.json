@@ -4,15 +4,10 @@
  "dealt": 20,
  "answered": 20,
  "skipped": [],
- "buys": 1,
- "passes": 19,
- "buy_rate": 0.05,
+ "buys": 0,
+ "passes": 20,
+ "buy_rate": 0.0,
  "by_segment": [
-  [
-   "Urban professional or freelancer, income in KES per month",
-   4,
-   0.25
-  ],
   [
    "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
    7,
@@ -27,14 +22,14 @@
    "Receives money from family abroad, income in KES per month",
    2,
    0.0
+  ],
+  [
+   "Urban professional or freelancer, income in KES per month",
+   4,
+   0.0
   ]
  ],
  "by_behaviour": [
-  [
-   "Crypto curious",
-   2,
-   0.5
-  ],
   [
    "Deal and fee watcher",
    3,
@@ -64,13 +59,18 @@
    "Chama saver",
    3,
    0.0
+  ],
+  [
+   "Crypto curious",
+   2,
+   0.0
   ]
  ],
  "by_income": [
   [
    "$58,000 and up",
    7,
-   0.14285714285714285
+   0.0
   ],
   [
    "$26,000 to $58,000",
@@ -86,62 +86,72 @@
  "why_not": [
   [
    "trust",
-   14,
+   16,
    [
-    "It is not even open yet, and I know someone who lost money on a crypto app. I might join the waitlist since it costs nothing, but I am not moving my savings into dollars on an app I cannot use or trust yet.",
-    "It is not even open yet and I see no Play Store reviews to read, so I have nothing to judge it by. My pay is gone by the 15th, I am not parking money in an app I cannot check yet."
+    "I can't even use it yet, it's just a waitlist, and my money is gone by the 15th so I don't have dollars or crypto sitting around. M-Pesa already works for me and I'd have to trust a new app with my ID and selfie first.",
+    "I only use M-Pesa and I have no dollars or crypto, so I don't need this today. It isn't licensed yet and I know someone who lost money on a crypto app, so I'd wait and watch."
    ],
    [
-    "P002",
-    "P003"
+    "P001",
+    "P002"
    ]
   ],
   [
    "need",
-   5,
+   2,
    [
-    "My salary is in shillings and it is finished by the 15th, so I have no dollars to hold. I might put my name on the waitlist since it is free, but I would not actually top up.",
-    "I earn in shillings and it is finished by the 15th, so I am not holding dollars. M-Shwari already gives me a little interest, why would I move to something that is not even open yet?"
+    "I earn and spend shillings and everything already works on M-Pesa, so I don't see why I'd hold dollars or crypto. It's not even open yet, so I'm not installing another money app for that.",
+    "I earn and spend shillings, so I have no reason to hold dollars or crypto. I have lost money on an app before, and this isn't even open yet, so I won't put my savings on it."
    ],
    [
-    "P001",
-    "P004"
+    "P011",
+    "P020"
    ]
-  ]
- ],
- "why_yes": [
+  ],
   [
-   "need",
+   "habit",
    1,
    [
-    "I already buy USDT on Binance P2P and the spreads and scam risk annoy me, so dollars held at a licensed bank that I can pull back to M-Pesa is useful. The free first round trip means I can test it with KES 100 and lose nothing."
+    "M-Pesa already does everything I need and I'm broke by the 15th anyway, so I have no dollars or crypto to keep. The crypto word makes me nervous and I don't install new money apps."
+   ],
+   [
+    "P015"
+   ]
+  ],
+  [
+   "timing",
+   1,
+   [
+    "It is not open yet, so there is nothing to buy; I would maybe join the waitlist. I already move shillings to USDT on Binance P2P and M-Pesa works fine, so I would only switch once it is live and proven."
    ],
    [
     "P018"
    ]
   ]
  ],
+ "why_yes": [],
  "flip": [
-  "Seeing the CBK licence granted, plus people I know using it and getting their money back on M-Pesa fast, and a clear reason to hold dollars at all.",
-  "The CBK licence actually granted and visible on the CBK list, plus a few months of people I know withdrawing to M-Pesa without trouble.",
-  "The CBK licence granted, plus a good Play Store rating with real reviews from people who withdrew to M-Pesa, and a free KES 100 round trip that works for me first.",
-  "Once the licence is granted and I see good Play Store ratings and real people saying their withdrawals arrived, I might try the free first round trip with KES 100.",
-  "A friend or relative I trust tells me they used it, and the money came back to M-Pesa on time.",
-  "It is licensed by the Central Bank and open, and someone I know uses it and has taken money out to M-Pesa without trouble. Then I would try KES 100.",
-  "Seeing the actual CBK licence and then someone I know (a neighbour or a chama member) withdrawing to M-Pesa successfully, after I try the free KES 100 round trip myself.",
-  "The CBK licence granted, and someone in my chama or a person I know having withdrawn to M-Pesa without trouble.",
-  "A friend or family member who has topped up and withdrawn to M-Pesa, plus the CBK licence actually granted.",
-  "Seeing the CBK licence granted and several neighbours or colleagues telling me they withdrew to M-Pesa quickly and without problems.",
-  "If it worked right inside M-Pesa with no new app, and I saw a few people I know use it and get their money back fast.",
-  "Someone in my chama or a SACCO I know already using it and getting their money back to M-Pesa fast, or it being offered through the chama.",
-  "The CBK licence actually granted, plus people I know using it for months with no problems, and the 1% fee being the only charge.",
-  "The CBK licence actually granted and visible, plus a few people I know who withdrew to M-Pesa successfully.",
-  "The CBK licence is granted and people I know already use it and withdraw to M-Pesa without trouble.",
-  "The CBK licence granted, plus a friend or someone I trust showing me a real withdrawal to M-Pesa that arrived fast.",
-  "Seeing the Central Bank licence, and friends or my chama using it for a few months with no problems, and it working from the M-Pesa menu with no new app.",
-  "Seeing my chama or people I know use it for a few months and get their money back fast, with the fee waived for small amounts.",
-  "A licence already granted, a year of people I know getting their money back to M-Pesa on time, and a clear reason it beats just keeping my savings in M-Pesa or a SACCO."
+  "The licence actually granted, plus people I know using it and getting their KES 100 test withdrawal back in minutes without any extra charge.",
+  "The CBK licence granted, plus a few months of people I know saying their withdrawals to M-Pesa arrived on time.",
+  "Licence granted, plus a few months of good Play Store ratings and reviews from people who withdrew to M-Pesa without trouble.",
+  "Licence granted, plenty of good Play Store reviews, and proof that it pays more than M-Shwari or Ziidi on my shillings.",
+  "A relative or friend I trust tells me they used it, got their money out to M-Pesa on time, and the licence is actually granted.",
+  "If it were just a plain M-Pesa and dollars thing with no crypto, already licensed, and someone I trust at my school was using it and got their money back.",
+  "The CBK licence actually granted, plus people I know telling me they withdrew to M-Pesa without any trouble.",
+  "Seeing the licence granted, then people I know in my chama or SACCO using it for months and withdrawing to M-Pesa without trouble.",
+  "Licence granted, plus two friends telling me they withdrew to M-Pesa fine.",
+  "The CBK licence granted, plus a few months of people I know withdrawing to M-Pesa without trouble.",
+  "If I could pay with it at my usual shops and sending money cost clearly less than M-Pesa, and a neighbour I know had already used it.",
+  "If my chama or people I know already used it for months without losing money, and it was licensed by CBK.",
+  "The CBK licence granted, plus friends of mine using it for months and getting KES 100 withdrawals back on time, and a clear sign it is cheaper than M-Pesa for something I do every week.",
+  "The CBK licence actually granted and shown, plus a few people I know who have withdrawn to M-Pesa successfully with KES 100 first.",
+  "If it worked entirely inside M-Pesa with only shillings, and a friend I trust had used it for months without losing money.",
+  "The CBK licence granted, plus friends or people I trust showing a real KES 100 withdrawal that arrived on time.",
+  "If it is open, CBK-licensed, and my neighbours already use it to send to M-Pesa numbers without problems.",
+  "The licence granted, plus a few months of the public reserves page showing 1:1 backing and friends confirming a withdrawal to M-Pesa actually landed.",
+  "Seeing it licensed and working for a few people in my chama, with my KES saved and paid out with no fee at all.",
+  "If people I know used it for a year and got their shillings out every time, and it was licensed and open, I might try KES 100."
  ],
- "purchases_first_month_per_buyer": 2.0,
+ "purchases_first_month_per_buyer": null,
  "price_answers": 20
 }

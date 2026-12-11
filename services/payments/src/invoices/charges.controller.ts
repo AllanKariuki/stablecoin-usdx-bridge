@@ -6,7 +6,7 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { DbService } from '../db/db.service';
 import { IntentsService } from '../intents/intents.service';
 import { Merchant, MerchantsRepository } from '../merchants/merchants.repository';
-import { toMoney } from '../money/money';
+import { PRICEABLE_CURRENCIES, toMoney } from '../money/money';
 import { Invoice, InvoicesRepository, isExpired } from './invoices.repository';
 
 /**
@@ -47,6 +47,11 @@ export class ChargesController {
           description: body.description,
           kind: 'CHARGE',
           merchantId: merchant.id,
+          // A till takes whatever its merchant takes; each is priced by
+          // price-lock when the payer picks it.
+          acceptedCurrencies: merchant.acceptedCurrencies
+            .map((a) => a.currency)
+            .filter((c) => c !== merchant.currency && PRICEABLE_CURRENCIES.includes(c)),
           expiresAt: new Date(Date.now() + minutes * 60_000),
         },
         q,
@@ -102,6 +107,7 @@ export class ChargesController {
       status: c.status === 'OPEN' && isExpired(c) ? 'EXPIRED' : c.status,
       expiresAt: c.expiresAt?.toISOString() ?? null,
       description: c.description,
+      acceptedCurrencies: c.acceptedCurrencies,
       payLink: c.payToken ? `${base.replace(/\/$/, '')}/pay/${c.payToken}` : null,
       paidAt: c.paidAt?.toISOString() ?? null,
       createdAt: c.createdAt.toISOString(),

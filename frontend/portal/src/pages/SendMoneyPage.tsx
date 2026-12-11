@@ -113,6 +113,9 @@ export default function SendMoneyPage() {
   const [tab, setTab] = useState<RecipientTab>('wallet');
   const [recipient, setRecipient] = useState<Recipient | null>(null);
   const [walletCurrency, setWalletCurrency] = useState('USD');
+  // Sending to a person on Interlock pays directly in the wallet you pick;
+  // converting into another currency for them is a separate, explicit choice.
+  const [convert, setConvert] = useState(false);
   const [amount, setAmount] = useState('');
   const [source, setSource] = useState<PayFromSelection>({});
   const [adding, setAdding] = useState(false);
@@ -147,9 +150,11 @@ export default function SendMoneyPage() {
   const mobileBeneficiaries = useMemo(() => (beneficiaries.data ?? []).filter((b) => b.kind === 'MOBILE'), [beneficiaries.data]);
   const verifiedAccounts = useMemo(() => (accounts.data ?? []).filter((a) => a.status.toUpperCase() === 'VERIFIED'), [accounts.data]);
 
-  // In-platform the sender picks the receive currency; bank and M-Pesa rails
-  // move exactly one currency, which the recipient already names.
-  const receiveCurrency = recipient && recipient.rail !== 'wallet' ? recipient.currency : walletCurrency;
+  // Direct (the default for Interlock payees): they receive the currency of the
+  // wallet you pay from. Converting: the sender names the receive currency.
+  // Bank and M-Pesa rails move exactly one currency, which the recipient names.
+  const direct = recipient?.rail === 'wallet' && !convert;
+  const receiveCurrency = recipient && recipient.rail !== 'wallet' ? recipient.currency : direct ? (source.sourceWallet?.currency ?? '') : walletCurrency;
 
   const currencyDecimals = useMemo(() => currencies.data?.find((c) => c.code === receiveCurrency)?.decimals ?? 2, [currencies.data, receiveCurrency]);
   const parsed = useMemo(() => (amount ? parseAmountInput(amount, currencyDecimals) : ({ ok: false } as const)), [amount, currencyDecimals]);
@@ -163,12 +168,12 @@ export default function SendMoneyPage() {
     return new Set(list.map((w) => w.currency).filter((c) => c !== receiveCurrency));
   }, [recipient, list, receiveCurrency]);
 
-  // Cross-currency needs a live quote before we let the user proceed (a
+  // A chosen conversion needs its live quote before we let the user proceed (a
   // USD-X source into USD is the 1:1 redemption — no quote, it books as
-  // CONVERTING on the backend).
+  // CONVERTING on the backend). A direct payment to a person needs a wallet,
+  // since the wallet is what names the currency.
   const sourceWallet = source.sourceWallet;
-  const needsQuote = Boolean(sourceWallet && sourceWallet.currency !== receiveCurrency && !(sourceWallet.currency === 'USDX' && receiveCurrency === 'USD'));
-  const quoteReady = !needsQuote || Boolean(source.quoteId);
+  const canReview = source.ready !== false && (!direct || Boolean(sourceWallet));
 
   const pickRecipient = (next: Recipient) => {
     setRecipient(next);
@@ -178,6 +183,11 @@ export default function SendMoneyPage() {
   const changeTab = (next: RecipientTab) => {
     setTab(next);
     setRecipient(null);
+    setSource({});
+  };
+
+  const toggleConvert = () => {
+    setConvert((c) => !c);
     setSource({});
   };
 
@@ -204,6 +214,7 @@ export default function SendMoneyPage() {
           ...(recipient.rail === 'bank' && recipient.beneficiary ? { beneficiaryId: recipient.beneficiary.id } : {}),
           ...(recipient.rail === 'mpesa' ? { beneficiaryId: recipient.beneficiary.id } : {}),
           sourceWalletId: source.sourceWalletId,
+          ...(source.convertTo ? { convertTo: source.convertTo } : {}),
           ...(source.quoteId ? { quoteId: source.quoteId, sourceAmount: source.sourceAmount } : {}),
         },
         idempotencyKey,
@@ -221,12 +232,13 @@ export default function SendMoneyPage() {
     setRecipient(null);
     setAmount('');
     setSource({});
+    setConvert(false);
     setResult(null);
     setSubmitError(null);
     setIdempotencyKey(null);
   };
 
-  const crossCurrency = Boolean(sourceWallet && needsQuote && source.quote);
+  const crossCurrency = Boolean(sourceWallet && source.convertTo && source.quote);
   const quotePreview = source.quote?.preview;
   const youPay = crossCurrency && quotePreview ? addDecimal(quotePreview.amount, quotePreview.fee) : null;
   const recipientName =
@@ -360,10 +372,12 @@ export default function SendMoneyPage() {
           {step === 2 && recipient && (
             <div className="flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-                <Field label="Amount" error={amountError}>
-                  <AmountInput currency={receiveCurrency} value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" />
+                <Field label={recipient.rail === 'wallet' && convert ? 'Amount they receive' : 'Amount'} error={amountError} hint={direct && !sourceWallet ? 'Pick the wallet you’re paying from first.' : undefined}>
+                  <AmountInput currency={receiveCurrency || 'USD'} value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Amount" disabled={direct && !sourceWallet} />
                 </Field>
-                {recipient.rail === 'wallet' ? (
+                {direct ? (
+                  <div />
+                ) : recipient.rail === 'wallet' ? (
                   <Field label="Receive currency">
                     <Select value={receiveCurrency} onChange={(e) => setWalletCurrency(e.target.value)}>
                       {(currencies.data ?? []).map((c) => (
@@ -386,7 +400,7 @@ export default function SendMoneyPage() {
                 <SkeletonRows rows={4} />
               ) : (
                 <PayFromPicker
-                  key={`${recipient.rail}:${
+                  key={`${convert}:${recipient.rail}:${
                     recipient.rail === 'wallet'
                       ? recipient.beneficiary.id
                       : recipient.rail === 'bank'
@@ -394,18 +408,25 @@ export default function SendMoneyPage() {
                         : recipient.beneficiary.id
                   }`}
                   wallets={list}
-                  targetCurrency={receiveCurrency}
+                  targetCurrency={receiveCurrency || 'USD'}
+                  anyCurrencyDirect={direct}
                   targetAmount={amountOk}
                   disabledCurrencies={disabledCurrencies}
                   onChange={setSource}
                 />
               )}
 
+              {recipient.rail === 'wallet' && (
+                <Button variant="ghost" size="sm" className="self-start" onClick={toggleConvert}>
+                  {convert ? 'Pay in the wallet’s own currency instead' : 'They need a different currency? Convert and pay (1%)'}
+                </Button>
+              )}
+
               <div className="flex items-center justify-between">
                 <Button variant="secondary" onClick={() => setStep(1)}>
                   Back
                 </Button>
-                <Button onClick={enterReview} disabled={!amountOk || !quoteReady}>
+                <Button onClick={enterReview} disabled={!amountOk || !canReview}>
                   Review
                 </Button>
               </div>
@@ -417,7 +438,7 @@ export default function SendMoneyPage() {
               <KeyValueList
                 items={[
                   { label: 'To', value: recipientName },
-                  { label: 'Amount', value: <span className="font-mono font-semibold">{amountOk} {currencyLabel(receiveCurrency)}</span> },
+                  { label: recipient.rail === 'wallet' ? 'They receive' : 'Amount', value: <span className="font-mono font-semibold">{amountOk} {currencyLabel(receiveCurrency)}</span> },
                   {
                     label: 'Pay from',
                     value: sourceWallet ? `${sourceWallet.label || currencyMeta(sourceWallet.currency).name} · ${currencyLabel(sourceWallet.currency)}${sourceWallet.chain ? ` (${sourceWallet.chain.toLowerCase()})` : ''}` : `Automatic ${currencyLabel(receiveCurrency)} wallet`,

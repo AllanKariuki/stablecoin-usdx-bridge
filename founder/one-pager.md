@@ -1,33 +1,37 @@
-# DAMP: one page
+# DAMP: one page (v2)
 
-**Problem:** Kenyans who buy or earn dollars lose 1–4% cashing out, or take on P2P scam risk. The #1 complaint about dollar apps (Grey, Chipper, Hisa) is money that goes in and won't come back out.
+**Problem:** Kenyans who hold dollars or crypto must cash out through P2P or exchanges before they can spend. Everyone pays M-Pesa charges to send money.
 
-**Customer:** Kenyans who already hold or buy dollars: USDT on Binance P2P, freelancers paid in USD, people receiving money from abroad. Mass-market savers come later.
+**Customer:** two doors.
+- **Mass-market M-Pesa users:** free sending, shillings and dollars.
+- **Dollar and USDT holders:** spend directly at shops and bills.
+- **Merchants are the other side:** they keep what they're paid (KES, USD or stablecoin).
 
-**Offer and price:** "The Get-It-Back Dollar Account":
-- Top up from M-Pesa, hold US dollars at a licensed Kenyan bank, check the reserve balance daily.
-- **1% to convert.** No DAMP fee on M-Pesa top-ups or withdrawals; M-Pesa's own charge applies.
-- Withdrawal promise: 30 minutes to M-Pesa, or the fee back plus KES 100.
-- The first round trip is free. Opens only after the CBK licence.
+**Offer and price:** "Pay with what you hold".
+- Sending on DAMP is free. Paying shops and bills is free for the customer.
+- Merchants pay 0.5% above KES 500, capped at KES 200 (just under M-Pesa Buy Goods); founding merchants pay 0% for 6 months.
+- Converting is optional at 1%. M-Pesa in and out at M-Pesa's own charge.
+- Withdrawal promise; opens only after licensing.
 
 **Numbers (estimates, KES):**
 
 | | |
 |---|---|
-| Contribution per conversion | KES 49.50 (77%) |
-| Break-even | 2,021 conversions a day |
-| Margin at plan (3,000/day) | 25% |
-| Year 1 operating result | loss of about KES 18.2M |
-| Cash needed before payback | about KES 30.1M (excluding regulatory capital) |
+| Contribution per active customer-month | KES 58.80 (76%) |
+| Break-even | about 51,000 active customers |
+| Margin at plan (60,000 customers) | +11% |
+| Year 1 operating result | loss of about KES 25.4M |
+| Cash needed before payback | about KES 35.9M (excluding regulatory capital) |
 | Verdict | **Not yet** |
 
 **Evidence:**
-- Simulated panel: 0/20 on the first offer, then 1/20 (5%) on the revised offer. Trust objections fell from 19 to 14.
-- Competitors: the gap is withdrawal trust and licensing, not the dollar wallet itself.
+- Simulated panels: 0/20, 1/20, 0/20. Pre-licence pitches can't convert.
+- Competitors: spending crypto at M-Pesa tills already exists (Binance Pay Momo, unconfirmed; Tando). Merchants who keep USD or stablecoin are the open gap.
+- Kenyan crypto flow is about KES 740bn a year, mostly stablecoins (Chainalysis via Business Daily).
 - No real test yet.
 
-**What the money is for:** licensing (legal and regulatory capital), a security audit, the closed beta and launch marketing.
+**What the money is for:** the licence route (e-money + VASP), a merchant pilot in one area, a security audit, launch.
 
-**The ask:** fund the licence route and a waitlist test with a 500-sign-up success line in 4 weeks. Decide on further funding after the closed beta's withdrawal and repeat numbers.
+**The ask:** fund the licence work and a 100-merchant pilot. Proceed only if ≥ 30 commit and ≥ 10 want to keep USD or stablecoin.
 
 *Simulated buyers and projected numbers; real customers and quotes confirm them. Not financial, legal or tax advice.*

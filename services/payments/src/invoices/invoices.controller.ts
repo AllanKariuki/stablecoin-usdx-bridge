@@ -1,18 +1,23 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Logger, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, HttpStatus, Logger, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AuditContext, AuditRequest, enqueueAuditEvent, Public } from '@damp/nest-platform';
+import { AuditContext, AuditRequest, enqueueAuditEvent, PlatformException, Public } from '@damp/nest-platform';
 import { AUDIT, SERVICE } from '../audit/audit-actions';
 import { CurrentUser, IdempotencyKey } from '../auth/current-user.decorator';
+import { CoreLedgerClient } from '../core-ledger/core-ledger.client';
 import { IdentityClient } from '../identity/identity.client';
 import { DbService } from '../db/db.service';
-import { toMoney } from '../money/money';
+import { convertRoundUp, PRICEABLE_CURRENCIES, toMoney } from '../money/money';
 import { OutboxRelay } from '../outbox/outbox.relay';
 import { OutboxRepository } from '../outbox/outbox.repository';
 import { render as renderIntent } from '../intents/intents.controller';
 import { IntentsRepository } from '../intents/intents.repository';
 import { IntentsService } from '../intents/intents.service';
 import { SettlementService } from '../intents/settlement.service';
+import { PricingClient } from '../pricing/pricing.client';
 import { Invoice, InvoicesRepository, isExpired } from './invoices.repository';
+
+/** How long a quoted alternative-currency price holds. */
+const LOCK_TTL_SECONDS = 120;
 
 @Controller('invoices')
 export class InvoicesController {
@@ -28,6 +33,8 @@ export class InvoicesController {
     private readonly relay: OutboxRelay,
     private readonly config: ConfigService,
     private readonly identity: IdentityClient,
+    private readonly ledger: CoreLedgerClient,
+    private readonly pricing: PricingClient,
   ) {}
 
   @Get()
@@ -64,6 +71,8 @@ export class InvoicesController {
       lineItems?: unknown[];
       kind?: 'INVOICE' | 'REQUEST';
       expiresInDays?: number;
+      /** Other currencies the issuer will take, priced at a reference rate by price-lock. */
+      acceptedCurrencies?: string[];
     },
     @AuditContext() audit: AuditRequest = {},
   ) {
@@ -77,6 +86,10 @@ export class InvoicesController {
       }
       expiresAt = new Date(Date.now() + days * 86_400_000);
     }
+
+    const acceptedCurrencies = [...new Set((body.acceptedCurrencies ?? []).map((c) => String(c).toUpperCase()))].filter((c) => c !== body.currency?.toUpperCase());
+    const unpriceable = acceptedCurrencies.find((c) => !PRICEABLE_CURRENCIES.includes(c));
+    if (unpriceable) throw new BadRequestException(`${unpriceable} can't be priced; acceptedCurrencies may use ${PRICEABLE_CURRENCIES.join(', ')}`);
 
     // A payer email that belongs to a DAMP user addresses the request to
     // them. The response never says whether it matched, and an identity
@@ -94,7 +107,7 @@ export class InvoicesController {
     // together, so an invoice can't exist that its payer was never going to
     // be told about, or that nobody can say was issued.
     const invoice = await this.db.transaction(async (q) => {
-      const created = await this.repo.create({ ...body, payerPartyId, kind, expiresAt, issuerPartyId: partyId }, q);
+      const created = await this.repo.create({ ...body, acceptedCurrencies, payerPartyId, kind, expiresAt, issuerPartyId: partyId }, q);
       await enqueueAuditEvent(
         q,
         {
@@ -242,6 +255,7 @@ export class InvoicesController {
       lineItems: invoice.lineItems,
       payerName: invoice.payerName,
       merchantName: invoice.merchantName,
+      acceptedCurrencies: invoice.acceptedCurrencies,
     };
   }
 
@@ -259,23 +273,55 @@ export class InvoicesController {
    * from_amount. The ledger enforces the pin; after settlement the payee
    * credit is checked against the invoice amount and a shortfall fails
    * loudly. A USD-X source into USD needs neither (the redemption is 1:1).
+   * The quote is the payer's explicit "convert and pay": without one, a source
+   * wallet in another currency is refused.
+   *
+   * Alternative currency: `priceLockId` (from POST /invoices/:id/price-lock)
+   * pays the lock's amount in the lock's currency from a wallet in that
+   * currency, and the issuer is credited in that currency — direct, no quote.
    */
   @Post(':id/pay')
   async pay(
     @CurrentUser() partyId: string,
     @IdempotencyKey() idempotencyKey: string,
     @Param('id') id: string,
-    @Body() body: { beneficiaryId?: string; sourceWalletId?: string; sourceAmount?: string; quoteId?: string },
+    @Body() body: { beneficiaryId?: string; sourceWalletId?: string; sourceAmount?: string; quoteId?: string; priceLockId?: string },
     @AuditContext() audit: AuditRequest = {},
   ) {
     const invoice = await this.repo.find(id);
     if (!invoice || invoice.status !== 'OPEN' || isExpired(invoice)) throw new NotFoundException('no such open invoice');
 
+    let amount = invoice.amount;
+    let currency = invoice.currency;
+    if (body?.priceLockId) {
+      if (body.quoteId) throw new BadRequestException('a price-lock and a conversion quote are alternatives; send one');
+      const lock = await this.repo.findLock(body.priceLockId);
+      if (!lock || lock.invoiceId !== invoice.id || lock.partyId !== partyId || lock.usedAt) {
+        throw new PlatformException(HttpStatus.UNPROCESSABLE_ENTITY, 'PRICE_LOCK_INVALID', 'no such unused price-lock for this invoice');
+      }
+      if (lock.expiresAt.getTime() <= Date.now()) {
+        throw new PlatformException(HttpStatus.UNPROCESSABLE_ENTITY, 'PRICE_LOCK_EXPIRED', 'the price-lock has expired; lock a fresh price');
+      }
+      amount = lock.amount;
+      currency = lock.currency;
+    }
+
+    // An invoice or request is credited to its issuer's wallet in the paid
+    // currency (created if they hold none yet). A charge resolves through its
+    // merchant's accepted-currency wallets instead, and an explicit
+    // beneficiary keeps its own resolution.
+    const payeeWalletId =
+      invoice.merchantId || body?.beneficiaryId ? undefined : (await this.ledger.ensureWallet(invoice.issuerPartyId, currency)).id;
+
     const intent = await this.intents.create({
       partyId,
       direction: 'TRANSFER',
-      amount: invoice.amount,
-      currency: invoice.currency,
+      amount,
+      currency,
+      // Converting is the payer's explicit choice, signalled by the quote.
+      convertTo: body?.quoteId ? currency : undefined,
+      payeeWalletId,
+      priceLockId: body?.priceLockId,
       invoiceId: invoice.id,
       beneficiaryId: body?.beneficiaryId,
       // A charge is paid to its merchant, so it lands in the merchant's
@@ -297,6 +343,33 @@ export class InvoicesController {
     return renderIntent((await this.intentsRepo.find(intent.id))!);
   }
 
+  /**
+   * Prices an OPEN invoice in one of its accepted alternative currencies.
+   *
+   * This is pricing, not conversion: the payable amount is the invoice amount
+   * at pricing's reference rate, fixed for LOCK_TTL_SECONDS, and the payer
+   * then pays the issuer in that currency directly. No FX trade happens and
+   * no spread is charged. The amount is rounded UP at the currency's decimals
+   * so the issuer is never short by the rounding.
+   */
+  @Post(':id/price-lock')
+  async priceLock(@CurrentUser() partyId: string, @Param('id') id: string, @Body() body: { currency: string }) {
+    const invoice = await this.repo.find(id);
+    if (!invoice || invoice.status !== 'OPEN' || isExpired(invoice)) throw new NotFoundException('no such open invoice');
+    const currency = String(body?.currency ?? '').toUpperCase();
+    if (!invoice.acceptedCurrencies.includes(currency)) {
+      throw new PlatformException(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'CURRENCY_NOT_ACCEPTED',
+        `this invoice accepts ${[invoice.currency, ...invoice.acceptedCurrencies].join(', ')}`,
+      );
+    }
+    const rate = await this.pricing.rate(invoice.currency, currency);
+    const amount = convertRoundUp(invoice.amount, invoice.currency, rate, currency);
+    const lock = await this.repo.createLock({ invoiceId: invoice.id, partyId, currency, amount, rate, ttlSeconds: LOCK_TTL_SECONDS });
+    return { id: lock.id, invoiceId: lock.invoiceId, amount: toMoney(lock.amount, lock.currency), rate: lock.rate, expiresAt: lock.expiresAt.toISOString() };
+  }
+
   private render(invoice: Invoice, viewerPartyId: string) {
     return {
       id: invoice.id,
@@ -310,6 +383,7 @@ export class InvoicesController {
       lineItems: invoice.lineItems,
       payerName: invoice.payerName,
       payerEmail: invoice.payerEmail,
+      acceptedCurrencies: invoice.acceptedCurrencies,
       // The link is only ever shown to the issuer. Returning it to a payer
       // would be harmless (they can already pay) but returning it to anyone
       // else would turn a list endpoint into a token leak.

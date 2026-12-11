@@ -1,4 +1,4 @@
-import { BadRequestException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuditRequest, enqueueAuditEvent, KycGate, PlatformException } from '@damp/nest-platform';
 import { AUDIT, railActor, SERVICE } from '../audit/audit-actions';
@@ -56,8 +56,21 @@ export class IntentsService {
     sourceWalletId?: string;
     sourceAmount?: string;
     quoteId?: string;
+    /**
+     * The payer opts into conversion: the payee is credited in this currency
+     * and `amount` is what they receive in it, overriding `currency`. Without
+     * it a payment is direct — one currency from the payer's wallet to the
+     * payee's wallet in that same currency — and a source wallet in any other
+     * currency is refused rather than silently converted.
+     */
+    convertTo?: string;
+    /** An in-platform wallet to credit when there is no beneficiary or merchant (an invoice issuer's). */
+    payeeWalletId?: string;
+    /** The invoice price-lock this payment spends; settlement marks it used with the invoice PAID. */
+    priceLockId?: string;
   }): Promise<PaymentIntent> {
-    this.assertAmount(input.amount, input.currency);
+    const currency = input.convertTo ?? input.currency;
+    this.assertAmount(input.amount, currency);
 
     // H5: every direction moves value into or out of the party's wallet —
     // DEPOSIT funds it, WITHDRAWAL drains it, TRANSFER (P2P and invoice pay)
@@ -72,6 +85,9 @@ export class IntentsService {
     let accountName = '';
     let beneficiary: Beneficiary | null = null;
     let merchant: Merchant | null = null;
+    // Where an in-platform payment lands, snapshotted into the intent's
+    // metadata so a later change to the payee can't redirect it in flight.
+    let payeeWalletId = input.payeeWalletId ?? null;
 
     if (input.bankAccountId) {
       const account = await this.banks.findAccount(input.bankAccountId);
@@ -118,21 +134,30 @@ export class IntentsService {
       if (!input.invoiceId && !referenceMatches(merchant, input.billReference ?? '')) {
         throw new BadRequestException(`invalid ${merchant.referenceLabel}`);
       }
-      if (input.currency.toUpperCase() !== merchant.currency) {
-        throw new BadRequestException(`${merchant.name} is paid in ${merchant.currency}`);
+      // A merchant takes the currencies it lists, each into its own wallet —
+      // no quote, no spread. Anything else is refused unless the payer opted
+      // into converting (convertTo) into one of them.
+      const accepted = merchant.acceptedCurrencies.find((a) => a.currency === currency.toUpperCase());
+      if (!accepted) {
+        throw new PlatformException(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'CURRENCY_NOT_ACCEPTED',
+          `${merchant.name} accepts ${merchant.acceptedCurrencies.map((a) => a.currency).join(', ')}; pay in one of those or convert into one`,
+        );
       }
       accountName = merchant.name;
       if (merchant.settlementKind === 'WALLET') {
         if (input.direction !== 'TRANSFER') throw new BadRequestException('a wallet merchant is paid by TRANSFER');
         rail = 'internal';
-        accountRef = merchant.settlementWalletId!;
+        accountRef = accepted.settlementWalletId!;
+        payeeWalletId = accepted.settlementWalletId;
         beneficiary = {
           id: '',
           partyId: input.partyId,
           name: merchant.name,
           bankId: null,
           accountRef,
-          currency: merchant.currency,
+          currency: accepted.currency,
           kind: 'WALLET',
           targetPartyId: merchant.partyId ?? '',
         };
@@ -142,17 +167,20 @@ export class IntentsService {
         const banks = await this.banks.availableBanks();
         rail = banks.find((b) => b.id === merchant!.bankId)?.rail ?? rail;
       }
+    } else if (input.payeeWalletId) {
+      // An invoice issuer's wallet: in-platform like a WALLET beneficiary.
+      rail = 'internal';
     } else if (input.phoneNumber?.trim()) {
       // A bare mobile number names M-Pesa: STK Push to collect, B2C to pay
       // out. It used to fall through to the stub rail, which would have
       // booked a deposit for fiat that never arrived wherever the stub is
       // enabled. Where Daraja isn't configured the registry refuses with
       // RAIL_UNAVAILABLE below, which is the honest answer.
-      if (input.currency.toUpperCase() !== 'KES') {
+      if (currency.toUpperCase() !== 'KES') {
         throw new PlatformException(
           HttpStatus.UNPROCESSABLE_ENTITY,
           'MPESA_KES_ONLY',
-          `M-Pesa moves Kenyan shillings only; ${input.currency.toUpperCase()} needs a bank account`,
+          `M-Pesa moves Kenyan shillings only; ${currency.toUpperCase()} needs a bank account`,
         );
       }
       rail = 'mpesa';
@@ -191,7 +219,7 @@ export class IntentsService {
         throw new BadRequestException(`wallet ${source.id} is ${source.status}; payments need an ACTIVE source wallet`);
       }
       const srcCcy = source.currency.toUpperCase();
-      const targetCcy = input.currency.toUpperCase();
+      const targetCcy = currency.toUpperCase();
 
       if (srcCcy === targetCcy) {
         // Several wallets can hold the same currency (USD-X on ETH vs on
@@ -204,11 +232,20 @@ export class IntentsService {
         // the source wallet debits in another. Only internal movements can
         // convert — a DEPOSIT or WITHDRAWAL rail moves one currency by
         // itself, and a cross-currency bank payout has no wallet to credit.
-        if (input.direction !== 'TRANSFER' || !beneficiary || beneficiary.kind !== 'WALLET') {
+        if (input.direction !== 'TRANSFER' || !(beneficiary?.kind === 'WALLET' || payeeWalletId)) {
           throw new PlatformException(
             HttpStatus.UNPROCESSABLE_ENTITY,
             'CROSS_CURRENCY_RAIL_UNSUPPORTED',
             'paying from one currency into another needs a TRANSFER to an in-platform WALLET beneficiary (or an invoice pay)',
+          );
+        }
+        // Conversion is the payer's explicit choice, never a side effect of
+        // picking a wallet in another currency.
+        if (!input.convertTo) {
+          throw new PlatformException(
+            HttpStatus.UNPROCESSABLE_ENTITY,
+            'CONVERSION_NOT_REQUESTED',
+            `${srcCcy} is not ${targetCcy}: pay from a ${targetCcy} wallet, or choose to convert and pay`,
           );
         }
         if (srcCcy === 'USDX') {
@@ -275,7 +312,7 @@ export class IntentsService {
       // looked up: core-ledger's POST /wallets is idempotent on
       // (user, currency, chain), so a first-ever deposit doesn't need a
       // separate onboarding step.
-      wallet = await this.ledger.ensureWallet(input.partyId, input.currency);
+      wallet = await this.ledger.ensureWallet(input.partyId, currency);
     }
 
     // An M-Pesa withdrawal is charged the B2C fee on top of the payout, and the
@@ -284,7 +321,7 @@ export class IntentsService {
     // has left.
     if (rail === 'mpesa' && input.direction === 'WITHDRAWAL') {
       const { fee } = await this.mpesa.preview('withdrawal', input.amount, input.partyId);
-      const decimals = decimalsFor(input.currency);
+      const decimals = decimalsFor(currency);
       if (wallet.balance !== undefined && toScaled(wallet.balance, decimals) < toScaled(input.amount, decimals) + toScaled(fee, decimals)) {
         throw new PlatformException(
           HttpStatus.UNPROCESSABLE_ENTITY,
@@ -302,7 +339,7 @@ export class IntentsService {
           partyId: input.partyId,
           direction: input.direction,
           amount: input.amount,
-          currency: input.currency,
+          currency,
           walletId: wallet.id,
           bankAccountId: input.bankAccountId ?? null,
           beneficiaryId: input.beneficiaryId ?? null,
@@ -311,7 +348,7 @@ export class IntentsService {
           billReference: merchant ? input.billReference : null,
           // Settlement credits this wallet; snapshotted so a later change to
           // the merchant can't redirect a payment already in flight.
-          metadata: merchant?.settlementKind === 'WALLET' ? { payeeWalletId: merchant.settlementWalletId } : undefined,
+          metadata: payeeWalletId || input.priceLockId ? { ...(payeeWalletId && { payeeWalletId }), ...(input.priceLockId && { priceLockId: input.priceLockId }) } : undefined,
           rail,
           idempotencyKey: input.idempotencyKey,
           description: input.description,
@@ -358,7 +395,7 @@ export class IntentsService {
         );
       }
       return result;
-    });
+    }).catch(liveInvoiceConflict);
 
     if (!created) {
       // A retry of the same request. Returning the existing intent rather
@@ -427,7 +464,7 @@ export class IntentsService {
           ? await provider.collect({
               intentId: intent.id,
               amount: input.amount,
-              currency: input.currency,
+              currency,
               accountRef,
               accountName,
               description: input.description ?? '',
@@ -435,7 +472,7 @@ export class IntentsService {
           : await provider.disburse({
               intentId: intent.id,
               amount: input.amount,
-              currency: input.currency,
+              currency,
               accountRef,
               accountName,
               description: input.description ?? '',
@@ -517,4 +554,13 @@ export class IntentsService {
       throw new BadRequestException('amount must be greater than zero');
     }
   }
+}
+
+/** A second live payment for the same invoice (migration 014's unique index) is a 409, not a 500. */
+function liveInvoiceConflict(err: unknown): never {
+  const e = err as { code?: string; constraint?: string };
+  if (e.code === '23505' && e.constraint === 'uniq_payment_intents_live_invoice') {
+    throw new ConflictException('a payment for this invoice is already in progress or done');
+  }
+  throw err;
 }

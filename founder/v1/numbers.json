@@ -1,0 +1,60 @@
+{
+  "business": "DAMP Get-It-Back Dollar Account (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)",
+  "unit": "conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)",
+  "price": 64.5,
+  "variable": [
+    {
+      "label": "FX hedging / liquidity cost ~0.2% (estimate)",
+      "cost": 13
+    },
+    {
+      "label": "Withdrawal promise payouts: KES 100 x 2% late (estimate)",
+      "cost": 2
+    }
+  ],
+  "fixed_monthly": [
+    {
+      "label": "Team: 4 engineers, 1 compliance officer, 2 support (estimate)",
+      "cost": 2500000
+    },
+    {
+      "label": "Cloud, KYC vendor minimums, SMS (estimate)",
+      "cost": 250000
+    },
+    {
+      "label": "Monthly reserve attestation + legal retainer (estimate)",
+      "cost": 250000
+    }
+  ],
+  "startup": [
+    {
+      "label": "Licensing: legal, application, compliance setup (estimate; excludes regulatory capital)",
+      "cost": 6000000
+    },
+    {
+      "label": "Security audit + penetration test (estimate)",
+      "cost": 2500000
+    },
+    {
+      "label": "Launch marketing (estimate)",
+      "cost": 1500000
+    }
+  ],
+  "days_per_month": 30,
+  "capacity_per_day": 100000,
+  "plan_per_day": 3000,
+  "ramp_per_day": [
+    30,
+    80,
+    150,
+    250,
+    400,
+    600,
+    850,
+    1100,
+    1400,
+    1800,
+    2300,
+    3000
+  ]
+}

@@ -23,6 +23,7 @@ export const AUDIT = {
   scheduledPaymentCreated: 'payments.scheduled_payment.created',
   scheduledPaymentCancelled: 'payments.scheduled_payment.cancelled',
   merchantApplied: 'payments.merchant.applied',
+  merchantCurrencyAccepted: 'payments.merchant.currency_accepted',
   merchantApproved: 'payments.merchant.approved',
   merchantRejected: 'payments.merchant.rejected',
   merchantSuspended: 'payments.merchant.suspended',

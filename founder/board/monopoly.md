@@ -1,26 +1,29 @@
 # Monopoly lens
-Score: 3/10 | Vote: PASS
+Score: 3 | Vote: FUND IF
 
 ## What is strong
-- Timing has a real argument. Kenya's mobile money rail is dominant and mass-market consumers already hold digital balances, so the behaviour exists. Whether the multi-currency angle is why now, rather than just a feature M-Pesa could copy, is unproven.
-- Technology depth is real as engineering. Atomic cross-currency pay-anyone, a ledger with maker-checker controls, reserve reconciliation and an audit trail are hard to build and are done. That is effort, not yet a 10x advantage a customer can feel.
-- The founder chose real money with regulatory intent. If a licence is won, it is a genuine barrier to entry, and the one candidate for durability here.
-- Cross-sell of wallet, loans and insurance could, in theory, build a data advantage in credit scoring. Nothing exists yet to show it.
+- Real engineering depth: a built ledger, ops console, reserve reconciliation and maker-checker. Few early teams ship the compliance plumbing before launch. This is craft, not a moat.
+- A candidate small market exists: Kenyans who already hold dollars or crypto and must cash out through P2P or exchanges to spend. It is narrow, reachable and has a clear pain.
+- A possible network effect: if local merchants and billers accept and keep USD or crypto directly, each merchant makes the app more useful to holders, and the reverse. Nobody in the competitor research was found doing this, but that is unverified.
+- Timing is arguable: the VASP regime is new and, reportedly, no licences have been issued. A first licensee could own a position.
 
 ## What would kill it (the top 3, most dangerous first)
-1. No small market to own first. The brief lists wallets, FX, crypto, stablecoin issuance, bill pay, loans, insurance, investments and budgeting, aimed at all mass-market Kenyans. That is the opposite of a small market dominated first. Each feature meets an entrenched incumbent (mobile money, banks, insurers, exchanges), so profit gets competed away. The lens wants one narrow segment where this is clearly best, then expansion.
-2. Distribution is absent. There are no customers, no acquisition channel and no known cost per customer. The product depends on the very rail it competes with. With fees at zero and an FX spread as the only revenue, there is no stated reason a mass-market user switches or even adds a second app.
-3. Licensing gates everything and is outside the founder's control. Holding funds, issuing a stablecoin, lending, insurance and investments are each regulated, and none is licensed. The barrier protects an incumbent who already has the licences more than it protects this company. A copycat with licences beats this in month six.
+1. **No licence and no distribution.** Holding money, issuing a token and custody are all regulated, and the company has none. The prior buyer panel showed 19/20 citing trust. Without a licence there is no way to reach buyers, and a product with no reach is not a business.
+2. **No 10x on anything that matters.** Grey, Chipper, M-Pesa GlobalPay and Binance P2P / Yellow Card each cover part of this. The founder has built many features (loans, insurance, budgets), which spreads effort across crowded markets instead of dominating one. A copycat with a licence copies the app in months.
+3. **The two-sided network starts at zero and depends on M-Pesa.** Merchants have no reason to accept USD or crypto until holders exist, and holders have no reason to join until merchants exist. M-Pesa is both the dominant rail and a competitor, and can change terms or fees.
 
 ## The questions I would ask the founder
-- Who is the first 1,000 customers, specifically, and why are they badly served today?
-- What do you know about Kenyan money habits that M-Pesa and the banks do not? What is the secret?
-- What do you do 10x better than the next option, and can a customer feel it in one use?
-- How do the first 100 customers arrive, and what does each cost? (No number exists in the brief; this is an open question.)
-- Which single product, if you cut the rest, would you license first?
-- What is the market size for your first segment? (Open question: nobody has the number.)
-- What stops a licensed incumbent from copying the multi-currency wallet in six months?
-- Why does a USD-X issued by you matter to a mass-market user rather than an existing dollar stablecoin?
+- What is the one small market you own first, and who exactly is in it? How many such people exist (an open question; nobody has the number)?
+- What do you know about Kenyan merchants or holders that others do not? What is the secret?
+- Which single thing is ten times better than Binance P2P plus M-Pesa today?
+- How do the first 100 users and the first 10 merchants arrive, and what does each cost? Budget and runway are unknown.
+- Why will a licensed incumbent not copy this in month six?
+- Which licence route is realistic, and how long does it take? Is there a licensed partner who could hold the money for you?
+- Which features would you turn off at launch to focus on one?
 
 ## If FUND IF: the conditions
-Not applicable, the vote is PASS. The lens would reconsider if the company narrowed to one segment and one product with a named channel, showed a measured 10x advantage on it with real users, and held the licence for that one activity.
+- Pick one wedge (for example, spend held dollars or crypto at a small set of merchants in one area) and launch only that, using the feature switches.
+- Show a signed regulatory path before taking real customer money: a licence application filed, or a licensed partner holding funds.
+- Verify the merchant-acceptance gap with real merchant conversations, not desk research. Get a number of merchants who commit to accept and keep USD or crypto.
+- Prove distribution cheaply: a waitlist or pre-sale with a real price, and a known cost per first customer.
+- Disclose runway and budget, since both are currently unknown.

@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "I have lost money on an app before, so I do not put my savings in anything that is not open and licensed yet. I might join the waitlist because it is free, but that is not buying.",
-  "objection": "It says it opens only after CBK gives the licence, so right now it is just a promise. Show me the licence first, then I try with KES 100.",
-  "would_change_my_mind": "The CBK licence actually granted and visible, plus a few people I know who withdrew to M-Pesa successfully.",
+  "reason": "I have lost money on an app before, so I do not put my savings anywhere new just because it sounds good. It is not even open yet, so I might join the waitlist but I am not buying anything now.",
+  "objection": "Is it really licensed by the Central Bank of Kenya? Until the licence is there, it is just words, and I have heard 'backed by reserves' before from people who disappeared.",
+  "would_change_my_mind": "The CBK licence actually granted and shown, plus a few people I know who have withdrawn to M-Pesa successfully with KES 100 first.",
   "price_too_cheap": 0.1,
   "price_cheap": 0.5,
-  "price_expensive": 1.5,
-  "price_too_expensive": 3
+  "price_expensive": 2,
+  "price_too_expensive": 4
 }

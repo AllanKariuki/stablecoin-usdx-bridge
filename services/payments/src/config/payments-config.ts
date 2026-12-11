@@ -51,6 +51,13 @@ export class PaymentsConfig {
   @IsString()
   IDENTITY_URL = '';
 
+  // The indicative rates board (pricing's GET /rates, svc-payments holds
+  // pricing.read): the reference rate an invoice's alternative-currency
+  // price-lock is computed from. Empty refuses every price-lock with 503 —
+  // there is no fallback rate to invent.
+  @IsString()
+  PRICING_URL = '';
+
   // --- Service-to-service auth (H2). Every core-ledger call carries
   // payments' own service-account token; core-ledger verifies it and checks
   // ledger.settlement.

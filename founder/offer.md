@@ -1,76 +1,48 @@
-# Offer: "The Get-It-Back Dollar Account"
+# Offer v3: "Pay with what you hold"
 
-Built with the Offers lens method. Sources: [panel v1](panel-v1/results.md), [panel v2](panel/results.md), [competitors](competitors.md), [board](board.md).
+Premise (founder, 2026-12-09): customers pay directly in KES, USD or crypto. Conversion is a feature, not a step. The v1/v2 offer ("The Get-It-Back Dollar Account") is in [v1/offer.md](v1/offer.md). Evidence: [panel v3](panel/results.md), [panel v2](panel-v2/results.md), [competitors-v2](competitors-v2.md), [board v2](board.md).
 
-## 1. Problem list (buyer's words first)
+## 1. What v3 added to the problem list
 
-Before buying
-1. "Is it licensed by the Central Bank?" (19/20 in v1)
-2. "What if my money gets stuck and I can't get it back to M-Pesa?" (panel; also the #1 competitor complaint: Grey, Chipper, Hisa)
-3. "I know someone who lost money on a crypto app." / "Sounds like crypto."
-4. "No reviews, nobody I know uses it."
-5. "Why dollars? I earn and spend shillings." (need)
-6. "I'm broke by the 15th; I have nothing to hold." (need)
-7. "M-Shwari and Ziidi pay me interest; this doesn't."
-8. "Another app wanting my ID and selfie. Is my data safe?"
-9. "The 1% fee eats my small savings."
-10. "I'd have to install another app." ("if it worked inside M-Pesa")
-11. Deposit fees (Grey's most repeated fee complaint)
+v3 kept the trust problems from v1/v2 (licence, stuck withdrawals, "crypto is a scam", data safety, no reviews) and added:
 
-During
-12. Repeated KYC / surprise verification holds (Grey, Hisa)
-13. Slow support, "they reply once a day" (Grey)
-14. Not knowing the rate until after (rate surprises)
-15. Withdrawal "feels like a court petition" (Hisa)
+19. "Sending money should cost less than M-Pesa." (P011: the one new switching reason)
+20. "It has to work at my usual shops." (P011): the two-sided cold start every board member raised
+21. "A plain M-Pesa and dollars thing with no crypto." (P006, P015): the word "crypto" alone loses mass-market buyers
+22. "Not open yet, nothing to buy." (P018, the v2 buyer): every pre-licence pitch hits this wall
 
-After
-16. Account frozen with no explanation (Grey, Chipper)
-17. "Who do I run to if it goes wrong?"
-18. Does the company survive? Are the dollars really there?
+## 2. New solutions, scored (value 1–5 / cost 1–5)
 
-## 2. Solutions, scored (value 1–5, cost 1–5; cost is a judgement until the CFO has numbers)
-
-| # | solution | kills | value | cost | keep? |
-|---|---|---|---|---|---|
-| A | Open only after the CBK licence; waitlist before | 1, 17 | 5 | 2 | yes (honest; no other way) |
-| B | Free first round trip (KES 100 in, convert, out) | 2, 4, 15 | 5 | 1 | yes |
-| C | Withdrawal promise: 30 min to M-Pesa or fee back + KES 100 | 2, 15, 16 | 5 | 2–3 (depends on failure rate) | yes, capped |
-| D | Daily public reserves page; reserves at a licensed Kenyan bank | 3, 18 | 4 | 2 (already built: reserves + attestations) | yes |
-| E | Free M-Pesa top-up and withdrawal; one 1% fee shown before confirm | 9, 11, 14 | 4 | 3 (M-Pesa charges absorbed) | yes |
-| F | KYC checked once; plain reason + human review if a hold happens | 8, 12, 16 | 4 | 2 | yes |
-| G | Kenyan phone + WhatsApp support 7am–10pm | 13, 17 | 4 | 3 | yes, small team |
-| H | Hide "USD-X"; the customer sees "US dollars" | 3 | 3 | 1 | yes |
-| I | Interest on dollar balances (share T-bill yield) | 7 | 5 | 4 (licence/CMA question) | **not yet**: needs legal answer |
-| J | Chama/group accounts | 4, distribution | 4 | 4 | later |
-| K | Works inside M-Pesa (paybill / USSD) | 10 | 4 | 5 | later |
-| L | Loans, insurance, investments, crypto trading | none of the top objections | 2 | 5 (each needs a licence) | **switch off for launch** |
+| solution | kills | value | cost | keep? |
+|---|---|---|---|---|
+| Free person-to-person sends in any currency | 19 | 5 | 1 (internal transfer) | yes, the headline for the mass market |
+| Pay directly from the wallet that matches the payee; conversion only if you choose it | 20, and the fee objection (P019) | 4 | 2 (UX change) | yes |
+| Merchants keep what they receive (KES, USD or stablecoin), with a per-currency balance | 20 (merchant side) | 4 | 3 (multi-currency merchant settlement) | yes; it's the gap competitors-v2 found |
+| Founding-merchant pilot: 50 merchants in one area, 0% fee for 6 months | 20 | 5 | 3 (field sales) | yes |
+| Two front doors: "Shillings & dollars" by default; crypto shown to people who choose it | 21 | 4 | 1 (copy + a preference) | yes |
+| Use a licensed third-party stablecoin (USDT/USDC) rather than issuing USD-X at launch | trust, capital | 4 | 2 | yes, recommended (KES 300M issuer capital, cfo.md) |
+| Waitlist + licence-first (built #73) | 22 | 5 | 1 | keep, but measure waitlist joins, not buys |
 
 ## 3. The stack
 
-- **Core:** *Dollars you can always get back to M-Pesa.* Top up from M-Pesa, hold US dollars, cash out to M-Pesa in minutes.
-- **Bonus 1, "Try it with KES 100":** your first round trip costs nothing.
-- **Bonus 2, "See the dollars":** a public page shows the reserve balance daily, held at a licensed Kenyan bank.
-- **Bonus 3, "A person, not a bot":** Kenyan phone and WhatsApp, 7am–10pm. KYC is checked once.
-- **Guarantee, "Withdrawal promise":** if a withdrawal to M-Pesa hasn't arrived within 30 minutes, we refund the fee and add KES 100. Cost model pending in `/founder-cfo`: exposure = KES 100 × late-withdrawal rate × withdrawals. Cap: one payout per customer per day.
-- **Urgency (true):** waitlist members convert their first $100 free in the first 60 days after launch.
-- **Name:** The Get-It-Back Dollar Account.
+- **Core:** *Pay with what you hold.* Shillings, dollars or crypto, straight to people, shops and bills, with no cashing out first.
+- **Bonus 1:** sending to anyone on DAMP is free, in any currency.
+- **Bonus 2:** shops on DAMP keep what you pay them, so a shop can be paid in dollars and keep dollars.
+- **Bonus 3 (kept):** the withdrawal promise (30 minutes or KES 100), a free first round trip, a daily public reserves page, and a human on the phone.
+- **Urgency (true):** founding-merchant places are capped at 50; the first USD 100 converts free in a customer's first 60 days.
+- **Name:** "Pay with what you hold."
 
-## 4. Value equation (before → after)
+## 4. Value equation (v2 → v3)
 
-| element | v1 | v2 | what moved it |
+| element | v2 | v3 | moved by |
 |---|---|---|---|
-| Dream outcome | 5 | 5 | unchanged; "save in dollars" still doesn't resonate with buyers who have no surplus |
-| Perceived likelihood | 2 | 4 | licence-first launch (A), withdrawal promise (C), public reserves (D) |
-| Time to result | 5 | 6 | the free KES 100 round trip lets the result be seen in minutes |
-| Effort and sacrifice | 4 | 5 | one fee, free M-Pesa in and out, KYC once |
+| Dream outcome | 5 | 6 | pay anywhere, send free |
+| Perceived likelihood | 4 | 4 | unchanged until the licence and real merchants exist |
+| Time to result | 6 | 6 | — |
+| Effort | 5 | 6 | no conversion step; pay from the matching wallet |
 
-## 5. Re-test (same 20 buyers, seed 101021)
+## 5. Re-test
 
-- **v1: 0 buy · 20 pass. v2: 1 buy · 19 pass (5%).**
-- **Trust fell from 19 to 14; need rose from 1 to 5.** Once trust is partly answered, the next wall is need: low-income buyers "broke by the 15th" have no dollars to hold.
-- **The buyer who flipped (P018)** already buys USDT on Binance P2P: "the spreads and scam risk annoy me, so dollars held at a licensed bank that I can pull back to M-Pesa is useful. The free first round trip means I can test it with KES 100."
-- **Several noes now name the free KES 100 trial as their first step** once the licence is granted ("Then I would try KES 100").
-
-## 6. What this means
-
-The offer isn't the main problem. The **market slice** is. For the mass market the founder picked, a dollar account is a weak need until people have surplus, and trust can't be fixed by wording before a licence exists. The evidence points to a narrower first customer: **Kenyans who already hold or buy dollars (USDT on Binance P2P, freelancers, people receiving money from abroad)** and are tired of P2P spreads and scams. The mass market comes later, through chamas and M-Pesa-native access.
+- **v3 panel: 0 buy · 20 pass** (v1 0/20, v2 1/20). The v2 buyer moved to "timing: not open yet".
+- **No fourth simulated run.** Three runs show any pre-licence pitch scores near zero, because most buyers named the licence and people they know withdrawing as what would change their mind. The next test must be real: a waitlist conversion rate and a merchant pilot (launch.md).
+- **What v3 did reveal:** free sending and "works at my usual shops" are the mass-market levers, and "crypto" must not lead.

@@ -1,90 +1,93 @@
-# DAMP (working name; the stablecoin is USD-X) · Business plan
+# DAMP (working name) · Business plan
 
 **Verdict: Not yet**
 
-- ✓ Each conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) earns $49.50 before fixed costs (77% contribution).
-- ✗ Year 1 operating LOSS: $18,239,400.
-- ✓ Break-even is 2,021 conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)s a day against a capacity of 100000.
-- ✗ 1 of 20 simulated buyers buy (5%, the bar is 25%).
+- ✓ Each active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months earns $58.80 before fixed costs (76% contribution).
+- ✗ Year 1 operating LOSS: $25,351,332.
+- ✓ Break-even is 1,701 active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-monthss a day against a capacity of 1000000.
+- ✗ 0 of 20 simulated buyers buy (0%, the bar is 25%).
 
 | key number | |
 | --- | ---: |
-| Price | $64.50 a conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) |
-| Profit margin at plan | 25% per conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) |
-| Break-even | 2,021 conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)s a day |
-| Year 1 operating profit | $-18,239,400 |
+| Price | $77.25 a active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months |
+| Profit margin at plan | 11% per active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months |
+| Break-even | 1,701 active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-monthss a day |
+| Year 1 operating profit | $-25,351,332 |
 | Startup spend | $10,000,000 |
-| Cash needed before it pays for itself | $30,109,900 |
+| Cash needed before it pays for itself | $35,879,332 |
 | Startup money earned back | not in year 1 |
-| Buyer panel | 1 buy · 19 pass |
+| Buyer panel | 0 buy · 20 pass |
 
 ## The idea
 
-- What it is: a Kenya-first, licensed-intent custodial money app where one account holds Kenyan shillings, major fiat currencies and crypto, and pays anyone in any currency with automatic conversion.
-- Who it is for: mass-market Kenyan consumers. The same app runs bills, savings, loans and insurance for everyday people, not just crypto users. Companies and merchants are a secondary audience (invoices, QR/POS).
-- What it sells, at what price: holding and moving money (KES, USD, EUR, GBP, BTC, ETH, SOL and USD-X, a platform-issued USD stablecoin backed 1:1 by reserves) plus add-on financial products (loans, micro-insurance, investments). Pricing is undecided: every fee in the system is currently set to 0, and the founder wants the pack to recommend a model.
-- Where and how: Kenya, delivered as a web app (portal) with M-Pesa and bank rails for deposits and withdrawals, and an internal ops console for compliance, treasury and audit. How customers will find it is not decided.
-- Budget and constraints: budget and runway unknown; a small technical team; the software is largely built but has never been run live and has no customers or revenue. The founder has decided the target bar is real money with regulatory intent (not a demo), so licensing, KYC, reserves and reconciliation are in scope.
+- What it is: a Kenya-first, licensed-intent custodial money app where one account holds Kenyan shillings, US dollars and crypto (BTC, ETH, SOL, plus USD-X, a reserve-backed dollar token), and you **pay directly in whichever of them you hold**: to people, merchants, billers, invoices and QR tills. Conversion between currencies is an optional feature, not a step in paying.
+- Who it is for: mass-market Kenyan adults who use M-Pesa daily, plus the growing group who already hold dollars or crypto and today must cash out to KES through P2P or exchanges before they can spend. Merchants and companies are the second side: they can accept KES, USD or crypto and keep what they receive.
+- What it sells, at what price: undecided. Fees in the system are configurable; the founder wants the pack to recommend the model now that payments don't require conversion.
+- Where and how: Kenya; a web app with M-Pesa and bank rails for KES in and out; an ops console for compliance, treasury and audit.
+- Budget and constraints: budget and runway unknown; small technical team; software largely built, never run live, no customers or revenue, no licence. The founder has decided the bar is real money with regulatory intent.
+- Changed since the first review (founder/v1/): the first review assumed revenue from a 1% conversion fee on a "dollar account". The founder corrected the premise: paying in crypto, dollars or shillings directly is the core; conversion is just a feature.
 
 ## Summary
 
-**What it is:** DAMP is a CBK-licensed dollar account for Kenyans who already buy or earn dollars (USDT on Binance P2P, freelancers, people receiving money from abroad). You top up from M-Pesa, hold US dollars at a licensed bank, and get your money back to M-Pesa in minutes, guaranteed.
+**What it is:** DAMP is one account for shillings, dollars and crypto. You pay people, shops and bills directly from whichever you hold, with no cashing out first. Conversion is optional. Sending to anyone on DAMP is free, and shops keep what they're paid.
 
 **Verdict: Not yet.**
-- Each conversion earns **KES 49.50 (77%)** before fixed costs.
-- Break-even is **2,021 conversions a day**.
-- Year 1 has an operating **loss of about KES 18.2M**, and about KES 30.1M is needed before it pays for itself.
-- Only **1 of 20** simulated buyers buys (5%).
+- Each active customer-month contributes **KES 58.80 (76%)**: merchant fees KES 45 plus optional conversion KES 32.25, minus variable costs.
+- Break-even is about **51,000 active customers**.
+- Year 1 runs at an operating **loss of about KES 25.4M**, and about KES 35.9M is needed before payback, excluding regulatory capital.
+- **0 of 20** simulated buyers buy.
 
-Every cost is an estimate, and the panel is simulated buyers. Real quotes and real customers decide this. Not financial, legal or tax advice.
+Every cost is an estimate, and the panel is simulated buyers. Not financial, legal or tax advice. The v1 review ("dollar account") is in [v1/](v1/summary.md).
 
 **What has to change:**
-1. **Win trust the only honest way:** get the licence before taking money (`/founder-ops` route), then prove withdrawals with a closed beta (`/founder-launch`).
-2. **Narrow the customer:** the mass market said "why dollars, I'm broke by the 15th". The one buyer already uses Binance P2P. Lead with dollar holders (`/founder-marketing`, positioning 1).
-3. **Fix the economics:** pass M-Pesa charges through (done), and find out whether reserve yield can be earned and shared (`/founder-cfo` with real bank terms).
+1. **Prove both sides with real people, not a model** (`/founder-launch`): a merchant pilot (≥ 30 of 100 merchants commit, ≥ 10 want to keep USD or stablecoin) and the waitlist A/B (free sending vs spend-your-dollars).
+2. **Get the licence route right** (`/founder-ops`): e-money for KES and USD plus VASP for crypto custody. Use a licensed third-party stablecoin rather than issuing USD-X (KES 300M issuer capital reported).
+3. **Lead with free sending and dollars; let crypto be opt-in** (`/founder-marketing`, `/founder-brand`).
 
-**Board vs panel:** both said trust and focus. The board's "dollar account" wedge survived. The panel added that need is weak outside dollar holders, and the competitor map added that Grey already offers the same thing, so DAMP has to win on licence and withdrawal trust.
+**Board vs panel:**
+- **Board:** 2 fund-if, 1 pass. Monopoly now funds on merchant acceptance as a possible network effect. Offers passes on the same two-sided risk.
+- **Panel:** the licence wall dominates. The one new lever is free sending ("sending money cost clearly less than M-Pesa").
 
-**Biggest risk:** the licence (timing and capital are unknown). Mitigation: nothing goes live before it, and the waitlist runs in parallel.
+**Biggest risk:** the licence (VASP and e-money), then a cold start with no merchants. Mitigation: licence-first, and pilot merchants in one area before launch.
 
-**To start:** fintech counsel on the licence route, the regulatory capital figure, and a waitlist page (success line: 500 sign-ups in 4 weeks).
+**To start:** counsel on the licence route and capital; 100 merchant conversations; the waitlist A/B.
 
-**This week:** put the waitlist page and the empty public reserves page live, and book a fintech lawyer to confirm the licence route and capital.
+**This week:** walk one market and hold the first 20 merchant conversations, using the script in launch.md. Book counsel.
 
 ## What the board said
 
-**Vote: 2 fund if, 1 pass.** Average score: **3.0 / 10** (Offers 3, Monopoly 3, Product 3).
+**Vote: 2 fund if, 1 pass.** Average score **3.3 / 10** (Offers 3, Monopoly 3, Product 4). v1 was 2 fund if, 1 pass, average 3.0 ([v1](v1/board.md)).
 
-Memos: [offers](board/offers.md), [monopoly](board/monopoly.md), [product](board/product.md).
+Memos: [offers](board/offers.md), [monopoly](board/monopoly.md), [product](board/product.md). The v1 memos are in [board/v1](board/v1/).
+
+**What changed:** the founder corrected the premise. Paying directly in whichever currency you hold is the core, and conversion is optional. Monopoly moved from PASS to FUND IF (merchant acceptance could be a network effect). Offers moved from FUND IF to PASS (buyers' belief that it will work is still near zero, and the new offer is two-sided and unproven). Product went up a point.
 
 ### Risks more than one member raised
 
-1. **No focus; a feature list instead of one offer** (all three). Wallets, six currencies, crypto, a stablecoin, bills, trading, budgets, loans, insurance and investments, all aimed at "all mass-market Kenyans". Nobody can say what it is for in one sentence. Each feature also meets an entrenched incumbent.
-2. **Unlicensed in a market where trust is the product** (all three). Holding customer money, issuing a stablecoin, lending, insurance and investments are each regulated, and none is licensed. Monopoly adds that the licence protects incumbents more than it protects DAMP until DAMP holds one.
-3. **Competes with M-Pesa while depending on it, at zero price** (all three). Every fee is 0, so the only visible edge is "cheaper", which a larger rival can match. Distribution is undefined.
-4. **Never run live** (Offers, Product). There is no proof a real person can sign up, pass KYC, deposit from M-Pesa and make a first payment.
+1. **Trust and the licence** (all three). 19 of 20 simulated buyers cited it. No licence means no honest route to buyers, and custody of crypto adds the VASP regime on top.
+2. **A two-sided cold start on an unverified premise** (all three). Merchants won't accept USD or crypto without payers, and payers gain nothing without merchants. Nobody has shown that a Kenyan merchant wants to *keep* USD or crypto.
+3. **No focus** (Monopoly, Product). Ten features is a bank, not a product.
+4. **Weak money among mass-market buyers** (Offers, Product). Low earners have no surplus. The dollar and crypto holders are a smaller group already served in part by Grey, Binance P2P and Yellow Card.
 
 ### Where they disagree
 
-- **Monopoly passes and the other two fund with conditions.** Monopoly doubts that a narrowed product has any secret that M-Pesa or a bank can't copy in six months. Offers and Product think the pay-anyone-in-any-currency moment is a real, explainable edge if it is cut down to one buyer.
-- **Product credits the engineering** (one ledger, maker-checker, reconciliation, audit) as genuine craft. **Monopoly calls it effort, not a 10x advantage** a customer can feel.
+- **Offers passes and Monopoly funds on the same fact.** Offers sees two-sided acceptance as a reason no one moves first. Monopoly sees it as the one thing that could compound into a moat if a single area is won first.
+- **Product credits the trust surface** (attestations, withdrawal status, support) as fixable by design. **Offers says features don't fix a belief problem; only a licence and proof do.**
 
-### Conditions (merged checklist for the rest of the pack)
+### Conditions (merged checklist)
 
-- [ ] **One buyer, one outcome, one sentence**, with no "and". Cut or defer everything the first release doesn't need. *(offer, consumer)*
-- [ ] **A narrow first segment** the company can dominate, with a named acquisition channel and a cost per customer. *(competitors, consumer, marketing)*
-- [ ] **A measured edge on real users** (the 10x claim) for that one product. *(consumer, launch)*
-- [ ] **A licensing path**: a named regulator route and timeline for the first activity, before any customer money moves. *(ops)*
-- [ ] **Non-zero pricing** with unit economics (FX spread and fees), tested on users, not only modelled. *(pricing, cfo)*
-- [ ] **Buyer proof before more building**: a waitlist or pre-sale at a real price, with a number against it. *(launch)*
-- [ ] **A live closed beta** reporting where people stall between sign-up and first payment. *(launch)*
-- [ ] **The M-Pesa deposit and withdrawal path proven end to end**, with defined failure handling. *(ops, launch)*
-- [ ] **An honest guarantee** the CFO can afford, tied to the reserves and attestations. *(offer, cfo)*
-- [ ] **An answer to "why USD-X and not an existing dollar stablecoin"** for a mass-market user. *(competitors, offer)*
+- [ ] **One wedge:** spend held dollars or crypto at a small set of real merchants in one area, plus pay people. Everything else stays behind the feature switches. *(offer, marketing, launch)*
+- [ ] **A regulatory route before real money:** a licence application filed or a licensed partner holding funds, covering KES/USD e-money and crypto custody. *(ops)*
+- [ ] **Real merchant evidence:** merchants who commit to accept, and keep, USD or crypto, and what share of their sales that is. *(launch: merchant pilot)*
+- [ ] **Real buyer evidence:** a pre-sale or waitlist with a price, and a known cost per first customer. *(launch, marketing)*
+- [ ] **The full money loop run live** with a tiny cohort, with failures recorded. *(launch)*
+- [ ] **A visible trust surface:** attestations, withdrawal status and human support in the first screens. *(built in #73/#75)*
+- [ ] **A guarantee on withdrawals.** *(built in #75)*
+- [ ] **Disclosed runway and budget.** *(cfo; founder action)*
 
 ### The strongest version the board can see
 
-This differs from the pitch. It is not a do-everything super-app. It is **a dollar account for everyday Kenyans: "Save in dollars, spend in shillings."** You top up from M-Pesa, hold USD (shown as USD-X, with reserves published), pay or cash out in KES to M-Pesa at a quoted rate, and get paid by anyone in any currency. That uses the one thing all three members credited (the atomic pay-in-any-currency moment and the reserved dollar). It addresses a pain mass-market Kenyans can feel (shilling depreciation, no easy way to hold dollars) and needs one licence path to start, not five. Crypto trading, loans, insurance and investments stay built but switched off. They come back one at a time, each with its own licence, once the dollar account is loved. The Monopoly lens's challenge still stands and must be answered by the consumer panel and competitor map: what stops M-Pesa or a bank from offering the same dollar wallet?
+Not "a bank for everyone", and not the v1 dollar savings account. It is **"spend your dollars and crypto in Kenya without cashing out"**, aimed first at people who already hold USD or USDT (Binance P2P users, freelancers, people receiving money from abroad), paying a **small, recruited set of merchants and billers in one area** who are happy to receive in KES, USD or crypto. Every payment shows what the payee receives. Conversion stays one tap away for people who want it. DAMP earns on the payment, not the conversion. The licence route and a real merchant pilot decide whether this exists at all.
 
 ## The competition
 
@@ -163,7 +166,7 @@ Reddit (blocked for the search tool), Safaricom pages (403: GlobalPay FAQ, Ziidi
 
 ## The buyer panel
 
-**1 buy · 19 pass** (5% buy) out of 20 simulated buyers. Seed 101021, so the same cards can be dealt again.
+**0 buy · 20 pass** (0% buy) out of 20 simulated buyers. Seed 101021, so the same cards can be dealt again.
 
 These are simulated buyers, not customers. Use this to find objections and weak spots, then confirm the big ones with real people before you spend.
 
@@ -171,28 +174,28 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| Urban professional or freelancer, income in KES per month | 4 | 25%  (thin) |
 | Salaried lower-middle (teacher, clerk, shop staff), income in KES per month | 7 | 0%  (thin) |
 | Informal or hustle earner (boda, mama mboga, casual work), income in KES per month | 7 | 0%  (thin) |
 | Receives money from family abroad, income in KES per month | 2 | 0%  (thin) |
+| Urban professional or freelancer, income in KES per month | 4 | 0%  (thin) |
 
 ### By buying behaviour
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| Crypto curious | 2 | 50%  (thin) |
 | Deal and fee watcher | 3 | 0%  (thin) |
 | Reads every review | 2 | 0%  (thin) |
 | Asks friends first | 2 | 0%  (thin) |
 | M-Pesa loyalist | 5 | 0%  (thin) |
 | Burned before | 3 | 0%  (thin) |
 | Chama saver | 3 | 0%  (thin) |
+| Crypto curious | 2 | 0%  (thin) |
 
 ### By income
 
 | group | buyers | buy rate |
 | --- | ---: | ---: |
-| $58,000 and up | 7 | 14%  (thin) |
+| $58,000 and up | 7 | 0%  (thin) |
 | $26,000 to $58,000 | 7 | 0%  (thin) |
 | under $26,000 | 6 | 0%  (thin) |
 
@@ -200,234 +203,233 @@ These are simulated buyers, not customers. Use this to find objections and weak 
 
 | reason | buyers | in their words |
 | --- | ---: | --- |
-| trust | 14 | "It is not even open yet, and I know someone who lost money on a crypto app. I might join the waitlist since it costs nothing, but I am not moving my savings into dollars on an app I cannot use or trust yet." (P002) · "It is not even open yet and I see no Play Store reviews to read, so I have nothing to judge it by. My pay is gone by the 15th, I am not parking money in an app I cannot check yet." (P003) |
-| need | 5 | "My salary is in shillings and it is finished by the 15th, so I have no dollars to hold. I might put my name on the waitlist since it is free, but I would not actually top up." (P001) · "I earn in shillings and it is finished by the 15th, so I am not holding dollars. M-Shwari already gives me a little interest, why would I move to something that is not even open yet?" (P004) |
+| trust | 16 | "I can't even use it yet, it's just a waitlist, and my money is gone by the 15th so I don't have dollars or crypto sitting around. M-Pesa already works for me and I'd have to trust a new app with my ID and selfie first." (P001) · "I only use M-Pesa and I have no dollars or crypto, so I don't need this today. It isn't licensed yet and I know someone who lost money on a crypto app, so I'd wait and watch." (P002) |
+| need | 2 | "I earn and spend shillings and everything already works on M-Pesa, so I don't see why I'd hold dollars or crypto. It's not even open yet, so I'm not installing another money app for that." (P011) · "I earn and spend shillings, so I have no reason to hold dollars or crypto. I have lost money on an app before, and this isn't even open yet, so I won't put my savings on it." (P020) |
+| habit | 1 | "M-Pesa already does everything I need and I'm broke by the 15th anyway, so I have no dollars or crypto to keep. The crypto word makes me nervous and I don't install new money apps." (P015) |
+| timing | 1 | "It is not open yet, so there is nothing to buy; I would maybe join the waitlist. I already move shillings to USDT on Binance P2P and M-Pesa works fine, so I would only switch once it is live and proven." (P018) |
 
 ### Why they buy
 
 | reason | buyers | in their words |
 | --- | ---: | --- |
-| need | 1 | "I already buy USDT on Binance P2P and the spreads and scam risk annoy me, so dollars held at a licensed bank that I can pull back to M-Pesa is useful. The free first round trip means I can test it with KES 100 and lose nothing." (P018) |
 
 ### What would flip a no
 
-- Seeing the CBK licence granted, plus people I know using it and getting their money back on M-Pesa fast, and a clear reason to hold dollars at all.
-- The CBK licence actually granted and visible on the CBK list, plus a few months of people I know withdrawing to M-Pesa without trouble.
-- The CBK licence granted, plus a good Play Store rating with real reviews from people who withdrew to M-Pesa, and a free KES 100 round trip that works for me first.
-- Once the licence is granted and I see good Play Store ratings and real people saying their withdrawals arrived, I might try the free first round trip with KES 100.
-- A friend or relative I trust tells me they used it, and the money came back to M-Pesa on time.
-- It is licensed by the Central Bank and open, and someone I know uses it and has taken money out to M-Pesa without trouble. Then I would try KES 100.
-- Seeing the actual CBK licence and then someone I know (a neighbour or a chama member) withdrawing to M-Pesa successfully, after I try the free KES 100 round trip myself.
-- The CBK licence granted, and someone in my chama or a person I know having withdrawn to M-Pesa without trouble.
-- A friend or family member who has topped up and withdrawn to M-Pesa, plus the CBK licence actually granted.
-- Seeing the CBK licence granted and several neighbours or colleagues telling me they withdrew to M-Pesa quickly and without problems.
-- If it worked right inside M-Pesa with no new app, and I saw a few people I know use it and get their money back fast.
-- Someone in my chama or a SACCO I know already using it and getting their money back to M-Pesa fast, or it being offered through the chama.
-
-Buyers say they would buy **2.0 times** in the first month on average.
+- The licence actually granted, plus people I know using it and getting their KES 100 test withdrawal back in minutes without any extra charge.
+- The CBK licence granted, plus a few months of people I know saying their withdrawals to M-Pesa arrived on time.
+- Licence granted, plus a few months of good Play Store ratings and reviews from people who withdrew to M-Pesa without trouble.
+- Licence granted, plenty of good Play Store reviews, and proof that it pays more than M-Shwari or Ziidi on my shillings.
+- A relative or friend I trust tells me they used it, got their money out to M-Pesa on time, and the licence is actually granted.
+- If it were just a plain M-Pesa and dollars thing with no crypto, already licensed, and someone I trust at my school was using it and got their money back.
+- The CBK licence actually granted, plus people I know telling me they withdrew to M-Pesa without any trouble.
+- Seeing the licence granted, then people I know in my chama or SACCO using it for months and withdrawing to M-Pesa without trouble.
+- Licence granted, plus two friends telling me they withdrew to M-Pesa fine.
+- The CBK licence granted, plus a few months of people I know withdrawing to M-Pesa without trouble.
+- If I could pay with it at my usual shops and sending money cost clearly less than M-Pesa, and a neighbour I know had already used it.
+- If my chama or people I know already used it for months without losing money, and it was licensed by CBK.
 
 20 buyers gave all four price answers. Run founder-pricing's van_westendorp.py on the answers folder.
 
 ## Pricing
 
-Units: every "price" here is the **fee in percent of the amount converted** between USD and KES. The panel tool prints `$`, but the answers are percentages ([pricing-curve.md](pricing-curve.md)).
+v1 priced a 1% conversion fee as the business. The founder corrected the premise: **paying directly in KES, USD or crypto is the core, and conversion is optional.** So the money comes from payments, mostly the merchant side, not from converting. v1 is in [v1/pricing.md](v1/pricing.md).
 
-### 1. The price: 1% to convert; free to hold; no DAMP fee on M-Pesa top-ups or withdrawals (M-Pesa's own charge applies)
+### 1. The price list
 
-> **Revised after `/founder-cfo`:** absorbing M-Pesa's charges took KES 35 of every KES 64.50, so they are passed through at cost. The first round trip and the launch $100 stay free as time-boxed promotions. See [cfo.md](cfo.md).
+| who | what | price | why |
+|---|---|---|---|
+| Customer | Hold any currency | free | "Holding should cost nothing" (v1 panel) |
+| Customer | Pay a person on DAMP, in any held currency | **free** | The v3 panel's one new switching reason: "sending money cost clearly less than M-Pesa". Internal transfers cost DAMP almost nothing. |
+| Customer | Pay a bill or a shop on DAMP | free | The merchant pays (below) |
+| Customer | Convert between currencies (optional) | **1%**, shown before confirm | Unchanged. v3 panel acceptable range **0.11%–2.0%**, bargain at a median 0.5% ([pricing-curve.md](pricing-curve.md)) |
+| Customer | M-Pesa top-up / withdrawal / pay an M-Pesa number | M-Pesa's own charge, at cost | CFO v1: absorbing it ate the margin |
+| Merchant | Receive a payment, in any currency, and keep it | **free up to KES 500 equivalent; 0.5% above; capped at KES 200 equivalent** | Just under Lipa na M-Pesa Buy Goods (free ≤ KES 500, 0.55%, cap KES 200, from 7 Aug 2026; [competitors-v2.md](competitors-v2.md)). DAMP doesn't win on price; it wins on "keep USD or crypto, no cash-out". Above about 1% it would compete with cards instead. |
+| Merchant | Convert what was received (optional) | 1% | Same as customers |
 
-- **Buyers (simulated, 19 complete answers):** acceptable range **0.21% to 2.0%**, bargain at a median 0.5%, "getting expensive" at a median 1.5%. 1% sits mid-range, below the point where buyers start to resist.
-- **Competitors** ([competitors.md](competitors.md), n = 3 primary prices, weak): Grey 1% + $0.50 per M-Pesa withdrawal (the lowest), Payoneer 1.2%–4%, M-Pesa GlobalPay 3.5% markup on spend. At 1% with a free withdrawal, DAMP is the cheapest verified option for a small cash-out. On a $20 withdrawal, Grey's $0.50 fee alone is 2.5%.
-- **Margin: not yet checked.** There is no `founder/numbers.json`, so the variable costs per conversion (M-Pesa B2C and C2B charges, FX hedging cost, KYC per user) aren't known. `/founder-cfo` must confirm that 1% minus those costs is positive at a typical ticket size before launch. If M-Pesa's withdrawal charge makes small free withdrawals loss-making, the fallback is a free withdrawal above a minimum (for example the first 2 per month free), not a fee on every withdrawal.
-- **Price was not the objection.** 19 of 20 passed on trust and 1 on need. Cutting the fee won't move the buy rate; licence and withdrawal proof will (see [panel results](panel/results.md)).
+### 2. The ladder (merchant side)
 
-### 2. The ladder
+| rung | price | for |
+|---|---|---|
+| Starter | the merchant fee above | any shop with a DAMP QR |
+| Business | 0.4%, same cap, plus invoices, scheduled billing, team logins | merchants above KES 1M/month |
+| Founding merchants | **0% for 6 months**, then Starter | the first 50 merchants recruited for the pilot (launch.md). True scarcity: the pilot is capped. |
 
-| rung | price | who | reason to step up |
-| --- | --- | --- | --- |
-| Standard | 1% per conversion, free M-Pesa in and out | everyone | default |
-| Regular | 0.75% on conversions above $500 in a calendar month | salaried and freelancers converting monthly | rewards volume; the panel's professionals moved larger sums |
-| Business | 0.5% plus invoicing and QR checkout | companies and merchants (later) | only once business features return |
+### 3. Opening offers (time-boxed, server-enforced)
 
-No subscription rung: the panel's lowest-income buyers ("broke by the 15th") reject fixed monthly fees, and holding should cost nothing.
+- The first round trip is free (built in #74).
+- The first USD 100 converted at 0% within a party's first 60 days (built in #74).
+- Founding merchants: 0% merchant fee for 6 months (to build with the merchant fee).
 
-### 3. The opening offer
+### 4. Margin (cfo.md, estimates)
 
-**Waitlist members convert their first $100 free during the first 60 days after launch.** The offer is bounded by amount and date, so it doesn't train people to wait. It is tied to the trust problem: a small, free first round trip (top up, convert, withdraw to M-Pesa) is exactly the "I got my money out" proof every panel no asked for.
+A typical active customer-month earns KES 77.25: KES 45 from merchant fees and KES 32.25 from optional conversion. Free P2P costs about nothing. After variable costs, KES 58.80 (76%) is left. Merchant payments, not conversion, are the bigger line.
 
-### 4. What to test with real buyers
+### 5. What to test with real buyers
 
-- **0.75% vs 1.25%** on two otherwise identical waitlist landing pages. Measure sign-up rate and, after launch, conversion volume per user.
-- **"Free withdrawals to M-Pesa" vs "KES 30 per withdrawal, 0.75% to convert."** Tests whether buyers notice withdrawal fees more than conversion fees, as the Grey reviews suggest.
+- **Merchant fee:** 0.5% vs 0.3% with founding merchants in the pilot. Measure sign-up and the share of sales taken through DAMP.
+- **Free P2P as the headline vs "pay with dollars"** on two waitlist landing pages. v3 suggests free sending moves mass-market buyers and "dollars/crypto" moves holders.
 
-### 5. The panel's price objections (verbatim, for marketing)
+### 6. Price objections (v3, verbatim; research, not ad copy)
 
-Price was a minor theme. These were the only cost remarks:
-- "I am broke by the 15th, so I am not parking my salary in an app that is not licensed yet. The 1% fee looks fine, but I would wait and see who else uses it first." (P001)
-- The conversion fee "eats her small savings", raised as a main objection by low-income savers (P005, P019).
-- "A CBK licence, plenty of good Play Store reviews from real people, and proof it pays me more than M-Shwari or Ziidi." Interest is the competing price, not the fee.
-
-### Open question for the offer and CFO
-
-Buyers compare against M-Shwari and Ziidi, which **pay** them. The reserves backing USD-X can earn treasury-bill yield. Whether part of that yield can be shared with holders (and whether a licence allows it) is the biggest pricing lever left, and is for `/founder-offer` and `/founder-cfo`.
+- "If I could pay with it at my usual shops and sending money cost clearly less than M-Pesa, and a neighbour I know had already used it." (P011)
+- "The 1% conversion fee takes from small savings." (P019; conversion is now optional, which answers this)
+- "Proof that it pays more than M-Shwari or Ziidi on my shillings." Interest is still the competing "price" for savers.
 
 ## The offer
 
-Built with the Offers lens method. Sources: [panel v1](panel-v1/results.md), [panel v2](panel/results.md), [competitors](competitors.md), [board](board.md).
+Premise (founder, 2026-12-09): customers pay directly in KES, USD or crypto. Conversion is a feature, not a step. The v1/v2 offer ("The Get-It-Back Dollar Account") is in [v1/offer.md](v1/offer.md). Evidence: [panel v3](panel/results.md), [panel v2](panel-v2/results.md), [competitors-v2](competitors-v2.md), [board v2](board.md).
 
-### 1. Problem list (buyer's words first)
+### 1. What v3 added to the problem list
 
-Before buying
-1. "Is it licensed by the Central Bank?" (19/20 in v1)
-2. "What if my money gets stuck and I can't get it back to M-Pesa?" (panel; also the #1 competitor complaint: Grey, Chipper, Hisa)
-3. "I know someone who lost money on a crypto app." / "Sounds like crypto."
-4. "No reviews, nobody I know uses it."
-5. "Why dollars? I earn and spend shillings." (need)
-6. "I'm broke by the 15th; I have nothing to hold." (need)
-7. "M-Shwari and Ziidi pay me interest; this doesn't."
-8. "Another app wanting my ID and selfie. Is my data safe?"
-9. "The 1% fee eats my small savings."
-10. "I'd have to install another app." ("if it worked inside M-Pesa")
-11. Deposit fees (Grey's most repeated fee complaint)
+v3 kept the trust problems from v1/v2 (licence, stuck withdrawals, "crypto is a scam", data safety, no reviews) and added:
 
-During
-12. Repeated KYC / surprise verification holds (Grey, Hisa)
-13. Slow support, "they reply once a day" (Grey)
-14. Not knowing the rate until after (rate surprises)
-15. Withdrawal "feels like a court petition" (Hisa)
+19. "Sending money should cost less than M-Pesa." (P011: the one new switching reason)
+20. "It has to work at my usual shops." (P011): the two-sided cold start every board member raised
+21. "A plain M-Pesa and dollars thing with no crypto." (P006, P015): the word "crypto" alone loses mass-market buyers
+22. "Not open yet, nothing to buy." (P018, the v2 buyer): every pre-licence pitch hits this wall
 
-After
-16. Account frozen with no explanation (Grey, Chipper)
-17. "Who do I run to if it goes wrong?"
-18. Does the company survive? Are the dollars really there?
+### 2. New solutions, scored (value 1–5 / cost 1–5)
 
-### 2. Solutions, scored (value 1–5, cost 1–5; cost is a judgement until the CFO has numbers)
-
-| # | solution | kills | value | cost | keep? |
-|---|---|---|---|---|---|
-| A | Open only after the CBK licence; waitlist before | 1, 17 | 5 | 2 | yes (honest; no other way) |
-| B | Free first round trip (KES 100 in, convert, out) | 2, 4, 15 | 5 | 1 | yes |
-| C | Withdrawal promise: 30 min to M-Pesa or fee back + KES 100 | 2, 15, 16 | 5 | 2–3 (depends on failure rate) | yes, capped |
-| D | Daily public reserves page; reserves at a licensed Kenyan bank | 3, 18 | 4 | 2 (already built: reserves + attestations) | yes |
-| E | Free M-Pesa top-up and withdrawal; one 1% fee shown before confirm | 9, 11, 14 | 4 | 3 (M-Pesa charges absorbed) | yes |
-| F | KYC checked once; plain reason + human review if a hold happens | 8, 12, 16 | 4 | 2 | yes |
-| G | Kenyan phone + WhatsApp support 7am–10pm | 13, 17 | 4 | 3 | yes, small team |
-| H | Hide "USD-X"; the customer sees "US dollars" | 3 | 3 | 1 | yes |
-| I | Interest on dollar balances (share T-bill yield) | 7 | 5 | 4 (licence/CMA question) | **not yet**: needs legal answer |
-| J | Chama/group accounts | 4, distribution | 4 | 4 | later |
-| K | Works inside M-Pesa (paybill / USSD) | 10 | 4 | 5 | later |
-| L | Loans, insurance, investments, crypto trading | none of the top objections | 2 | 5 (each needs a licence) | **switch off for launch** |
+| solution | kills | value | cost | keep? |
+|---|---|---|---|---|
+| Free person-to-person sends in any currency | 19 | 5 | 1 (internal transfer) | yes, the headline for the mass market |
+| Pay directly from the wallet that matches the payee; conversion only if you choose it | 20, and the fee objection (P019) | 4 | 2 (UX change) | yes |
+| Merchants keep what they receive (KES, USD or stablecoin), with a per-currency balance | 20 (merchant side) | 4 | 3 (multi-currency merchant settlement) | yes; it's the gap competitors-v2 found |
+| Founding-merchant pilot: 50 merchants in one area, 0% fee for 6 months | 20 | 5 | 3 (field sales) | yes |
+| Two front doors: "Shillings & dollars" by default; crypto shown to people who choose it | 21 | 4 | 1 (copy + a preference) | yes |
+| Use a licensed third-party stablecoin (USDT/USDC) rather than issuing USD-X at launch | trust, capital | 4 | 2 | yes, recommended (KES 300M issuer capital, cfo.md) |
+| Waitlist + licence-first (built #73) | 22 | 5 | 1 | keep, but measure waitlist joins, not buys |
 
 ### 3. The stack
 
-- **Core:** *Dollars you can always get back to M-Pesa.* Top up from M-Pesa, hold US dollars, cash out to M-Pesa in minutes.
-- **Bonus 1, "Try it with KES 100":** your first round trip costs nothing.
-- **Bonus 2, "See the dollars":** a public page shows the reserve balance daily, held at a licensed Kenyan bank.
-- **Bonus 3, "A person, not a bot":** Kenyan phone and WhatsApp, 7am–10pm. KYC is checked once.
-- **Guarantee, "Withdrawal promise":** if a withdrawal to M-Pesa hasn't arrived within 30 minutes, we refund the fee and add KES 100. Cost model pending in `/founder-cfo`: exposure = KES 100 × late-withdrawal rate × withdrawals. Cap: one payout per customer per day.
-- **Urgency (true):** waitlist members convert their first $100 free in the first 60 days after launch.
-- **Name:** The Get-It-Back Dollar Account.
+- **Core:** *Pay with what you hold.* Shillings, dollars or crypto, straight to people, shops and bills, with no cashing out first.
+- **Bonus 1:** sending to anyone on DAMP is free, in any currency.
+- **Bonus 2:** shops on DAMP keep what you pay them, so a shop can be paid in dollars and keep dollars.
+- **Bonus 3 (kept):** the withdrawal promise (30 minutes or KES 100), a free first round trip, a daily public reserves page, and a human on the phone.
+- **Urgency (true):** founding-merchant places are capped at 50; the first USD 100 converts free in a customer's first 60 days.
+- **Name:** "Pay with what you hold."
 
-### 4. Value equation (before → after)
+### 4. Value equation (v2 → v3)
 
-| element | v1 | v2 | what moved it |
+| element | v2 | v3 | moved by |
 |---|---|---|---|
-| Dream outcome | 5 | 5 | unchanged; "save in dollars" still doesn't resonate with buyers who have no surplus |
-| Perceived likelihood | 2 | 4 | licence-first launch (A), withdrawal promise (C), public reserves (D) |
-| Time to result | 5 | 6 | the free KES 100 round trip lets the result be seen in minutes |
-| Effort and sacrifice | 4 | 5 | one fee, free M-Pesa in and out, KYC once |
+| Dream outcome | 5 | 6 | pay anywhere, send free |
+| Perceived likelihood | 4 | 4 | unchanged until the licence and real merchants exist |
+| Time to result | 6 | 6 | — |
+| Effort | 5 | 6 | no conversion step; pay from the matching wallet |
 
-### 5. Re-test (same 20 buyers, seed 101021)
+### 5. Re-test
 
-- **v1: 0 buy · 20 pass. v2: 1 buy · 19 pass (5%).**
-- **Trust fell from 19 to 14; need rose from 1 to 5.** Once trust is partly answered, the next wall is need: low-income buyers "broke by the 15th" have no dollars to hold.
-- **The buyer who flipped (P018)** already buys USDT on Binance P2P: "the spreads and scam risk annoy me, so dollars held at a licensed bank that I can pull back to M-Pesa is useful. The free first round trip means I can test it with KES 100."
-- **Several noes now name the free KES 100 trial as their first step** once the licence is granted ("Then I would try KES 100").
-
-### 6. What this means
-
-The offer isn't the main problem. The **market slice** is. For the mass market the founder picked, a dollar account is a weak need until people have surplus, and trust can't be fixed by wording before a licence exists. The evidence points to a narrower first customer: **Kenyans who already hold or buy dollars (USDT on Binance P2P, freelancers, people receiving money from abroad)** and are tired of P2P spreads and scams. The mass market comes later, through chamas and M-Pesa-native access.
+- **v3 panel: 0 buy · 20 pass** (v1 0/20, v2 1/20). The v2 buyer moved to "timing: not open yet".
+- **No fourth simulated run.** Three runs show any pre-licence pitch scores near zero, because most buyers named the licence and people they know withdrawing as what would change their mind. The next test must be real: a waitlist conversion rate and a merchant pilot (launch.md).
+- **What v3 did reveal:** free sending and "works at my usual shops" are the mass-market levers, and "crypto" must not lead.
 
 ## The numbers
 
-**numbers.json now uses the adopted pricing: 1% to convert, with M-Pesa charges passed through at cost (scenario b below).** The table under the line is that scenario.
+**The premise changed:** paying directly in KES, USD or crypto is the core, and conversion is optional. The unit is now **one active customer-month**: 6 merchant payments averaging KES 1,500, 4 free person-to-person sends, and 0.5 optional conversions of KES 6,450. "Per day" volume is active customers ÷ 30, so the plan of 2,000/day means 60,000 active customers. Every input is an **estimate** ([cfo-sources.md](cfo-sources.md)); this is the shape, not a forecast, and not financial, tax or legal advice. Amounts are KES (the tool prints `$`). v1 is in [v1/cfo.md](v1/cfo.md).
 
-**Every input is an ESTIMATE** (see [cfo-sources.md](cfo-sources.md)). This is the shape of the economics, not a forecast. Have an accountant check the structure, payroll and tax before money moves; this is not financial, tax or legal advice. All amounts are KES (the tool prints `$`).
-
-- **The margin:** at 1% on a USD 50 conversion, revenue is KES 64.50. Absorbing both M-Pesa charges leaves **KES 14.50 (22%)**. Break-even is **6,897 conversions a day**, and the margin at plan (3,000/day) is **-29%**.
-- **The line to watch: absorbed M-Pesa charges, not the price.** They eat KES 35 of every KES 64.50.
-  - Stop absorbing the top-up charge (the customer pays M-Pesa's normal paybill charge, as for any bill): contribution **KES 34.50 (53%)**, break-even **2,899/day**, margin at plan **+2%**.
-  - Also pass the withdrawal charge through at cost: contribution **KES 49.50 (77%)**, break-even **2,021/day**, margin at plan **+25%**.
-  - Raising the fee to 1.25% while absorbing both charges is worse: margin at plan **-3%**, break-even 3,268/day.
-- **Cash:** every scenario loses money in year 1 because of the ramp. The base case needs **KES ~40.8M** before it pays for itself, excluding regulatory capital, which is unknown and is likely the largest item. The best scenario (b) still loses **KES ~18.2M** in year 1 operations.
-- **Three ways to improve the margin (from the what-ifs):**
-  1. Don't absorb the M-Pesa top-up charge: +20 points of margin at plan (-29% to +2%).
-  2. Pass the withdrawal charge through at cost, keeping the free *first* round trip and the free-$100 launch offer as promotions: +23 more points (to +25%).
-  3. Earn on the float. Reserves held in T-bills earn yield that this model doesn't count (it isn't modelled because the rate and the licence's investment rules are unknown). At any positive yield, this is the lever that pays the fixed costs at low volume.
-- **Board money conditions:** "non-zero pricing with unit economics" is **partly met**: 1% works only if M-Pesa charges are passed through. "An honest guarantee the CFO can afford" is **met on estimates**: the withdrawal promise costs about KES 2 per conversion at a 2% late rate. It becomes unaffordable only if late withdrawals pass about 20%.
-
-**Pricing change this implies:** keep 1% to convert, but say "no DAMP fee on top-ups or withdrawals; M-Pesa's own charge applies", rather than "free". The first round trip and the launch $100 stay free as true, time-boxed promotions.
+- **The margin:** KES 77.25 revenue per active customer-month (merchant fees 45, optional conversion 32.25) leaves **KES 58.80 (76%)**. Break-even is about **51,000 active customers** (1,701/day). The margin at plan (60,000) is **+11%**.
+- **The line to watch: merchant payments per customer.** They are the biggest revenue line, and the business only works if customers actually pay shops through DAMP.
+  - With no conversions at all (pure payments), break-even rises to about **113,000 customers** (3,767/day) and the margin at plan is -52%. Conversion is optional for the customer but still material to the P&L.
+  - Merchant fee at 0.3% instead of 0.5%: break-even about **73,500 customers**, margin at plan -16%.
+  - Half the planned volume: margin -53%.
+- **Cash:** year 1 operations lose **about KES 25.4M**, and **about KES 35.9M** is needed before payback. That excludes regulatory capital, which is unknown. Competitors-v2 reports KES 300M capital for **stablecoin issuers** under the 2026 VASP regulations, so issuing USD-X under DAMP's own licence may be out of reach. Using a licensed third-party stablecoin (USDT/USDC) or a partner issuer avoids that line.
+- **Three ways to improve:**
+  1. Keep merchant fees at 0.5% (0.3% costs about 22,500 extra break-even customers).
+  2. Grow merchant payments per customer. Each extra KES 1,500 shop payment a month adds KES 7.50 per customer, by arithmetic on the inputs.
+  3. Earn on the float (reserve yield), which isn't modelled because the rate and licence rules are unknown.
+- **Board money conditions:** "disclosed runway and budget" is **not met** (founder action). Pricing is now on the payment, as the v2 board recommended.
 
 ---
 
-## Unit economics: DAMP Get-It-Back Dollar Account (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)
+## Unit economics: DAMP v2: pay with what you hold (all figures KES; ESTIMATES unless cfo-sources.md says otherwise)
 
 Every number below comes from the input file. Nothing is looked up or guessed.
 
-### One conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)
+### One active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months
 
-| line | per conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) |
+| line | per active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months |
 | --- | ---: |
-| Price | $64.50 |
-| FX hedging / liquidity cost ~0.2% (estimate) | -$13.00 |
-| Withdrawal promise payouts: KES 100 x 2% late (estimate) | -$2.00 |
-| **Contribution** (what each conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost) leaves to pay the fixed costs) | **$49.50** (77%) |
+| Price | $77.25 |
+| FX hedging on conversions ~0.2% of converted (estimate) | -$6.45 |
+| Withdrawal promise payouts (estimate) | -$2.00 |
+| Per-customer KYC/SMS/support amortised (estimate) | -$10.00 |
+| **Contribution** (what each active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-months leaves to pay the fixed costs) | **$58.80** (76%) |
 
 ### The margin that matters
 
 Fixed costs: $3,000,000 a month (Team: 4 engineers, 1 compliance officer, 2 support (estimate) $2,500,000, Cloud, KYC vendor minimums, SMS (estimate) $250,000, Monthly reserve attestation + legal retainer (estimate) $250,000).
 
-- **Break-even: 2,021 conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)s a day.** Below that you lose money every month.
-- **Profit margin at your plan** (3,000 a day): **25%** of every sale, after every cost.
-- Capacity: 100000 a day.
+- **Break-even: 1,701 active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-monthss a day.** Below that you lose money every month.
+- **Profit margin at your plan** (2,000 a day): **11%** of every sale, after every cost.
+- Capacity: 1000000 a day.
 
 ### Year 1, month by month
 
-| month | conversion (avg USD 50 = KES 6,450; M-Pesa top-up and withdrawal charges passed through at cost)s a day | revenue | profit | cumulative (after $10,000,000 startup) |
+| month | active customer-month (6 merchant payments avg KES 1,500, 4 P2P sends, 0.5 conversions of KES 6,450); volume is active customers / 30 so the monthly table counts customer-monthss a day | revenue | profit | cumulative (after $10,000,000 startup) |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 30 | $58,050 | -$2,955,450 | -$12,955,450 |
-| 2 | 80 | $154,800 | -$2,881,200 | -$15,836,650 |
-| 3 | 150 | $290,250 | -$2,777,250 | -$18,613,900 |
-| 4 | 250 | $483,750 | -$2,628,750 | -$21,242,650 |
-| 5 | 400 | $774,000 | -$2,406,000 | -$23,648,650 |
-| 6 | 600 | $1,161,000 | -$2,109,000 | -$25,757,650 |
-| 7 | 850 | $1,644,750 | -$1,737,750 | -$27,495,400 |
-| 8 | 1,100 | $2,128,500 | -$1,366,500 | -$28,861,900 |
-| 9 | 1,400 | $2,709,000 | -$921,000 | -$29,782,900 |
-| 10 | 1,800 | $3,483,000 | -$327,000 | -$30,109,900 |
-| 11 | 2,300 | $4,450,500 | $415,500 | -$29,694,400 |
-| 12 | 3,000 | $5,805,000 | $1,455,000 | -$28,239,400 |
+| 1 | 10 | $23,175 | -$2,982,360 | -$12,982,360 |
+| 2 | 27 | $61,808 | -$2,952,954 | -$15,935,314 |
+| 3 | 50 | $115,875 | -$2,911,800 | -$18,847,114 |
+| 4 | 83 | $193,117 | -$2,853,006 | -$21,700,120 |
+| 5 | 133 | $308,992 | -$2,764,806 | -$24,464,926 |
+| 6 | 200 | $463,500 | -$2,647,200 | -$27,112,126 |
+| 7 | 300 | $695,250 | -$2,470,800 | -$29,582,926 |
+| 8 | 433 | $1,004,242 | -$2,235,606 | -$31,818,532 |
+| 9 | 600 | $1,390,500 | -$1,941,600 | -$33,760,132 |
+| 10 | 867 | $2,008,508 | -$1,471,194 | -$35,231,326 |
+| 11 | 1,333 | $3,089,992 | -$648,006 | -$35,879,332 |
+| 12 | 2,000 | $4,635,000 | $528,000 | -$35,351,332 |
 
-- **Year 1 operating profit: -$18,239,400** on $23,142,600 of revenue.
-- After the $10,000,000 startup spend: -$28,239,400.
+- **Year 1 operating profit: -$25,351,332** on $13,989,960 of revenue.
+- After the $10,000,000 startup spend: -$35,351,332.
 - Startup money earned back: not within year 1.
-- Cash you need before it pays for itself: **$30,109,900**.
+- Cash you need before it pays for itself: **$35,879,332**.
 
 ### What if
 
 | scenario | margin at plan | break-even a day | year 1 profit |
 | --- | ---: | ---: | ---: |
-| Base plan | 25% | 2,021 | -$18,239,400 |
-| Price -10% | 17% | 2,323 | -$20,553,660 |
-| Volume -20% | 12% | 2,021 | -$21,791,520 |
-| Unit costs +15% | 22% | 2,117 | -$19,046,700 |
+| Base plan | 11% | 1,701 | -$25,351,332 |
+| Price -10% | 2% | 1,958 | -$26,750,328 |
+| Volume -20% | -5% | 1,701 | -$27,481,065 |
+| Unit costs +15% | 8% | 1,785 | -$25,852,525 |
 
 ### Red flags
 
-- Year 1 loses money on operations (-$18,239,400).
+- Year 1 loses money on operations (-$25,351,332).
 - The startup spend is not earned back within year 1.
 
 ## Marketing
+
+> v2 (2026-12-09): the premise changed to paying directly in KES, USD or crypto. Positioning, channels and hooks below replace v1's where they differ. v1 is in [v1/marketing.md](v1/marketing.md).
+
+### Positioning v2
+
+1. **(Recommended, two doors)**
+   - **Mass market:** For Kenyans who send money every week, DAMP sends to anyone on DAMP free, in shillings or dollars, and pays shops and bills from the same balance, unlike M-Pesa's send charges.
+   - **Holders:** For Kenyans who already hold dollars or USDT, DAMP lets you spend them at shops and bills without cashing out first, and shops keep what you pay.
+   - *Evidence:* v3 P011 ("sending money cost clearly less than M-Pesa"). The v2 buyer (P018) held USDT. P006 and P015 reject a crypto-first pitch.
+2. Single message "pay with crypto anywhere". *Rejected:* "crypto" loses the mass market (v3), and merchant coverage starts tiny.
+
+### Channels v2 (add to v1's three)
+
+| channel | why | cost | worked if |
+|---|---|---|---|
+| **Founding-merchant field sales in one area** (e.g. one Nairobi neighbourhood market) | the two-sided start needs density, so shops come first | 2 field agents (estimate) | 50 merchants live and 30% of their customers paying via DAMP by week 8 |
+| **Merchant-led referral:** the shop offers "pay with DAMP" at the till | the shop vouches, which answers "someone I know" | free sends + founding 0% | 20% of new customers from merchant QR |
+
+### Hooks v2
+
+1. "Send to anyone on DAMP. Free."
+2. "Pay the shop in dollars. They keep dollars."
+3. "Spend your USDT at the shop. No P2P."
+4. "Shillings, dollars, crypto. One balance. Pay with any."
+5. "No conversion unless you want one."
+
+---
+
+## Marketing: DAMP
 
 Evidence: [panel v2](panel/results.md), [offer](offer.md), [competitors](competitors.md), [pricing](pricing.md), [cfo](cfo.md). Panel quotes below are research, never ad copy.
 
@@ -508,12 +510,13 @@ Alternatives, only if the trademark check fails: **Rudi** (Swahili "return", whi
 
 ### Promise, tagline, voice
 
-- **Promise:** *Your money always comes back to M-Pesa.*
-- **Taglines:** "Dollars you can always get back." · "Watch it come back." · "Licensed. Reserved. Returnable."
+- **Promise (v2):** *Pay with what you hold.* Shillings, dollars or crypto, straight to people, shops and bills. *(v1 was "Your money always comes back to M-Pesa". That line stays as the withdrawal promise.)*
+- **Taglines (v2):** "Pay with what you hold." · "Send free. Pay anywhere on DAMP." · "Your dollars, spent here."
+- **Taglines (v1):** "Dollars you can always get back." · "Watch it come back." · "Licensed. Reserved. Returnable."
 - **Voice:**
   - **Plain.** Do: "1% to convert." Don't: "competitive FX pricing".
   - **Accountable.** Do: "If it's late, we pay you." Don't: "we strive to process promptly".
-  - **Kenyan.** Do: shillings, M-Pesa, chama. Don't: "fiat on-ramp", "stablecoin", "USD-X".
+  - **Kenyan.** Do: shillings, M-Pesa, chama. Don't: "fiat on-ramp", "stablecoin", "USD-X". **v2:** don't lead with "crypto" to the mass market (v3 panel); say "dollars". Show crypto to people who opt in.
 - **Before → after** (from pitch v1): "your money is held in US dollars, backed one-to-one by reserves we publish every month" → "We hold your dollars at a licensed Kenyan bank. Check the balance any day."
 
 ### The look (keep the existing system)
@@ -590,6 +593,10 @@ Already built: ledger, Ops Console (KYC, compliance, reconciliation, treasury, s
 - **Lending, insurance, investments:** separate regimes (CBK digital credit provider, IRA, CMA). **All stay switched off** until each is licensed.
 - **Insurance for the business:** cyber and crime/fidelity cover (quote).
 
+### 6b. v2 licensing note (pay with crypto)
+
+Paying in crypto means DAMP provides wallets and processes payments in virtual assets. Under the VASP Act 2025 and the VASP Regulations 2026 (gazetted 22 July 2026), those are licensed activities under the CBK. Crypto isn't legal tender, but no ban on merchants accepting it was found ([competitors-v2.md](competitors-v2.md)). Stablecoin issuers reportedly need KES 300M capital, which is why launch should use a licensed third-party stablecoin rather than issuing USD-X. Confirm all of this with counsel; this is not legal advice.
+
 ### 7. Risk register
 
 | risk | likelihood | impact | plan |
@@ -604,8 +611,38 @@ Already built: ledger, Ops Console (KYC, compliance, reconciliation, treasury, s
 | A key engineer leaves | medium | slows fixes | runbooks, on-call rota |
 | Bad viral review | medium | trust | public incident note within 24 hours, honest numbers |
 | Regulator rules USD balances out | low–medium | product change | KES-only fallback; USD stays on the roadmap |
+| VASP licence for crypto custody delayed | high | crypto payments can't launch | launch KES + USD first with the `crypto` flag off; turn it on when licensed |
+| Merchants won't keep foreign currency | medium | the merchant-side gap disappears | merchant pilot test before building more; fall back to free sending + bills |
 
 ## Launch plan
+
+> v2 (2026-12-09): the premise is pay-with-what-you-hold, so launch needs both sides. Everything in v1 below still applies (licence-first, waitlist test, countdown, run sheet). These changes come first. v1 is in [v1/launch.md](v1/launch.md).
+
+### Test before you spend (v2)
+
+1. **Waitlist test (unchanged):** 500 sign-ups in 4 weeks. Now A/B the two doors (free sending vs spend-your-dollars) and record which door converts.
+2. **Merchant pilot (new, no licence needed for the conversations):** walk one market area and ask 100 merchants: would you accept DAMP payments in KES, USD or stablecoin and keep what you receive, at 0% for 6 months, then 0.5%?
+   - **Success line, written now:** ≥ 30 commit in writing, and ≥ 10 say they would keep USD/stablecoin rather than convert.
+   - If fewer than 10 want to keep foreign currency, the "merchants keep what they receive" gap isn't real; fall back to free sending plus bills.
+
+### Countdown changes
+
+| when | task | owner |
+|---|---|---|
+| Now → W+4 | Merchant pilot conversations (100) in one area | founder + 1 field agent |
+| W+2 → W+8 | **CRITICAL:** licence route must cover e-money (KES/USD) **and** the VASP side for crypto custody; decide third-party stablecoin vs USD-X issuance (KES 300M issuer capital reported) | counsel |
+| L-4 weeks | Closed beta = 50 waitlist customers **and** the committed merchants in the same area, so both sides exist on day one | all |
+
+### First 30 days (added)
+
+| number | target | trigger |
+|---|---|---|
+| Merchant payments per active customer per month | ≥ 6 (cfo.md assumption) | < 3: the payments thesis is weak; lean on free sending + bills |
+| Share of merchant receipts kept in USD/stablecoin | measure | ~0%: drop the multi-currency merchant pitch |
+
+---
+
+## Launch: DAMP
 
 The target date depends on the CBK licence, which has no date. The countdown is therefore relative: **L = the week after authorisation.** Nothing takes customer money before L.
 

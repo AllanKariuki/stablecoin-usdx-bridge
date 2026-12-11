@@ -13,7 +13,7 @@ import { Merchant } from '../src/merchants/merchants.repository';
 
 const merchant = (over: Partial<Merchant> = {}): Merchant => ({
   id: 'mer_1', partyId: 'party_co', name: 'Acme', category: 'SHOPPING', description: '', currency: 'USD',
-  settlementKind: 'WALLET', settlementWalletId: 'wal_acme', bankId: null, accountRef: null,
+  settlementKind: 'WALLET', settlementWalletId: 'wal_acme', acceptedCurrencies: [{ currency: 'USD', settlementWalletId: 'wal_acme' }], bankId: null, accountRef: null,
   referenceLabel: 'Order number', referencePattern: '^\\d{4}$', status: 'APPROVED', reviewNote: '', createdAt: new Date(), ...over,
 });
 

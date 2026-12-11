@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "It is not even open yet and I see no Play Store reviews to read, so I have nothing to judge it by. My pay is gone by the 15th, I am not parking money in an app I cannot check yet.",
-  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa? A 30-minute promise is just words until I read what real users say.",
-  "would_change_my_mind": "The CBK licence granted, plus a good Play Store rating with real reviews from people who withdrew to M-Pesa, and a free KES 100 round trip that works for me first.",
-  "price_too_cheap": 0.2,
+  "reason": "I like that it's free to pay and M-Pesa charges are the only cost, but my salary is gone by the 15th and I have no dollars or crypto to hold. I'd join the waitlist at most, and wait for the Play Store reviews before putting real money in.",
+  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa? The 30-minute promise is nice, but I want to read what real users say after the licence is granted.",
+  "would_change_my_mind": "Licence granted, plus a few months of good Play Store ratings and reviews from people who withdrew to M-Pesa without trouble.",
+  "price_too_cheap": 0.1,
   "price_cheap": 0.5,
-  "price_expensive": 1.5,
-  "price_too_expensive": 3
+  "price_expensive": 2,
+  "price_too_expensive": 4
 }

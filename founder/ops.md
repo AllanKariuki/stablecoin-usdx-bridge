@@ -57,6 +57,10 @@ Already built: ledger, Ops Console (KYC, compliance, reconciliation, treasury, s
 - **Lending, insurance, investments:** separate regimes (CBK digital credit provider, IRA, CMA). **All stay switched off** until each is licensed.
 - **Insurance for the business:** cyber and crime/fidelity cover (quote).
 
+## 6b. v2 licensing note (pay with crypto)
+
+Paying in crypto means DAMP provides wallets and processes payments in virtual assets. Under the VASP Act 2025 and the VASP Regulations 2026 (gazetted 22 July 2026), those are licensed activities under the CBK. Crypto isn't legal tender, but no ban on merchants accepting it was found ([competitors-v2.md](competitors-v2.md)). Stablecoin issuers reportedly need KES 300M capital, which is why launch should use a licensed third-party stablecoin rather than issuing USD-X. Confirm all of this with counsel; this is not legal advice.
+
 ## 7. Risk register
 
 | risk | likelihood | impact | plan |
@@ -71,3 +75,5 @@ Already built: ledger, Ops Console (KYC, compliance, reconciliation, treasury, s
 | A key engineer leaves | medium | slows fixes | runbooks, on-call rota |
 | Bad viral review | medium | trust | public incident note within 24 hours, honest numbers |
 | Regulator rules USD balances out | low–medium | product change | KES-only fallback; USD stays on the roadmap |
+| VASP licence for crypto custody delayed | high | crypto payments can't launch | launch KES + USD first with the `crypto` flag off; turn it on when licensed |
+| Merchants won't keep foreign currency | medium | the merchant-side gap disappears | merchant pilot test before building more; fall back to free sending + bills |

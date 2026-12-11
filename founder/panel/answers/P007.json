@@ -3,11 +3,11 @@
   "buys": false,
   "purchases_first_month": 0,
   "reason_code": "trust",
-  "reason": "I have seen someone lose money on a crypto app and I do not put my hustle money in anything I cannot see licensed. It says it opens only after the CBK licence, so today there is nothing for me to use anyway.",
-  "objection": "Is it really licensed by the Central Bank of Kenya? Promises and a public page are easy to write, and the people who lost money also had nice words. If my money gets stuck, who do I run to?",
-  "would_change_my_mind": "Seeing the actual CBK licence and then someone I know (a neighbour or a chama member) withdrawing to M-Pesa successfully, after I try the free KES 100 round trip myself.",
-  "price_too_cheap": 0.2,
+  "reason": "I know someone who lost money on a crypto app, so I do not put my shillings on anything I cannot see licensed. It is not even open yet, so there is nothing for me to buy this month.",
+  "objection": "Crypto and dollars in one app is exactly what burned my neighbour. Show me the Central Bank licence first, then I will watch other people withdraw for a few months.",
+  "would_change_my_mind": "The CBK licence actually granted, plus people I know telling me they withdrew to M-Pesa without any trouble.",
+  "price_too_cheap": 0.1,
   "price_cheap": 0.5,
-  "price_expensive": 1.5,
-  "price_too_expensive": 3
+  "price_expensive": 2,
+  "price_too_expensive": 4
 }

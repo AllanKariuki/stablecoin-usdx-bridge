@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I trust my chama more than an app, and my money is gone by the 15th so there is little left to keep in dollars. Even 1% each way eats my small savings, and it is not open yet.",
+  "objection": "The conversion fee eats my small savings, and I do not know these people or if my money is safe until I see it work.",
+  "would_change_my_mind": "Seeing my chama or people I know use it for a few months and get their money back fast, with the fee waived for small amounts.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

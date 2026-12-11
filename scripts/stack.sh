@@ -404,6 +404,7 @@ service_env() {
 		echo "KYC_URL=http://localhost:13007"
 		echo "KYC_MIN_TIER_FIAT=TIER_1"
 		echo "IDENTITY_URL=http://localhost:13001"
+		echo "PRICING_URL=http://localhost:13009"
 		echo "NOTIFICATIONS_URL=http://localhost:13000"
 		echo "AUDIT_TRAIL_URL=$AUDIT_TRAIL_URL"
 		echo "AUDIT_TRAIL_TOKEN=$AUDIT_TRAIL_TOKEN"

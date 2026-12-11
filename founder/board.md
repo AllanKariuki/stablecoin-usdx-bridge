@@ -1,34 +1,34 @@
-# Board: DAMP / USD-X
+# Board v2: DAMP, pay directly in KES, USD or crypto
 
-**Vote: 2 fund if, 1 pass.** Average score: **3.0 / 10** (Offers 3, Monopoly 3, Product 3).
+**Vote: 2 fund if, 1 pass.** Average score **3.3 / 10** (Offers 3, Monopoly 3, Product 4). v1 was 2 fund if, 1 pass, average 3.0 ([v1](v1/board.md)).
 
-Memos: [offers](board/offers.md), [monopoly](board/monopoly.md), [product](board/product.md).
+Memos: [offers](board/offers.md), [monopoly](board/monopoly.md), [product](board/product.md). The v1 memos are in [board/v1](board/v1/).
+
+**What changed:** the founder corrected the premise. Paying directly in whichever currency you hold is the core, and conversion is optional. Monopoly moved from PASS to FUND IF (merchant acceptance could be a network effect). Offers moved from FUND IF to PASS (buyers' belief that it will work is still near zero, and the new offer is two-sided and unproven). Product went up a point.
 
 ## Risks more than one member raised
 
-1. **No focus; a feature list instead of one offer** (all three). Wallets, six currencies, crypto, a stablecoin, bills, trading, budgets, loans, insurance and investments, all aimed at "all mass-market Kenyans". Nobody can say what it is for in one sentence. Each feature also meets an entrenched incumbent.
-2. **Unlicensed in a market where trust is the product** (all three). Holding customer money, issuing a stablecoin, lending, insurance and investments are each regulated, and none is licensed. Monopoly adds that the licence protects incumbents more than it protects DAMP until DAMP holds one.
-3. **Competes with M-Pesa while depending on it, at zero price** (all three). Every fee is 0, so the only visible edge is "cheaper", which a larger rival can match. Distribution is undefined.
-4. **Never run live** (Offers, Product). There is no proof a real person can sign up, pass KYC, deposit from M-Pesa and make a first payment.
+1. **Trust and the licence** (all three). 19 of 20 simulated buyers cited it. No licence means no honest route to buyers, and custody of crypto adds the VASP regime on top.
+2. **A two-sided cold start on an unverified premise** (all three). Merchants won't accept USD or crypto without payers, and payers gain nothing without merchants. Nobody has shown that a Kenyan merchant wants to *keep* USD or crypto.
+3. **No focus** (Monopoly, Product). Ten features is a bank, not a product.
+4. **Weak money among mass-market buyers** (Offers, Product). Low earners have no surplus. The dollar and crypto holders are a smaller group already served in part by Grey, Binance P2P and Yellow Card.
 
 ## Where they disagree
 
-- **Monopoly passes and the other two fund with conditions.** Monopoly doubts that a narrowed product has any secret that M-Pesa or a bank can't copy in six months. Offers and Product think the pay-anyone-in-any-currency moment is a real, explainable edge if it is cut down to one buyer.
-- **Product credits the engineering** (one ledger, maker-checker, reconciliation, audit) as genuine craft. **Monopoly calls it effort, not a 10x advantage** a customer can feel.
+- **Offers passes and Monopoly funds on the same fact.** Offers sees two-sided acceptance as a reason no one moves first. Monopoly sees it as the one thing that could compound into a moat if a single area is won first.
+- **Product credits the trust surface** (attestations, withdrawal status, support) as fixable by design. **Offers says features don't fix a belief problem; only a licence and proof do.**
 
-## Conditions (merged checklist for the rest of the pack)
+## Conditions (merged checklist)
 
-- [ ] **One buyer, one outcome, one sentence**, with no "and". Cut or defer everything the first release doesn't need. *(offer, consumer)*
-- [ ] **A narrow first segment** the company can dominate, with a named acquisition channel and a cost per customer. *(competitors, consumer, marketing)*
-- [ ] **A measured edge on real users** (the 10x claim) for that one product. *(consumer, launch)*
-- [ ] **A licensing path**: a named regulator route and timeline for the first activity, before any customer money moves. *(ops)*
-- [ ] **Non-zero pricing** with unit economics (FX spread and fees), tested on users, not only modelled. *(pricing, cfo)*
-- [ ] **Buyer proof before more building**: a waitlist or pre-sale at a real price, with a number against it. *(launch)*
-- [ ] **A live closed beta** reporting where people stall between sign-up and first payment. *(launch)*
-- [ ] **The M-Pesa deposit and withdrawal path proven end to end**, with defined failure handling. *(ops, launch)*
-- [ ] **An honest guarantee** the CFO can afford, tied to the reserves and attestations. *(offer, cfo)*
-- [ ] **An answer to "why USD-X and not an existing dollar stablecoin"** for a mass-market user. *(competitors, offer)*
+- [ ] **One wedge:** spend held dollars or crypto at a small set of real merchants in one area, plus pay people. Everything else stays behind the feature switches. *(offer, marketing, launch)*
+- [ ] **A regulatory route before real money:** a licence application filed or a licensed partner holding funds, covering KES/USD e-money and crypto custody. *(ops)*
+- [ ] **Real merchant evidence:** merchants who commit to accept, and keep, USD or crypto, and what share of their sales that is. *(launch: merchant pilot)*
+- [ ] **Real buyer evidence:** a pre-sale or waitlist with a price, and a known cost per first customer. *(launch, marketing)*
+- [ ] **The full money loop run live** with a tiny cohort, with failures recorded. *(launch)*
+- [ ] **A visible trust surface:** attestations, withdrawal status and human support in the first screens. *(built in #73/#75)*
+- [ ] **A guarantee on withdrawals.** *(built in #75)*
+- [ ] **Disclosed runway and budget.** *(cfo; founder action)*
 
 ## The strongest version the board can see
 
-This differs from the pitch. It is not a do-everything super-app. It is **a dollar account for everyday Kenyans: "Save in dollars, spend in shillings."** You top up from M-Pesa, hold USD (shown as USD-X, with reserves published), pay or cash out in KES to M-Pesa at a quoted rate, and get paid by anyone in any currency. That uses the one thing all three members credited (the atomic pay-in-any-currency moment and the reserved dollar). It addresses a pain mass-market Kenyans can feel (shilling depreciation, no easy way to hold dollars) and needs one licence path to start, not five. Crypto trading, loans, insurance and investments stay built but switched off. They come back one at a time, each with its own licence, once the dollar account is loved. The Monopoly lens's challenge still stands and must be answered by the consumer panel and competitor map: what stops M-Pesa or a bank from offering the same dollar wallet?
+Not "a bank for everyone", and not the v1 dollar savings account. It is **"spend your dollars and crypto in Kenya without cashing out"**, aimed first at people who already hold USD or USDT (Binance P2P users, freelancers, people receiving money from abroad), paying a **small, recruited set of merchants and billers in one area** who are happy to receive in KES, USD or crypto. Every payment shows what the payee receives. Conversion stays one tap away for people who want it. DAMP earns on the payment, not the conversion. The licence route and a real merchant pilot decide whether this exists at all.

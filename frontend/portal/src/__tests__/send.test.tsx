@@ -157,6 +157,34 @@ describe('SendMoneyPage', () => {
     expect(fx.quote).not.toHaveBeenCalled();
   });
 
+  it('pays a person directly in the chosen wallet\'s currency: no quote, and they receive that currency', async () => {
+    ledger.wallets.mockResolvedValue([usd, eur]);
+    payments.beneficiaries.mockResolvedValue([alice]);
+
+    renderSignedIn(<SendMoneyPage />, ['customer'], '/send');
+
+    await userEvent.click(await screen.findByRole('button', { name: /Alice/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    // Nothing is selected for the payer, and the amount waits for a wallet to name its currency.
+    expect(await screen.findByLabelText('Amount')).toBeDisabled();
+    await userEvent.click(await screen.findByRole('radio', { name: /Savings/ }));
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '100' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(screen.getByText('They receive')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Send now' }));
+
+    await waitFor(() => expect(payments.createIntent).toHaveBeenCalledTimes(1));
+    expect(payments.createIntent.mock.calls[0][0]).toEqual({
+      direction: 'TRANSFER',
+      amount: '100',
+      currency: 'EUR',
+      beneficiaryId: 'b-alice',
+      sourceWalletId: 'w-eur',
+    });
+    expect(fx.quote).not.toHaveBeenCalled();
+  });
+
   it('cross-currency requests a TO-side quote and sends quoteId + sourceAmount', async () => {
     ledger.wallets.mockResolvedValue([usd, eur]);
     payments.beneficiaries.mockResolvedValue([alice]);
@@ -167,7 +195,10 @@ describe('SendMoneyPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Alice/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
-    fireEvent.change(await screen.findByLabelText('Amount'), { target: { value: '100' } });
+    // Converting is a separate, explicit choice: they receive the currency named here.
+    await userEvent.click(await screen.findByRole('button', { name: /Convert and pay \(1%\)/ }));
+    fireEvent.change(await screen.findByLabelText('Amount they receive'), { target: { value: '100' } });
+    expect(fx.quote).not.toHaveBeenCalled();
     await userEvent.click(await screen.findByRole('radio', { name: /Savings/ }));
 
     // The TO-side quote debounces in, then the review unlocks.
@@ -187,6 +218,7 @@ describe('SendMoneyPage', () => {
       currency: 'USD',
       beneficiaryId: 'b-alice',
       sourceWalletId: 'w-eur',
+      convertTo: 'USD',
       quoteId: 'q-to-1',
       sourceAmount: '108.00',
     });
@@ -224,8 +256,8 @@ describe('SendMoneyPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Alice/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
-    fireEvent.change(await screen.findByLabelText('Amount'), { target: { value: '100' } });
-    await userEvent.click(await screen.findByRole('radio', { name: 'USD-X' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Convert and pay \(1%\)/ }));
+    fireEvent.change(await screen.findByLabelText('Amount they receive'), { target: { value: '100' } });
     await userEvent.click(await screen.findByRole('radio', { name: /Stack/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Review' }));
     await userEvent.click(screen.getByRole('button', { name: 'Send now' }));

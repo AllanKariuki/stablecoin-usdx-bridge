@@ -82,6 +82,8 @@ function harness() {
     { kick: jest.fn() } as never,
     config,
     {} as never,
+    {} as never,
+    {} as never,
   );
   return { controller, repo, createCalls, settlement, intentsRepo };
 }

@@ -1,24 +1,26 @@
-# Summary
+# Summary v2
 
-**What it is:** DAMP is a CBK-licensed dollar account for Kenyans who already buy or earn dollars (USDT on Binance P2P, freelancers, people receiving money from abroad). You top up from M-Pesa, hold US dollars at a licensed bank, and get your money back to M-Pesa in minutes, guaranteed.
+**What it is:** DAMP is one account for shillings, dollars and crypto. You pay people, shops and bills directly from whichever you hold, with no cashing out first. Conversion is optional. Sending to anyone on DAMP is free, and shops keep what they're paid.
 
 **Verdict: Not yet.**
-- Each conversion earns **KES 49.50 (77%)** before fixed costs.
-- Break-even is **2,021 conversions a day**.
-- Year 1 has an operating **loss of about KES 18.2M**, and about KES 30.1M is needed before it pays for itself.
-- Only **1 of 20** simulated buyers buys (5%).
+- Each active customer-month contributes **KES 58.80 (76%)**: merchant fees KES 45 plus optional conversion KES 32.25, minus variable costs.
+- Break-even is about **51,000 active customers**.
+- Year 1 runs at an operating **loss of about KES 25.4M**, and about KES 35.9M is needed before payback, excluding regulatory capital.
+- **0 of 20** simulated buyers buy.
 
-Every cost is an estimate, and the panel is simulated buyers. Real quotes and real customers decide this. Not financial, legal or tax advice.
+Every cost is an estimate, and the panel is simulated buyers. Not financial, legal or tax advice. The v1 review ("dollar account") is in [v1/](v1/summary.md).
 
 **What has to change:**
-1. **Win trust the only honest way:** get the licence before taking money (`/founder-ops` route), then prove withdrawals with a closed beta (`/founder-launch`).
-2. **Narrow the customer:** the mass market said "why dollars, I'm broke by the 15th". The one buyer already uses Binance P2P. Lead with dollar holders (`/founder-marketing`, positioning 1).
-3. **Fix the economics:** pass M-Pesa charges through (done), and find out whether reserve yield can be earned and shared (`/founder-cfo` with real bank terms).
+1. **Prove both sides with real people, not a model** (`/founder-launch`): a merchant pilot (≥ 30 of 100 merchants commit, ≥ 10 want to keep USD or stablecoin) and the waitlist A/B (free sending vs spend-your-dollars).
+2. **Get the licence route right** (`/founder-ops`): e-money for KES and USD plus VASP for crypto custody. Use a licensed third-party stablecoin rather than issuing USD-X (KES 300M issuer capital reported).
+3. **Lead with free sending and dollars; let crypto be opt-in** (`/founder-marketing`, `/founder-brand`).
 
-**Board vs panel:** both said trust and focus. The board's "dollar account" wedge survived. The panel added that need is weak outside dollar holders, and the competitor map added that Grey already offers the same thing, so DAMP has to win on licence and withdrawal trust.
+**Board vs panel:**
+- **Board:** 2 fund-if, 1 pass. Monopoly now funds on merchant acceptance as a possible network effect. Offers passes on the same two-sided risk.
+- **Panel:** the licence wall dominates. The one new lever is free sending ("sending money cost clearly less than M-Pesa").
 
-**Biggest risk:** the licence (timing and capital are unknown). Mitigation: nothing goes live before it, and the waitlist runs in parallel.
+**Biggest risk:** the licence (VASP and e-money), then a cold start with no merchants. Mitigation: licence-first, and pilot merchants in one area before launch.
 
-**To start:** fintech counsel on the licence route, the regulatory capital figure, and a waitlist page (success line: 500 sign-ups in 4 weeks).
+**To start:** counsel on the licence route and capital; 100 merchant conversations; the waitlist A/B.
 
-**This week:** put the waitlist page and the empty public reserves page live, and book a fintech lawyer to confirm the licence route and capital.
+**This week:** walk one market and hold the first 20 merchant conversations, using the script in launch.md. Book counsel.
