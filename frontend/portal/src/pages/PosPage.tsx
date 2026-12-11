@@ -5,6 +5,7 @@ import { merchantsApi, type Charge, type Merchant } from '@damp/web-shared/api/m
 import { formatDateTime, useAsync } from '@damp/web-shared/lib';
 import { AmountInput, Button, Callout, Card, DataTable, Field, Input, LinkButton, MoneyText, PageHeader, Select, StatusBadge, Tabs } from '@damp/web-shared/ui';
 import QrCode from '../components/QrCode';
+import ReceiptFee from '../components/ReceiptFee';
 import { newNdefReader, nfcSupported } from '../lib/payCode';
 
 type Tab = 'charge' | 'static' | 'recent';
@@ -201,6 +202,7 @@ function RecentTab({ merchant }: { merchant: Merchant }) {
           { key: 'for', header: 'For', hideOnMobile: true, render: (c) => <span className="text-muted">{c.description || '—'}</span> },
           { key: 'when', header: 'Created', hideOnMobile: true, render: (c) => <span className="text-muted">{formatDateTime(c.createdAt)}</span> },
           { key: 'status', header: 'Status', render: (c) => <StatusBadge status={c.status} /> },
+          { key: 'fee', header: 'Fee', hideOnMobile: true, render: (c) => (c.receipt ? <ReceiptFee receipt={c.receipt} /> : <span className="text-muted">—</span>) },
           { key: 'amount', header: 'Amount', align: 'right', render: (c) => <MoneyText money={c.amount} /> },
         ]}
       />

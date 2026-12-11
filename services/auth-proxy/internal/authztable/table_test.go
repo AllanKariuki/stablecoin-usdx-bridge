@@ -255,3 +255,27 @@ func TestMatch_PayDirectRoutes(t *testing.T) {
 		}
 	}
 }
+
+// A merchant's tier is a staff decision (it sets what the company pays), and
+// the received-payments list is the owning company's.
+func TestMatch_MerchantFeeRoutes(t *testing.T) {
+	cases := []struct {
+		method, path string
+		permission   authz.Permission
+	}{
+		{"POST", "/merchants/mer_1/tier", authz.PermissionMerchantsReview},
+		{"GET", "/merchants/payments-received", authz.PermissionMerchantsApply},
+	}
+	for _, c := range cases {
+		rule, found := authztable.Default.Match(c.method, c.path)
+		if !found {
+			t.Fatalf("expected a rule for %s %s", c.method, c.path)
+		}
+		if !rule.Allows([]authz.Permission{c.permission}) {
+			t.Errorf("%s %s should be allowed by %s", c.method, c.path, c.permission)
+		}
+		if rule.Allows([]authz.Permission{authz.PermissionPaymentsReadOwn}) {
+			t.Errorf("%s %s must not be allowed by payments:read:own", c.method, c.path)
+		}
+	}
+}

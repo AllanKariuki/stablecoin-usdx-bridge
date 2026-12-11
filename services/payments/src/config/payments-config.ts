@@ -172,6 +172,40 @@ export class PaymentsConfig {
   @IsNotEmpty()
   PROMO_FIRST_ROUND_TRIP_MAX_KES = '100';
 
+  // --- The merchant fee (founder/pricing.md): charged on each receipt a WALLET
+  // merchant settles, in the currency received. A receipt up to FREE_UNDER_KES
+  // (at pricing's reference rate) is free; above it the tier's bps apply,
+  // capped at CAP_KES. FOUNDING merchants pay nothing for six months, and
+  // staff can flag at most MERCHANT_FOUNDING_MAX of them. The poller posts
+  // any fee the settlement itself did not.
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  MERCHANT_FEE_STARTER_BPS = 50;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  MERCHANT_FEE_BUSINESS_BPS = 40;
+
+  @IsString()
+  @IsNotEmpty()
+  MERCHANT_FEE_FREE_UNDER_KES = '500';
+
+  @IsString()
+  @IsNotEmpty()
+  MERCHANT_FEE_CAP_KES = '200';
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  MERCHANT_FOUNDING_MAX = 50;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  MERCHANT_FEE_POLL_SECONDS = 60;
+
   // Attempts before an event is marked DEAD. Backoff caps at five minutes, so
   // the default of 100 rides out roughly eight hours of notifications being
   // unreachable.

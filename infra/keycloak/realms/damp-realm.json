@@ -140,6 +140,12 @@
           "clientRole": true
         },
         {
+          "name": "ledger.merchant-fees",
+          "description": "services/payments: the merchant fee (POST/GET /product-movements for MERCHANT_FEE)",
+          "composite": false,
+          "clientRole": true
+        },
+        {
           "name": "ledger.investments",
           "description": "services/pricing: investment product movements (POST/GET /product-movements for INVESTMENT_* products)",
           "composite": false,
@@ -1257,7 +1263,8 @@
           "ledger.holds",
           "ledger.lending",
           "ledger.insurance",
-          "ledger.promotions"
+          "ledger.promotions",
+          "ledger.merchant-fees"
         ]
       },
       {
@@ -1596,7 +1603,8 @@
           "ledger.holds",
           "ledger.lending",
           "ledger.insurance",
-          "ledger.promotions"
+          "ledger.promotions",
+          "ledger.merchant-fees"
         ],
         "kyc": [
           "kyc.tier-read"

@@ -53,8 +53,12 @@ export interface LedgerHold {
 /** The movements POST /product-movements accepts for lending (svc-payments holds ledger.lending). */
 export type LoanMovement = 'LOAN_DISBURSE' | 'LOAN_REPAY_PRINCIPAL' | 'LOAN_REPAY_INTEREST' | 'LOAN_FEE' | 'LOAN_WRITE_OFF';
 
-/** PROMO_CREDIT is the withdrawal promise's credit (svc-payments holds ledger.promotions). */
-export type ProductMovement = LoanMovement | 'PROMO_CREDIT';
+/**
+ * PROMO_CREDIT is the withdrawal promise's credit (svc-payments holds
+ * ledger.promotions); MERCHANT_FEE is the fee a merchant pays on a receipt
+ * (ledger.merchant-fees).
+ */
+export type ProductMovement = LoanMovement | 'PROMO_CREDIT' | 'MERCHANT_FEE';
 
 /** The subset of POST /redemptions' 202 response payments reads. */
 export interface LedgerRedemption {

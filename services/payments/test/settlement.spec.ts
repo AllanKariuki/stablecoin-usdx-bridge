@@ -48,6 +48,9 @@ function intent(over: Partial<PaymentIntent> = {}): PaymentIntent {
     sourceAmount: null,
     conversionRef: '',
     withdrawalFee: null,
+    merchantFee: null,
+    merchantFeeBps: null,
+    merchantFeeFailedReason: null,
     ...over,
   };
 }

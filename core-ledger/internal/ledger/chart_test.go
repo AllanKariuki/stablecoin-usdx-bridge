@@ -75,7 +75,7 @@ func TestChartSeedsTheAccountsTheFlowsAskFor(t *testing.T) {
 		GLHeldFunds("USD"), GLHeldFunds("BTC"), GLHeldFunds(USDXCode),
 		GLLoansReceivable("USD"), GLInsurerReceivable("BTC"), GLInsurerPayable("USD"), GLBrokerClearing(USDXCode),
 		GLLoanInterest("USD"), GLLoanFees("USD"), GLLoanLosses("USD"),
-		GLPromotions("KES"),
+		GLPromotions("KES"), GLMerchantFees("KES"),
 	}
 	for _, code := range required {
 		if _, ok := byCode[code]; !ok {

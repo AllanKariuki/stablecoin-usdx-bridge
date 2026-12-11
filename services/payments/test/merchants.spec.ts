@@ -14,7 +14,7 @@ import { Merchant } from '../src/merchants/merchants.repository';
 const merchant = (over: Partial<Merchant> = {}): Merchant => ({
   id: 'mer_1', partyId: 'party_co', name: 'Acme', category: 'SHOPPING', description: '', currency: 'USD',
   settlementKind: 'WALLET', settlementWalletId: 'wal_acme', acceptedCurrencies: [{ currency: 'USD', settlementWalletId: 'wal_acme' }], bankId: null, accountRef: null,
-  referenceLabel: 'Order number', referencePattern: '^\\d{4}$', status: 'APPROVED', reviewNote: '', createdAt: new Date(), ...over,
+  referenceLabel: 'Order number', referencePattern: '^\\d{4}$', status: 'APPROVED', reviewNote: '', feeTier: 'STARTER', foundingUntil: null, createdAt: new Date(), ...over,
 });
 
 function harness(m: Merchant | null) {
@@ -89,7 +89,7 @@ describe('merchant controller', () => {
     };
     const ledger = { getWallet: jest.fn(async () => over.wallet ?? null) };
     const db = { transaction: jest.fn(async (fn: (q: unknown) => Promise<unknown>) => fn({ query: jest.fn(async () => ({ rows: [] })) })) };
-    return { repo, c: new MerchantsController(repo as never, {} as never, {} as never, {} as never, ledger as never, db as never) };
+    return { repo, c: new MerchantsController(repo as never, {} as never, {} as never, {} as never, ledger as never, db as never, { get: () => undefined } as never) };
   };
   const form = { name: 'Acme', category: 'SHOPPING' as const, settlementWalletId: 'wal_x' };
 

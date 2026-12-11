@@ -79,15 +79,19 @@ const (
 	// rolePromotions is services/payments': PROMO_CREDIT for the withdrawal
 	// promise.
 	rolePromotions = "ledger.promotions"
+	// roleMerchantFees is services/payments': MERCHANT_FEE, the fee a merchant
+	// pays on a receipt.
+	roleMerchantFees = "ledger.merchant-fees"
 )
 
 // productRoleOwners maps each product-movement role to the product owner it
 // may post for.
 var productRoleOwners = map[string]string{
-	roleLending:     ledger.OwnerLending,
-	roleInsurance:   ledger.OwnerInsurance,
-	roleInvestments: ledger.OwnerInvestments,
-	rolePromotions:  ledger.OwnerPromotions,
+	roleLending:      ledger.OwnerLending,
+	roleInsurance:    ledger.OwnerInsurance,
+	roleInvestments:  ledger.OwnerInvestments,
+	rolePromotions:   ledger.OwnerPromotions,
+	roleMerchantFees: ledger.OwnerMerchantFees,
 }
 
 // productOwnersKey is the fiber Locals key holding the product owners the
@@ -248,8 +252,8 @@ var routeTable = authzTable{
 
 	// Product movements (ledger/products.go). Any product role opens the
 	// route; the handler then restricts the caller to its own products.
-	compile("POST", "/product-movements", roleLending, roleInsurance, roleInvestments, rolePromotions),
-	compile("GET", "/product-movements", roleLending, roleInsurance, roleInvestments, rolePromotions),
+	compile("POST", "/product-movements", roleLending, roleInsurance, roleInvestments, rolePromotions, roleMerchantFees),
+	compile("GET", "/product-movements", roleLending, roleInsurance, roleInvestments, rolePromotions, roleMerchantFees),
 
 	// Bridge saga state. Settlement polls the redemption saga a payment
 	// depends on — the USD fiat leg posts only once the burn is final.

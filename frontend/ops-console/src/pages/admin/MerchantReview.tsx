@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Store } from 'lucide-react';
 import { apiErrorMessage } from '@damp/web-shared/api';
-import { merchantsApi, type Merchant, type MerchantStatus } from '@damp/web-shared/api/merchants';
-import { formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
-import { Button, Callout, Card, ConfirmDialog, DataTable, PageHeader, Segmented, StatusBadge } from '@damp/web-shared/ui';
+import { FEE_TIERS, merchantsApi, type FeeTier, type Merchant, type MerchantStatus } from '@damp/web-shared/api/merchants';
+import { formatDate, formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
+import { Button, Callout, Card, ConfirmDialog, DataTable, PageHeader, Segmented, Select, StatusBadge } from '@damp/web-shared/ui';
 import { ListToolbar } from '../../components/ListToolbar';
 import { PAGE_SIZES, useSearch } from '../../list';
 
@@ -12,7 +12,9 @@ type Action = { kind: 'approve' | 'reject' | 'suspend'; merchant: Merchant };
 /** Merchant applications from companies (and the live directory): approve, reject with a note, suspend. */
 export default function MerchantReview() {
   const [status, setStatus] = useState<MerchantStatus>('PENDING');
-  const merchants = useAsync(() => merchantsApi.review(status), [status]);
+  const review = useAsync(() => merchantsApi.review(status), [status]);
+  const merchants = { ...review, data: review.data?.merchants };
+  const places = review.data?.foundingPlaces;
   const search = useSearch(merchants.data, (m) => [m.name, m.category, m.currency]);
   const [action, setAction] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +28,17 @@ export default function MerchantReview() {
       throw new Error(apiErrorMessage(err));
     }
     merchants.reload();
+  };
+
+  // What a company pays on its receipts. Founding places are limited, so the server can refuse (409).
+  const setTier = async (m: Merchant, tier: FeeTier) => {
+    setError(null);
+    try {
+      await merchantsApi.setTier(m.id, tier);
+      review.reload();
+    } catch (err) {
+      setError(apiErrorMessage(err));
+    }
   };
 
   return (
@@ -49,6 +62,11 @@ export default function MerchantReview() {
             ]}
           />
         </ListToolbar>
+        {places && (
+          <p className="px-1 pb-3 text-sm text-muted">
+            {places.used} of {places.max} founding places used
+          </p>
+        )}
         <DataTable
           caption="Merchants"
           rows={search.filtered}
@@ -66,6 +84,26 @@ export default function MerchantReview() {
             { key: 'ccy', header: 'Currency', hideOnMobile: true, render: (m) => m.currency },
             { key: 'applied', header: 'Applied', hideOnMobile: true, render: (m) => <span className="text-[13px] text-muted">{formatDateTime(m.createdAt)}</span> },
             { key: 'status', header: 'Status', render: (m) => <StatusBadge status={m.status} /> },
+            {
+              key: 'tier',
+              header: 'Fee tier',
+              hideOnMobile: true,
+              render: (m) =>
+                m.settlementKind === 'WALLET' && m.feeTier ? (
+                  <div className="flex flex-col gap-1">
+                    <Select aria-label={`Fee tier for ${m.name}`} value={m.feeTier} onChange={(e) => setTier(m, e.target.value as FeeTier)}>
+                      {FEE_TIERS.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </Select>
+                    {m.feeTier === 'FOUNDING' && m.foundingUntil && <span className="text-[12px] text-muted">free until {formatDate(m.foundingUntil)}</span>}
+                  </div>
+                ) : (
+                  <span className="text-muted">—</span>
+                ),
+            },
             {
               key: 'actions',
               header: <span className="sr-only">Actions</span>,

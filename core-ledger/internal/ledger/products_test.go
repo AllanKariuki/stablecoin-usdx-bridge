@@ -48,6 +48,7 @@ func TestIntegrationProductMovementsPostTheRightAccounts(t *testing.T) {
 		{"INVESTMENT_SELL", gl(GLBrokerClearing("USD")), w.AccountID},
 		{"LOAN_WRITE_OFF", gl(GLLoanLosses("USD")), gl(GLLoansReceivable("USD"))},
 		{"PROMO_CREDIT", gl(GLPromotions("USD")), w.AccountID},
+		{"MERCHANT_FEE", w.AccountID, gl(GLMerchantFees("USD"))},
 	}
 	for _, c := range cases {
 		ref := key(t, c.product)
@@ -79,6 +80,9 @@ func TestIntegrationProductMovementDebitsAreOverdraftChecked(t *testing.T) {
 	repo, svc, ctx := testRepo(t)
 	w := fundedWallet(t, repo, svc, ctx, uniqueUser(t), 100_00)
 	_, err := productPost(svc, ctx, "LOAN_REPAY_PRINCIPAL", w, 100_01, "loan-x", key(t, "over"))
+	wantPostingCode(t, err, "INSUFFICIENT_FUNDS")
+	// A merchant who already withdrew everything cannot be charged below zero.
+	_, err = productPost(svc, ctx, "MERCHANT_FEE", w, 100_01, "pi_x", key(t, "fee-over"))
 	wantPostingCode(t, err, "INSUFFICIENT_FUNDS")
 	balanceOf(t, repo, ctx, w.AccountID, "10000")
 }

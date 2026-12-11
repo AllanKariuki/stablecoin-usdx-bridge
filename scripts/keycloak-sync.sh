@@ -82,6 +82,7 @@ core-ledger~ledger.lending~services/payments: loan product movements
 core-ledger~ledger.insurance~services/payments: insurance product movements
 core-ledger~ledger.investments~services/pricing: investment product movements
 core-ledger~ledger.promotions~services/payments: promotional credits (withdrawal promise)
+core-ledger~ledger.merchant-fees~services/payments: the merchant fee on a receipt
 payments~payments.user-proxy~services/bff: banks, payment-intents, invoices
 workflow~workflow.user-proxy~services/bff: the approval surface
 workflow~workflow.propose~services/kyc + services/compliance + svc-core-ledger: POST /approval-requests
@@ -183,6 +184,7 @@ core-ledger~svc-payments~ledger.holds
 core-ledger~svc-payments~ledger.lending
 core-ledger~svc-payments~ledger.insurance
 core-ledger~svc-payments~ledger.promotions
+core-ledger~svc-payments~ledger.merchant-fees
 core-ledger~svc-pricing~ledger.investments
 payments~svc-bff~payments.user-proxy
 workflow~svc-bff~workflow.user-proxy

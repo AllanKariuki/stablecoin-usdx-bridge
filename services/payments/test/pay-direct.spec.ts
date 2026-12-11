@@ -43,7 +43,7 @@ describe('accepting another currency', () => {
     const repo = { find: jest.fn(async () => found), setAccepted: jest.fn(async () => undefined) };
     const ledger = { getWallet: jest.fn(async () => wallet) };
     const db = { transaction: jest.fn(async (fn: (q: unknown) => Promise<unknown>) => fn({ query: jest.fn(async () => ({ rows: [] })) })) };
-    const c = new MerchantsController(repo as never, {} as never, {} as never, {} as never, ledger as never, db as never);
+    const c = new MerchantsController(repo as never, {} as never, {} as never, {} as never, ledger as never, db as never, { get: () => undefined } as never);
     return { c, repo };
   };
 

@@ -27,6 +27,7 @@ export const AUDIT = {
   merchantApproved: 'payments.merchant.approved',
   merchantRejected: 'payments.merchant.rejected',
   merchantSuspended: 'payments.merchant.suspended',
+  merchantTierChanged: 'payments.merchant.tier_changed',
   loanApplied: 'payments.loan.applied',
   loanApproved: 'payments.loan.approved',
   loanCancelled: 'payments.loan.cancelled',

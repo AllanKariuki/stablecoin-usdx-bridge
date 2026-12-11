@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-09 — Merchant fee: just under M-Pesa Buy Goods (#82)
+
+### Added
+- Merchants pay on receipt, in the currency received:
+  - free up to the KES 500 equivalent
+  - 0.5% above that, capped at the KES 200 equivalent
+  - rounded down; non-KES amounts use pricing's reference rate
+- Tiers: Business 0.4%; Founding 0% for 6 months, at most 50 merchants, set by
+  staff with `merchants:review`.
+- core-ledger `MERCHANT_FEE` product movement (merchant wallet → GL 4700 merchant
+  fee income), role `ledger.merchant-fees` for svc-payments.
+  - payments posts it after settlement, never inside it, once per payment
+    (`merchant-fee:<intent>`), with a retry pass.
+  - A refusal is recorded and alerts staff (`merchant.fee_failed`).
+  - Receipts settled before this change are recorded at 0.
+- Merchants see gross, fee and net per receipt plus totals
+  (`GET /merchants/payments-received`, POS recent charges, merchant profile).
+  The Ops Console sets tiers and shows founding places used.
+
 ## 2026-12-09 — Pay directly in any held currency; conversion is opt-in (#81)
 
 ### Changed

@@ -24,10 +24,11 @@ import (
 // Product owners: the calling service surface allowed to post a product. The
 // api layer maps each to its Keycloak client role.
 const (
-	OwnerLending     = "lending"
-	OwnerInsurance   = "insurance"
-	OwnerInvestments = "investments"
-	OwnerPromotions  = "promotions"
+	OwnerLending      = "lending"
+	OwnerInsurance    = "insurance"
+	OwnerInvestments  = "investments"
+	OwnerPromotions   = "promotions"
+	OwnerMerchantFees = "merchant-fees"
 )
 
 // productSpec is one row of the table. debit and credit return the GL code of
@@ -56,6 +57,9 @@ var products = map[string]productSpec{
 	"INVESTMENT_BUY":         {OwnerInvestments, nil, GLBrokerClearing},
 	"INVESTMENT_SELL":        {OwnerInvestments, GLBrokerClearing, nil},
 	"PROMO_CREDIT":           {OwnerPromotions, GLPromotions, nil},
+	// The merchant pays: the wallet is debited, so it is overdraft-checked
+	// (a merchant who withdrew everything is refused, not overdrawn).
+	"MERCHANT_FEE": {OwnerMerchantFees, nil, GLMerchantFees},
 }
 
 // ProductOwner reports which owner may post a product; ok is false for an

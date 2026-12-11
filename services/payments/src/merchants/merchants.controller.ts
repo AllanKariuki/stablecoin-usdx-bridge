@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AuditContext, AuditRequest, enqueueAuditEvent } from '@damp/nest-platform';
 import { AUDIT, SERVICE } from '../audit/audit-actions';
 import { CurrentUser, IdempotencyKey } from '../auth/current-user.decorator';
@@ -8,6 +9,7 @@ import { render as renderIntent } from '../intents/intents.controller';
 import { IntentsRepository } from '../intents/intents.repository';
 import { IntentsService } from '../intents/intents.service';
 import { SettlementService } from '../intents/settlement.service';
+import { FEE_TIERS, FeeTier, merchantFeeConfig, receiptOf } from './merchant-fee';
 import { CATEGORIES, Merchant, MerchantCategory, MerchantsRepository, MerchantStatus, referenceMatches } from './merchants.repository';
 
 /**
@@ -23,6 +25,7 @@ export class MerchantsController {
     private readonly settlement: SettlementService,
     private readonly ledger: CoreLedgerClient,
     private readonly db: DbService,
+    private readonly config: ConfigService,
   ) {}
 
   @Get()
@@ -57,6 +60,31 @@ export class MerchantsController {
     const intents = await this.intentsRepo.listMerchantPayments(partyId);
     const names = await this.repo.namesFor([...new Set(intents.map((i) => i.merchantId!))]);
     return { payments: intents.map((i) => ({ ...renderIntent(i), merchantName: names.get(i.merchantId!) ?? '' })) };
+  }
+
+  /**
+   * What the caller's companies have received, each with its fee and what the
+   * merchant keeps, and the all-time totals per currency (the statement).
+   */
+  @Get('payments-received')
+  async paymentsReceived(@CurrentUser() partyId: string) {
+    const [intents, totals] = await Promise.all([this.intentsRepo.listReceived(partyId), this.intentsRepo.receivedTotals(partyId)]);
+    const names = await this.repo.namesFor([...new Set(intents.map((i) => i.merchantId!))]);
+    return {
+      payments: intents.map((i) => ({
+        id: i.id,
+        merchantId: i.merchantId,
+        merchantName: names.get(i.merchantId!) ?? '',
+        description: i.description,
+        billReference: i.billReference,
+        settledAt: i.settledAt?.toISOString() ?? null,
+        ...receiptOf(i),
+      })),
+      totals: totals.map((t) => {
+        const { gross, fee, net } = receiptOf({ amount: t.gross, currency: t.currency, merchantFee: t.fee, merchantFeeBps: null, merchantFeeFailedReason: null });
+        return { gross, fee, net };
+      }),
+    };
   }
 
   // --- Company applications -----------------------------------------------
@@ -171,7 +199,10 @@ export class MerchantsController {
   async review(@Query('status') status?: string) {
     const s = (status ?? 'PENDING') as MerchantStatus;
     if (!['PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'].includes(s)) throw new BadRequestException('unknown status');
-    return { merchants: (await this.repo.listByStatus(s)).map((m) => render(m)) };
+    return {
+      merchants: (await this.repo.listByStatus(s)).map((m) => render(m, undefined, true)),
+      foundingPlaces: { used: await this.repo.foundingCount(), max: merchantFeeConfig(this.config).foundingMax },
+    };
   }
 
   @Post(':merchantId/approve')
@@ -190,6 +221,48 @@ export class MerchantsController {
   @HttpCode(200)
   suspend(@CurrentUser() staff: string, @Param('merchantId') id: string, @Body() body: { note?: string }, @AuditContext() audit: AuditRequest = {}) {
     return this.move(staff, id, ['APPROVED'], 'SUSPENDED', body?.note ?? '', AUDIT.merchantSuspended, audit);
+  }
+
+  /**
+   * Sets what a company pays on its receipts. FOUNDING is free for six months
+   * and limited to MERCHANT_FOUNDING_MAX places; the count and the change are
+   * under one lock so two staff can't both take the last place.
+   */
+  @Post(':merchantId/tier')
+  @HttpCode(200)
+  async setTier(
+    @CurrentUser() staff: string,
+    @Param('merchantId') id: string,
+    @Body() body: { tier: FeeTier },
+    @AuditContext() audit: AuditRequest = {},
+  ) {
+    if (!FEE_TIERS.includes(body?.tier)) throw new BadRequestException(`tier must be one of ${FEE_TIERS.join(', ')}`);
+    const max = merchantFeeConfig(this.config).foundingMax;
+    const moved = await this.db.transaction(async (q) => {
+      await q.query(`SELECT pg_advisory_xact_lock(hashtext('merchant-founding'))`);
+      const before = await this.repo.find(id, q);
+      if (!before || before.settlementKind !== 'WALLET') return null;
+      if (body.tier === 'FOUNDING' && before.feeTier !== 'FOUNDING' && (await this.repo.foundingCount(q)) >= max) {
+        throw new ConflictException(`all ${max} founding places are taken`);
+      }
+      const row = await this.repo.setTier(id, body.tier, 6, q);
+      await enqueueAuditEvent(
+        q,
+        {
+          actor: staff,
+          action: AUDIT.merchantTierChanged,
+          subjectType: 'MERCHANT',
+          subjectId: id,
+          service: SERVICE,
+          beforeState: { tier: before.feeTier, foundingUntil: before.foundingUntil?.toISOString() ?? null },
+          afterState: { tier: row!.feeTier, foundingUntil: row!.foundingUntil?.toISOString() ?? null },
+        },
+        audit,
+      );
+      return { row: row!, used: await this.repo.foundingCount(q) };
+    });
+    if (!moved) throw new NotFoundException('no such company merchant');
+    return { ...render(moved.row, undefined, true), foundingPlaces: { used: moved.used, max } };
   }
 
   // --- Pay ----------------------------------------------------------------
@@ -273,13 +346,15 @@ export class MerchantsController {
       return row;
     });
     if (!moved) throw new NotFoundException(`no such merchant that can become ${to}`);
-    return render(moved);
+    return render(moved, undefined, true);
   }
 }
 
-/** Settlement wallet ids are shown to the owning company only. */
-function render(m: Merchant, viewerPartyId?: string) {
+/** Settlement wallet ids are shown to the owning company only; so is the fee tier (and staff see it). */
+function render(m: Merchant, viewerPartyId?: string, staff = false) {
+  const owner = m.partyId !== null && m.partyId === viewerPartyId;
   return {
+    ...(owner || staff ? { feeTier: m.feeTier, foundingUntil: m.foundingUntil?.toISOString() ?? null } : {}),
     id: m.id,
     name: m.name,
     category: m.category,
@@ -287,7 +362,7 @@ function render(m: Merchant, viewerPartyId?: string) {
     currency: m.currency,
     acceptedCurrencies: m.acceptedCurrencies.map((a) => ({
       currency: a.currency,
-      settlementWalletId: m.partyId !== null && m.partyId === viewerPartyId ? a.settlementWalletId : null,
+      settlementWalletId: owner ? a.settlementWalletId : null,
     })),
     settlementKind: m.settlementKind,
     referenceLabel: m.referenceLabel,

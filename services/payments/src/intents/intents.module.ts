@@ -5,6 +5,7 @@ import { ConversionPoller } from './conversion.poller';
 import { IntentsController } from './intents.controller';
 import { IntentsRepository } from './intents.repository';
 import { IntentsService } from './intents.service';
+import { MerchantFeePoller } from './merchant-fee.poller';
 import { MpesaChargesController } from './mpesa-charges.controller';
 import { MpesaCharges } from './mpesa-charges.service';
 import { PromisePoller } from './promise.poller';
@@ -14,7 +15,7 @@ import { WithdrawalStatsController } from './withdrawal-stats.controller';
 
 @Module({
   controllers: [IntentsController, WithdrawalStatsController, MpesaChargesController],
-  providers: [IntentsRepository, PromiseRepository, MpesaCharges, IntentsService, SettlementService, ConversionPoller, PromisePoller, KycGate],
+  providers: [IntentsRepository, PromiseRepository, MpesaCharges, IntentsService, SettlementService, ConversionPoller, PromisePoller, MerchantFeePoller, KycGate],
   exports: [IntentsRepository, IntentsService, SettlementService],
 })
 export class IntentsModule implements OnModuleInit {
