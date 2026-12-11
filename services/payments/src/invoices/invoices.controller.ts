@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, NotFoundException, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpCode, Logger, NotFoundException, Param, Post, Query } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuditContext, AuditRequest, enqueueAuditEvent } from '@damp/nest-platform';
 import { AUDIT, SERVICE } from '../audit/audit-actions';
 import { CurrentUser, IdempotencyKey } from '../auth/current-user.decorator';
+import { IdentityClient } from '../identity/identity.client';
 import { DbService } from '../db/db.service';
 import { toMoney } from '../money/money';
 import { OutboxRelay } from '../outbox/outbox.relay';
@@ -11,10 +12,12 @@ import { render as renderIntent } from '../intents/intents.controller';
 import { IntentsRepository } from '../intents/intents.repository';
 import { IntentsService } from '../intents/intents.service';
 import { SettlementService } from '../intents/settlement.service';
-import { Invoice, InvoicesRepository } from './invoices.repository';
+import { Invoice, InvoicesRepository, isExpired } from './invoices.repository';
 
 @Controller('invoices')
 export class InvoicesController {
+  private readonly logger = new Logger(InvoicesController.name);
+
   constructor(
     private readonly repo: InvoicesRepository,
     private readonly intents: IntentsService,
@@ -24,14 +27,16 @@ export class InvoicesController {
     private readonly outbox: OutboxRepository,
     private readonly relay: OutboxRelay,
     private readonly config: ConfigService,
+    private readonly identity: IdentityClient,
   ) {}
 
   @Get()
-  async list(@CurrentUser() partyId: string, @Query('role') role?: string) {
+  async list(@CurrentUser() partyId: string, @Query('role') role?: string, @Query('kind') kind?: string) {
     // Two genuinely different lists, not a filter on one: "invoices I issued"
     // and "invoices I owe" are different objects to a user even when they are
     // the same rows to a database.
-    const invoices = role === 'payer' ? await this.repo.listPayable(partyId) : await this.repo.listIssued(partyId);
+    const invoices =
+      role === 'payer' ? await this.repo.listPayable(partyId, kind) : await this.repo.listIssued(partyId, kind);
     return { invoices: invoices.map((i) => this.render(i, partyId)) };
   }
 
@@ -57,14 +62,39 @@ export class InvoicesController {
       dueDate?: string;
       description?: string;
       lineItems?: unknown[];
+      kind?: 'INVOICE' | 'REQUEST';
+      expiresInDays?: number;
     },
     @AuditContext() audit: AuditRequest = {},
   ) {
+    const kind = body.kind ?? 'INVOICE';
+    if (kind !== 'INVOICE' && kind !== 'REQUEST') throw new BadRequestException('kind must be INVOICE or REQUEST');
+    let expiresAt: Date | null = null;
+    if (kind === 'REQUEST') {
+      const days = body.expiresInDays ?? 14;
+      if (!Number.isInteger(days) || days < 1 || days > 90) {
+        throw new BadRequestException('expiresInDays must be a whole number from 1 to 90');
+      }
+      expiresAt = new Date(Date.now() + days * 86_400_000);
+    }
+
+    // A payer email that belongs to a DAMP user addresses the request to
+    // them. The response never says whether it matched, and an identity
+    // outage only costs the in-app delivery: the link still works.
+    let payerPartyId = body.payerPartyId;
+    if (!payerPartyId && body.payerEmail) {
+      try {
+        payerPartyId = (await this.identity.partyByEmail(body.payerEmail)) ?? undefined;
+      } catch (err) {
+        this.logger.warn(`payer email lookup failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
     // The invoice, its audit event and the event announcing it commit
     // together, so an invoice can't exist that its payer was never going to
     // be told about, or that nobody can say was issued.
     const invoice = await this.db.transaction(async (q) => {
-      const created = await this.repo.create({ ...body, issuerPartyId: partyId }, q);
+      const created = await this.repo.create({ ...body, payerPartyId, kind, expiresAt, issuerPartyId: partyId }, q);
       await enqueueAuditEvent(
         q,
         {
@@ -89,18 +119,22 @@ export class InvoicesController {
       // email address that isn't a party yet has nobody to notify in-app —
       // the payment link is the notification.
       const notify = created.payerPartyId || partyId;
-      await this.outbox.enqueue(q, {
-        event: 'invoice.issued',
-        partyId: notify,
-        payload: {
+      // A request nobody was addressed with has no one to tell: telling the
+      // requester about their own request would be noise.
+      if (kind === 'INVOICE' || created.payerPartyId) {
+        await this.outbox.enqueue(q, {
+          event: kind === 'REQUEST' ? 'payment_request.created' : 'invoice.issued',
           partyId: notify,
-          invoiceId: created.id,
-          number: created.number,
-          amount: created.amount,
-          currency: created.currency,
-          payLink: this.payLink(created),
-        },
-      });
+          payload: {
+            partyId: notify,
+            invoiceId: created.id,
+            number: created.number,
+            amount: created.amount,
+            currency: created.currency,
+            payLink: this.payLink(created),
+          },
+        });
+      }
       return created;
     });
     this.relay.kick();
@@ -138,6 +172,47 @@ export class InvoicesController {
   }
 
   /**
+   * The payer refusing a request addressed to them. Only the payer party, only
+   * while OPEN and unexpired; 404 for everyone else so it can't be probed.
+   */
+  @Post(':id/decline')
+  @HttpCode(200)
+  async decline(@CurrentUser() partyId: string, @Param('id') id: string, @AuditContext() audit: AuditRequest = {}) {
+    const declined = await this.db.transaction(async (q) => {
+      const invoice = await this.repo.decline(id, partyId, q);
+      if (!invoice) return false;
+      await enqueueAuditEvent(
+        q,
+        {
+          actor: partyId,
+          action: AUDIT.invoiceDeclined,
+          subjectType: 'INVOICE',
+          subjectId: id,
+          service: SERVICE,
+          beforeState: { status: 'OPEN' },
+          afterState: { status: 'DECLINED', payLinkRevoked: true },
+        },
+        audit,
+      );
+      await this.outbox.enqueue(q, {
+        event: 'payment_request.declined',
+        partyId: invoice.issuerPartyId,
+        payload: {
+          partyId: invoice.issuerPartyId,
+          invoiceId: id,
+          number: invoice.number,
+          amount: invoice.amount,
+          currency: invoice.currency,
+        },
+      });
+      return true;
+    });
+    if (!declined) throw new NotFoundException('no such open invoice');
+    this.relay.kick();
+    return { id, status: 'DECLINED' };
+  }
+
+  /**
    * Resolving a payment link.
    *
    * Unauthenticated: the token *is* the credential, and the whole point of a
@@ -154,6 +229,11 @@ export class InvoicesController {
     const invoice = await this.repo.findByToken(token);
     if (!invoice) throw new NotFoundException('this payment link is not valid, or the invoice has been paid or voided');
     return {
+      // The id is what a signed-in payer pays by. Safe to hand to the token
+      // holder: it grants nothing the token doesn't, and paying needs a login.
+      id: invoice.id,
+      kind: invoice.kind,
+      expiresAt: invoice.expiresAt?.toISOString() ?? null,
       number: invoice.number,
       amount: toMoney(invoice.amount, invoice.currency),
       description: invoice.description,
@@ -187,7 +267,7 @@ export class InvoicesController {
     @AuditContext() audit: AuditRequest = {},
   ) {
     const invoice = await this.repo.find(id);
-    if (!invoice || invoice.status !== 'OPEN') throw new NotFoundException('no such open invoice');
+    if (!invoice || invoice.status !== 'OPEN' || isExpired(invoice)) throw new NotFoundException('no such open invoice');
 
     const intent = await this.intents.create({
       partyId,
@@ -196,7 +276,7 @@ export class InvoicesController {
       currency: invoice.currency,
       invoiceId: invoice.id,
       beneficiaryId: body?.beneficiaryId,
-      description: `Invoice ${invoice.number}`,
+      description: `${invoice.kind === 'REQUEST' ? 'Request' : 'Invoice'} ${invoice.number}`,
       idempotencyKey,
       sourceWalletId: body?.sourceWalletId,
       sourceAmount: body?.sourceAmount,
@@ -215,7 +295,9 @@ export class InvoicesController {
       id: invoice.id,
       number: invoice.number,
       amount: toMoney(invoice.amount, invoice.currency),
-      status: invoice.status,
+      kind: invoice.kind,
+      status: invoice.status === 'OPEN' && isExpired(invoice) ? 'EXPIRED' : invoice.status,
+      expiresAt: invoice.expiresAt?.toISOString() ?? null,
       dueDate: invoice.dueDate?.toISOString().slice(0, 10) ?? null,
       description: invoice.description,
       lineItems: invoice.lineItems,

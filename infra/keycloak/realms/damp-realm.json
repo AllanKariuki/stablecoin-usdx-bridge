@@ -261,7 +261,7 @@
         },
         {
           "name": "identity.resolve",
-          "description": "svc-auth-proxy + svc-notifications: GET /internal/parties/by-subject/:subject",
+          "description": "svc-auth-proxy + svc-notifications: GET /internal/parties/by-subject/:subject; svc-payments: GET /internal/parties/by-email",
           "composite": false,
           "clientRole": true
         }
@@ -765,6 +765,17 @@
           "consentRequired": false,
           "config": {
             "included.client.audience": "pricing",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "aud-mapper-identity",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "identity",
             "id.token.claim": "false",
             "access.token.claim": "true"
           }
@@ -1406,6 +1417,12 @@
         "roles": [
           "identity.resolve"
         ]
+      },
+      {
+        "client": "svc-payments",
+        "roles": [
+          "identity.resolve"
+        ]
       }
     ],
     "audit-trail": [
@@ -1555,6 +1572,9 @@
       "enabled": true,
       "serviceAccountClientId": "svc-payments",
       "clientRoles": {
+        "identity": [
+          "identity.resolve"
+        ],
         "core-ledger": [
           "ledger.settlement"
         ],

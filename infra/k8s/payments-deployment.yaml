@@ -45,6 +45,10 @@ spec:
               value: "http://kyc.default.svc.cluster.local:3007"
             - name: KYC_MIN_TIER_FIAT
               value: "TIER_1"
+            # Payment requests: resolves a payer email to a party
+            # (svc-payments holds identity.resolve).
+            - name: IDENTITY_URL
+              value: "http://identity.default.svc.cluster.local:3001"
             # Service-account credentials for core-ledger (H2): core-ledger
             # rejects any call without a svc-payments bearer token.
             - name: SERVICE_CLIENT_ID

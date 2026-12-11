@@ -41,6 +41,12 @@ export class PaymentsConfig {
   @IsNotEmpty()
   KYC_MIN_TIER_FIAT = 'TIER_1';
 
+  // Payment requests addressed by email resolve the payer through identity's
+  // GET /internal/parties/by-email (svc-payments holds identity.resolve).
+  // Empty skips the lookup: the request's link still works.
+  @IsString()
+  IDENTITY_URL = '';
+
   // --- Service-to-service auth (H2). Every core-ledger call carries
   // payments' own service-account token; core-ledger verifies it and checks
   // ledger.settlement.

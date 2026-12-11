@@ -54,6 +54,11 @@ export class FakeKeycloak {
       return this.json(res, 200, { access_token: 'fake-token', expires_in: 300, token_type: 'Bearer' });
     }
 
+    if (method === 'GET' && url.pathname === '/admin/realms/damp/users') {
+      const email = url.searchParams.get('email')?.toLowerCase();
+      return this.json(res, 200, [...this.users.values()].filter((u) => u.email?.toLowerCase() === email));
+    }
+
     const userMatch = url.pathname.match(/^\/admin\/realms\/damp\/users\/([^/]+)$/);
     if (method === 'GET' && userMatch) {
       const user = this.users.get(decodeURIComponent(userMatch[1]));

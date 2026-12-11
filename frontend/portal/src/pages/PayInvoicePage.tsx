@@ -28,7 +28,10 @@ export default function PayInvoicePage() {
   // Wallets are only relevant to a signed-in payer, so anonymous link opens
   // don't fire an unauthenticated wallets request.
   const wallets = useAsync<Wallet[]>(() => (signedIn && hasRole('customer', 'company') ? ledgerApi.wallets() : Promise.resolve([])), [signedIn]);
-  const match = payable.data?.find((i) => i.number === invoice.data?.number && i.status.toUpperCase() === 'OPEN');
+  // A link-only request isn't addressed to anyone, so the link itself names the invoice to pay.
+  const match =
+    payable.data?.find((i) => i.number === invoice.data?.number && i.status.toUpperCase() === 'OPEN') ??
+    (invoice.data?.kind === 'REQUEST' && invoice.data.id ? { id: invoice.data.id } : undefined);
 
   const targetCurrency = invoice.data?.amount.currency ?? 'USD';
   const targetAmount = invoice.data?.amount.amount ?? null;
@@ -102,7 +105,7 @@ export default function PayInvoicePage() {
                     <FileText className="size-6" aria-hidden />
                   </span>
                   <div>
-                    <p className="eyebrow">Invoice {invoice.data.number}</p>
+                    <p className="eyebrow">{invoice.data.kind === 'REQUEST' ? 'Payment request' : 'Invoice'} {invoice.data.number}</p>
                     <MoneyText money={invoice.data.amount} size="xl" className="mt-1 text-navy" />
                   </div>
                 </div>

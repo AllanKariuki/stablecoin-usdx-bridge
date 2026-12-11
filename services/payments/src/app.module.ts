@@ -6,6 +6,7 @@ import { BanksModule } from './banks/banks.module';
 import { PaymentsConfig } from './config/payments-config';
 import { CoreLedgerModule } from './core-ledger/core-ledger.module';
 import { DbModule } from './db/db.module';
+import { IdentityModule } from './identity/identity.module';
 import { IntentsModule } from './intents/intents.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { OutboxModule } from './outbox/outbox.module';
@@ -26,6 +27,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       PlatformModule.forRoot({ service: 'payments', version, commit }),
       DbModule,
       CoreLedgerModule,
+      IdentityModule,
       OutboxModule,
       RailsModule,
       BanksModule,

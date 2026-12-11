@@ -81,6 +81,7 @@ function harness() {
     { enqueue: jest.fn(async () => 'evt_1') } as never,
     { kick: jest.fn() } as never,
     config,
+    {} as never,
   );
   return { controller, repo, createCalls, settlement, intentsRepo };
 }

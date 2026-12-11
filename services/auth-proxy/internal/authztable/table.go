@@ -220,6 +220,7 @@ var Default = Table{
 	compile("POST", "/invoices", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/invoices/:invoiceId/void", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/invoices/:invoiceId/pay", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/invoices/:invoiceId/decline", authz.PermissionPaymentsWriteOwn),
 
 	// Notifications (P4).
 	//

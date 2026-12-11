@@ -19,6 +19,7 @@ export const AUDIT = {
   beneficiaryAdded: 'payments.beneficiary.added',
   invoiceIssued: 'payments.invoice.issued',
   invoiceVoided: 'payments.invoice.voided',
+  invoiceDeclined: 'payments.invoice.declined',
 } as const;
 
 export const SERVICE = 'payments';
