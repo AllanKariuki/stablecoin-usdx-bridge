@@ -31,7 +31,7 @@ export default function PayInvoicePage() {
   // A link-only request isn't addressed to anyone, so the link itself names the invoice to pay.
   const match =
     payable.data?.find((i) => i.number === invoice.data?.number && i.status.toUpperCase() === 'OPEN') ??
-    (invoice.data?.kind === 'REQUEST' && invoice.data.id ? { id: invoice.data.id } : undefined);
+    ((invoice.data?.kind === 'REQUEST' || invoice.data?.kind === 'CHARGE') && invoice.data.id ? { id: invoice.data.id } : undefined);
 
   const targetCurrency = invoice.data?.amount.currency ?? 'USD';
   const targetAmount = invoice.data?.amount.amount ?? null;
@@ -105,7 +105,9 @@ export default function PayInvoicePage() {
                     <FileText className="size-6" aria-hidden />
                   </span>
                   <div>
-                    <p className="eyebrow">{invoice.data.kind === 'REQUEST' ? 'Payment request' : 'Invoice'} {invoice.data.number}</p>
+                    <p className="eyebrow">
+                      {invoice.data.kind === 'CHARGE' ? `Payment to ${invoice.data.merchantName ?? 'merchant'}` : `${invoice.data.kind === 'REQUEST' ? 'Payment request' : 'Invoice'} ${invoice.data.number}`}
+                    </p>
                     <MoneyText money={invoice.data.amount} size="xl" className="mt-1 text-navy" />
                   </div>
                 </div>

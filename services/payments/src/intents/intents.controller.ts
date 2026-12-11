@@ -47,7 +47,6 @@ export class IntentsController {
       currency: string;
       bankAccountId?: string;
       beneficiaryId?: string;
-      invoiceId?: string;
       merchantId?: string;
       billReference?: string;
       description?: string;
@@ -62,7 +61,10 @@ export class IntentsController {
     },
     @AuditContext() audit: AuditRequest = {},
   ) {
-    const intent = await this.service.create({ ...body, partyId, idempotencyKey, audit });
+    // invoiceId is never taken from the caller: settling an intent marks its
+    // invoice PAID, so a client-supplied one would let a 0.01 transfer "pay" a
+    // 1000 invoice. Invoices are paid only through POST /invoices/:id/pay.
+    const intent = await this.service.create({ ...body, invoiceId: undefined, partyId, idempotencyKey, audit });
 
     // An internal transfer has no rail to wait on, so it settles here. It
     // goes through the same SettlementService the rails do rather than a

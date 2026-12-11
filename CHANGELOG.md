@@ -3,6 +3,26 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — POS payments (#55)
+
+### Added
+- Point of sale (`/pos`) for companies with an approved wallet merchant:
+  - Charge: an amount becomes a QR, with a countdown and live paid status.
+  - Static QR: printable, and can be written to an NFC sticker.
+  - Recent charges: a table of past charges.
+- Scan to pay (`/scan`) reads a QR with the camera, a pasted link, or an NFC tap
+  (where the browser supports Web NFC). It only acts on this app's own pay and
+  merchant links.
+- A charge is an invoice with `kind = CHARGE` (payments migration 008). It expires
+  after 1–60 minutes (default 15) and settles into the merchant's wallet.
+  `/merchants/:id/charges` is owner-only.
+- `/bills?merchant=<id>` opens that merchant's pay flow, which the static QR uses.
+
+### Security
+- `POST /payment-intents` no longer accepts `invoiceId`. Before, a payer could
+  attach any open invoice to a tiny transfer, and settlement marked the invoice
+  PAID. Invoices are now paid only through `POST /invoices/:id/pay`.
+
 ## 2026-12-07 — Bills and merchant payments (#54)
 
 ### Added

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CalendarClock, Receipt, Search, Store } from 'lucide-react';
 import { apiErrorMessage } from '@damp/web-shared/api';
 import { MERCHANT_CATEGORIES, merchantsApi, type Merchant, type MerchantCategory } from '@damp/web-shared/api/merchants';
@@ -30,6 +31,16 @@ export default function BillsPage() {
   const history = useAsync(() => merchantsApi.payments(), []);
   const schedules = useAsync(() => paymentsApi.scheduledPayments(), []);
   const wallets = useWallets();
+
+  // A merchant's static QR (POS) lands here as /bills?merchant=<id>: open its pay modal.
+  const [params, setParams] = useSearchParams();
+  const scanned = params.get('merchant');
+  useEffect(() => {
+    const m = scanned ? merchants.data?.find((x) => x.id === scanned) : undefined;
+    if (!m) return;
+    setPaying({ merchant: m, reference: '' });
+    setParams({}, { replace: true });
+  }, [scanned, merchants.data, setParams]);
 
   const byId = useMemo(() => new Map((merchants.data ?? []).map((m) => [m.id, m])), [merchants.data]);
   const nameOf = (id: string | null | undefined) => (id ? byId.get(id)?.name : undefined) ?? 'Merchant';
