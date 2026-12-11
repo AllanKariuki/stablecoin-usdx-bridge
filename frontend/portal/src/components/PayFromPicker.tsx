@@ -192,7 +192,7 @@ export default function PayFromPicker({
           <div className="flex items-center justify-between gap-3">
             <span className="text-muted">You pay</span>
             <span className="font-mono text-base font-bold tabular-nums text-navy">
-              {total} {source.currency === 'USDX' ? 'USD-X' : source.currency}
+              {total} {source.currency === 'USDX' ? currencyMeta('USDX').name : source.currency}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">

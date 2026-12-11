@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, FileUp, Lock, ShieldCheck, X } from 'lucide-react';
 import { apiErrorMessage, kycApi, type KycDocument, type KycStatus } from '@damp/web-shared/api';
+import { featureEnabled } from '@damp/web-shared';
 import { useAuth } from '@damp/web-shared/auth';
 import { cx, formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
 import { Button, Callout, Card, CardHeader, DataTable, ErrorState, Field, Input, KeyValueList, PageHeader, Select, SkeletonRows, StatusBadge } from '@damp/web-shared/ui';
@@ -13,8 +14,7 @@ function Capabilities({ can }: { can: KycStatus['can'] }) {
   const rows: Array<[string, boolean]> = [
     ['Deposit', can.deposit],
     ['Withdraw', can.withdraw],
-    ['Issue USD-X', can.issue],
-    ['Bridge between chains', can.bridge],
+    ...(featureEnabled('usdx') ? ([['Issue USD-X', can.issue], ['Bridge between chains', can.bridge]] as Array<[string, boolean]>) : []),
   ];
   return (
     <ul className="m-0 flex list-none flex-col gap-2 p-0">

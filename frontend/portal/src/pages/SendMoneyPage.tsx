@@ -50,7 +50,7 @@ const initials = (name: string) =>
     .map((p) => p[0]?.toUpperCase())
     .join('');
 
-const currencyLabel = (code: string) => (code === 'USDX' ? 'USD-X' : code);
+const currencyLabel = (code: string) => (code === 'USDX' ? currencyMeta(code).name : code);
 
 /** A selectable recipient row, with the same selected styling as the wallet pickers. */
 function PickCard({

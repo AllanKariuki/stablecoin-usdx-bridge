@@ -5,6 +5,7 @@ import { useAsync } from '@damp/web-shared/lib';
 import { Button, Callout, Field, Input, LinkButton, Modal } from '@damp/web-shared/ui';
 import { currencyMeta } from '../lib/currency';
 import CurrencyIcon from './CurrencyIcon';
+import { featureEnabled } from '@damp/web-shared';
 import OpenUsdxWalletForm from './OpenUsdxWalletForm';
 
 type Type = 'fiat' | 'crypto' | 'usdx';
@@ -105,7 +106,7 @@ export default function AddWalletWizard({ open, onClose, wallets, onAdded }: { o
     >
       {step === 1 && (
         <div className="flex flex-col gap-3" role="radiogroup" aria-label="Wallet type">
-          {TYPES.map((t) => (
+          {TYPES.filter((t) => t.value === 'fiat' || featureEnabled(t.value)).map((t) => (
             <button
               key={t.value}
               type="button"

@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I keep my emergency money on M-Pesa and in my chama, and I know those. An app that wants my ID and a selfie and is still waiting for its CBK licence is not where I will put my money.",
+  "objection": "Another app asking for my ID and selfie, is my data safe? And if they are not licensed yet, who do I go to if my money disappears?",
+  "would_change_my_mind": "A CBK licence granted, and my chama or someone I trust already using it and telling me they got their money out.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 2,
+  "price_too_expensive": 4
+}

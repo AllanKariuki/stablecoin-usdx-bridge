@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Lena",
+  "age": 24,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 58000,
+  "behaviour": "Deal and fee watcher",
+  "behaviour_how": "Compares M-Pesa charges and avoids anything with hidden fees.",
+  "objection": "Another app asking for my ID and selfie, is my data safe?",
+  "habit": "you get paid at the end of the month and it is gone by the 15th"
+ },
+ {
+  "id": "P002",
+  "name": "Omar",
+  "age": 34,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 63000,
+  "behaviour": "Deal and fee watcher",
+  "behaviour_how": "Compares M-Pesa charges and avoids anything with hidden fees.",
+  "objection": "Is this licensed by the Central Bank of Kenya?",
+  "habit": "you heard about someone who lost money on a crypto app"
+ },
+ {
+  "id": "P003",
+  "name": "Hamza",
+  "age": 30,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 54000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Checks Play Store ratings and complaints before signing up.",
+  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa?",
+  "habit": "you get paid at the end of the month and it is gone by the 15th"
+ },
+ {
+  "id": "P004",
+  "name": "Esme",
+  "age": 40,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 14000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Checks Play Store ratings and complaints before signing up.",
+  "objection": "M-Shwari and Ziidi already pay interest, why move?",
+  "habit": "you get paid at the end of the month and it is gone by the 15th"
+ },
+ {
+  "id": "P005",
+  "name": "Zara",
+  "age": 43,
+  "segment": "Receives money from family abroad, income in KES per month",
+  "income": 15000,
+  "behaviour": "Asks friends first",
+  "behaviour_how": "Only tries an app after a friend or family member vouches for it.",
+  "objection": "The conversion fee eats my small savings",
+  "habit": "you watch the shilling rate on the news when prices go up"
+ },
+ {
+  "id": "P006",
+  "name": "Freya",
+  "age": 36,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 62000,
+  "behaviour": "M-Pesa loyalist",
+  "behaviour_how": "Does everything on M-Pesa, uses M-Shwari or Fuliza, rarely installs new money apps.",
+  "objection": "Sounds like crypto, crypto is a scam",
+  "habit": "you heard about someone who lost money on a crypto app"
+ },
+ {
+  "id": "P007",
+  "name": "Oscar",
+  "age": 45,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 11000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Lost money or had funds stuck on an app or pyramid scheme and is now very cautious.",
+  "objection": "Is this licensed by the Central Bank of Kenya?",
+  "habit": "you heard about someone who lost money on a crypto app"
+ },
+ {
+  "id": "P008",
+  "name": "Callum",
+  "age": 36,
+  "segment": "Urban professional or freelancer, income in KES per month",
+  "income": 195000,
+  "behaviour": "Chama saver",
+  "behaviour_how": "Saves through a chama or SACCO and trusts people more than apps.",
+  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa?",
+  "habit": "you heard about someone who lost money on a crypto app"
+ },
+ {
+  "id": "P009",
+  "name": "Ben",
+  "age": 26,
+  "segment": "Urban professional or freelancer, income in KES per month",
+  "income": 202000,
+  "behaviour": "Asks friends first",
+  "behaviour_how": "Only tries an app after a friend or family member vouches for it.",
+  "objection": "The conversion fee eats my small savings",
+  "habit": "you keep a small emergency fund on M-Pesa"
+ },
+ {
+  "id": "P010",
+  "name": "Ava",
+  "age": 41,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 51000,
+  "behaviour": "M-Pesa loyalist",
+  "behaviour_how": "Does everything on M-Pesa, uses M-Shwari or Fuliza, rarely installs new money apps.",
+  "objection": "What if my money gets stuck and I can't withdraw to M-Pesa?",
+  "habit": "you watch the shilling rate on the news when prices go up"
+ },
+ {
+  "id": "P011",
+  "name": "Jasper",
+  "age": 30,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 30000,
+  "behaviour": "M-Pesa loyalist",
+  "behaviour_how": "Does everything on M-Pesa, uses M-Shwari or Fuliza, rarely installs new money apps.",
+  "objection": "Why do I need dollars when I earn and spend shillings?",
+  "habit": "you keep a small emergency fund on M-Pesa"
+ },
+ {
+  "id": "P012",
+  "name": "Talia",
+  "age": 22,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 27000,
+  "behaviour": "Chama saver",
+  "behaviour_how": "Saves through a chama or SACCO and trusts people more than apps.",
+  "objection": "Another app asking for my ID and selfie, is my data safe?",
+  "habit": "you keep a small emergency fund on M-Pesa"
+ },
+ {
+  "id": "P013",
+  "name": "Marco",
+  "age": 42,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 54000,
+  "behaviour": "Deal and fee watcher",
+  "behaviour_how": "Compares M-Pesa charges and avoids anything with hidden fees.",
+  "objection": "Another app asking for my ID and selfie, is my data safe?",
+  "habit": "you buy airtime and pay KPLC tokens on your phone"
+ },
+ {
+  "id": "P014",
+  "name": "Olivia",
+  "age": 42,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 18000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Lost money or had funds stuck on an app or pyramid scheme and is now very cautious.",
+  "objection": "Is this licensed by the Central Bank of Kenya?",
+  "habit": "you watch the shilling rate on the news when prices go up"
+ },
+ {
+  "id": "P015",
+  "name": "Kofi",
+  "age": 21,
+  "segment": "Urban professional or freelancer, income in KES per month",
+  "income": 92000,
+  "behaviour": "M-Pesa loyalist",
+  "behaviour_how": "Does everything on M-Pesa, uses M-Shwari or Fuliza, rarely installs new money apps.",
+  "objection": "Sounds like crypto, crypto is a scam",
+  "habit": "you get paid at the end of the month and it is gone by the 15th"
+ },
+ {
+  "id": "P016",
+  "name": "Luis",
+  "age": 42,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 10000,
+  "behaviour": "Crypto curious",
+  "behaviour_how": "Has bought USDT on Binance P2P or watched YouTube about dollars and crypto.",
+  "objection": "Another app asking for my ID and selfie, is my data safe?",
+  "habit": "you keep a small emergency fund on M-Pesa"
+ },
+ {
+  "id": "P017",
+  "name": "Hugo",
+  "age": 45,
+  "segment": "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+  "income": 18000,
+  "behaviour": "M-Pesa loyalist",
+  "behaviour_how": "Does everything on M-Pesa, uses M-Shwari or Fuliza, rarely installs new money apps.",
+  "objection": "Is this licensed by the Central Bank of Kenya?",
+  "habit": "you get paid at the end of the month and it is gone by the 15th"
+ },
+ {
+  "id": "P018",
+  "name": "Kira",
+  "age": 44,
+  "segment": "Urban professional or freelancer, income in KES per month",
+  "income": 84000,
+  "behaviour": "Crypto curious",
+  "behaviour_how": "Has bought USDT on Binance P2P or watched YouTube about dollars and crypto.",
+  "objection": "M-Shwari and Ziidi already pay interest, why move?",
+  "habit": "you buy airtime and pay KPLC tokens on your phone"
+ },
+ {
+  "id": "P019",
+  "name": "Nora",
+  "age": 24,
+  "segment": "Receives money from family abroad, income in KES per month",
+  "income": 26000,
+  "behaviour": "Chama saver",
+  "behaviour_how": "Saves through a chama or SACCO and trusts people more than apps.",
+  "objection": "The conversion fee eats my small savings",
+  "habit": "you get paid at the end of the month and it is gone by the 15th"
+ },
+ {
+  "id": "P020",
+  "name": "Malik",
+  "age": 29,
+  "segment": "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+  "income": 32000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Lost money or had funds stuck on an app or pyramid scheme and is now very cautious.",
+  "objection": "Why do I need dollars when I earn and spend shillings?",
+  "habit": "you watch the shilling rate on the news when prices go up"
+ }
+]

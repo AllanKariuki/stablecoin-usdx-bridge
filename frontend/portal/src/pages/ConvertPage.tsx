@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeftRight, CircleDollarSign, Clock, Percent, Scale } from 'lucide-react';
 import { Card, PageHeader } from '@damp/web-shared/ui';
+import { featureEnabled } from '@damp/web-shared';
 import SwapCard from '../components/SwapCard';
 import ConversionHistory from '../components/ConversionHistory';
 
@@ -24,7 +25,7 @@ export default function ConvertPage() {
   const initialToCurrency = useMemo(() => params.get('to') ?? undefined, [params]);
   return (
     <>
-      <PageHeader eyebrow="Move money" title="Convert" description="Swap between your wallets at a live rate, or move between dollars and USD-X on the peg." />
+      <PageHeader eyebrow="Move money" title="Convert" description={featureEnabled('usdx') ? 'Swap between your wallets at a live rate, or move between dollars and USD-X on the peg.' : 'Swap between your wallets at a live rate.'} />
       <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
         <SwapCard initialFromId={initialFromId} initialToCurrency={initialToCurrency} />
         <Card>

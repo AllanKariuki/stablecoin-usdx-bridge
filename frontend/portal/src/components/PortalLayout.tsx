@@ -3,7 +3,7 @@ import { useAuth } from '@damp/web-shared/auth';
 import { AppShell } from '@damp/web-shared/layout';
 import { NotificationBell } from '@damp/web-shared/notifications';
 import { Toasts } from '@damp/web-shared/ui';
-import { PORTAL_NAV } from '../nav';
+import { portalNav } from '../nav';
 import ProfileMenu from './ProfileMenu';
 
 /** Which account the user is acting as. Business users see their org reference. */
@@ -29,7 +29,7 @@ export default function PortalLayout() {
     <>
       <AppShell
         appName="Self-Service"
-        nav={PORTAL_NAV}
+        nav={portalNav()}
         context={<AccountContext />}
         settingsTo="/settings"
         topbar={<p className="text-sm text-muted">Money you hold, on a ledger you can check.</p>}

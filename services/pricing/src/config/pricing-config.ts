@@ -76,6 +76,12 @@ export class PricingConfig {
   @IsString()
   AUDIT_TRAIL_TOKEN = '';
 
+  // Comma-separated currencies that may not be quoted (e.g. BTC,ETH,SOL for
+  // the dollar-account launch); a pair involving one is refused with 422
+  // FX_CURRENCY_DISABLED. Empty = none.
+  @IsString()
+  DISABLED_CURRENCIES = '';
+
   // --- Feeds. Comma-separated names of the enabled PriceFeeds. "stub" keeps
   // the whole stack offline for local dev; production runs coinbase+kraken
   // for crypto and fiat for the USD legs. An unknown name fails at boot.

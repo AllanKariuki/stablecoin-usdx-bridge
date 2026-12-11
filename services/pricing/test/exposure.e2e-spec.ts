@@ -41,7 +41,7 @@ describe('pricing reserve-first exposure (real Postgres)', () => {
   } as unknown as Aggregator;
 
   function makeService(ledger: CoreLedgerClient): QuotesService {
-    return new QuotesService(ledger, aggregator, new PairsRepository(db), guard);
+    return new QuotesService(ledger, aggregator, new PairsRepository(db), guard, { get: () => '' } as unknown as ConfigService);
   }
 
   function happyLedger(): CoreLedgerClient {

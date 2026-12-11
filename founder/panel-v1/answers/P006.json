@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Dollars held in an app that isn't licensed yet sounds like crypto to me, and I know someone who lost money on one of those. My salary and savings already sit in M-Pesa and M-Shwari, so I'm not moving them to an unknown app.",
+  "objection": "It's not licensed by the Central Bank yet. If it disappears, who gives me my money back?",
+  "would_change_my_mind": "A full CBK licence, plus seeing a few people I know use it and withdraw their money without problems.",
+  "price_too_cheap": 0.1,
+  "price_cheap": 0.5,
+  "price_expensive": 2,
+  "price_too_expensive": 4
+}

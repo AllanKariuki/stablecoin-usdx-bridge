@@ -68,6 +68,7 @@ describe('pricing quotes endpoint (e2e, FakeIssuer, overridden ledger/guard/db)'
     // not the quote pipeline's. Same override scripts/stack.sh applies to
     // the stub-only local stack.
     process.env.PRICING_MIN_SOURCES = '1';
+    process.env.DISABLED_CURRENCIES = 'SOL';
 
     const moduleRef = await Test.createTestingModule({ imports: [createAppModule('test', 'test')] })
       .overrideProvider(DbService)
@@ -307,6 +308,21 @@ describe('pricing quotes endpoint (e2e, FakeIssuer, overridden ledger/guard/db)'
           .send({ ...body, ...bad })
           .expect(422);
         expect(res.body.code).toBe('USDX_USES_ISSUANCE');
+      }
+      expect(ledgerCalls).toHaveLength(0);
+    });
+
+    it('refuses a pair involving a disabled currency with FX_CURRENCY_DISABLED', async () => {
+      for (const bad of [
+        { from: 'USD', to: 'SOL' },
+        { from: 'sol', to: 'USD' },
+      ]) {
+        const res = await request(app.getHttpServer())
+          .post('/quotes')
+          .set('Authorization', `Bearer ${await token(['pricing.quote'])}`)
+          .send({ ...body, ...bad })
+          .expect(422);
+        expect(res.body.code).toBe('FX_CURRENCY_DISABLED');
       }
       expect(ledgerCalls).toHaveLength(0);
     });

@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "I have had my money stuck on an app before, so I do not put my savings on something that is not licensed yet. 'In progress' is not the same as licensed, and it is only a waitlist.",
+  "objection": "CBK licensing is only 'in progress'. If it disappears or freezes, who gives me my money back? Reserves published monthly are just their word.",
+  "would_change_my_mind": "A CBK licence I can verify myself, and a few months of people I know getting their money out with no problems.",
+  "price_too_cheap": 0.2,
+  "price_cheap": 0.5,
+  "price_expensive": 1.5,
+  "price_too_expensive": 3
+}

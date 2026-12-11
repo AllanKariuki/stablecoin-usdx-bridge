@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { featureEnabled, type FeatureKey } from '@damp/web-shared';
 import { AuthCallback, RequireAuth, RequirePermission, RequireRole, useAuth } from '@damp/web-shared/auth';
 import { NotFoundPage } from '@damp/web-shared/pages';
 import { FullPageLoader } from '@damp/web-shared/ui';
@@ -34,6 +36,11 @@ import SettingsPage from './pages/SettingsPage';
 /** Staff who sign in here are pointed at the Ops Console instead. */
 const OPS_CONSOLE = { label: 'Open the Ops Console', href: 'http://localhost:5174' };
 
+/** A switched-off module is simply not there. */
+function Feature({ name, children }: { name: FeatureKey; children: ReactNode }) {
+  return featureEnabled(name) ? children : <NotFoundPage />;
+}
+
 function PublicHome() {
   const { status } = useAuth();
   if (status === 'loading') return <FullPageLoader label="Checking your session" />;
@@ -61,21 +68,21 @@ export default function App() {
         <Route path="/wallets" element={<RequirePermission anyOf={['wallets:read:own']}><WalletsPage /></RequirePermission>} />
         <Route path="/wallets/:walletId" element={<RequirePermission anyOf={['wallets:read:own']}><WalletDetailPage /></RequirePermission>} />
         <Route path="/convert" element={<RequirePermission anyOf={['fx:convert']}><ConvertPage /></RequirePermission>} />
-        <Route path="/trade" element={<RequirePermission anyOf={['fx:convert']}><TradePage /></RequirePermission>} />
-        <Route path="/trade/:asset" element={<RequirePermission anyOf={['fx:convert']}><AssetDetailPage /></RequirePermission>} />
+        <Route path="/trade" element={<Feature name="trading"><RequirePermission anyOf={['fx:convert']}><TradePage /></RequirePermission></Feature>} />
+        <Route path="/trade/:asset" element={<Feature name="trading"><RequirePermission anyOf={['fx:convert']}><AssetDetailPage /></RequirePermission></Feature>} />
         <Route path="/move" element={<Navigate to="/move/deposit" replace />} />
         <Route path="/move/deposit" element={<RequirePermission anyOf={['wallets:write:own']}><DepositPage /></RequirePermission>} />
         <Route path="/move/withdraw" element={<RequirePermission anyOf={['wallets:write:own']}><WithdrawPage /></RequirePermission>} />
         <Route path="/move/:kind" element={<RequirePermission anyOf={['wallets:write:own']}><MoveMoneyPage /></RequirePermission>} />
-        <Route path="/usdx" element={<RequirePermission anyOf={['issuance:create', 'redemption:create']}><UsdxPage /></RequirePermission>} />
+        <Route path="/usdx" element={<Feature name="usdx"><RequirePermission anyOf={['issuance:create', 'redemption:create']}><UsdxPage /></RequirePermission></Feature>} />
         <Route path="/transactions" element={<RequirePermission anyOf={['transactions:read:own']}><TransactionsPage /></RequirePermission>} />
         <Route path="/payments/*" element={<RequirePermission anyOf={['payments:read:own']}><PaymentsPage /></RequirePermission>} />
-        <Route path="/planning/*" element={<RequirePermission anyOf={['payments:read:own']}><PlanningPage /></RequirePermission>} />
-        <Route path="/loans/*" element={<RequirePermission anyOf={['payments:read:own']}><LoansPage /></RequirePermission>} />
+        <Route path="/planning/*" element={<Feature name="planning"><RequirePermission anyOf={['payments:read:own']}><PlanningPage /></RequirePermission></Feature>} />
+        <Route path="/loans/*" element={<Feature name="loans"><RequirePermission anyOf={['payments:read:own']}><LoansPage /></RequirePermission></Feature>} />
         <Route path="/send" element={<RequirePermission anyOf={['payments:write:own']}><SendMoneyPage /></RequirePermission>} />
-        <Route path="/bills" element={<RequirePermission anyOf={['payments:read:own']}><BillsPage /></RequirePermission>} />
-        <Route path="/scan" element={<RequirePermission anyOf={['payments:write:own']}><ScanPage /></RequirePermission>} />
-        <Route path="/pos" element={<RequirePermission anyOf={['merchants:apply']}><PosPage /></RequirePermission>} />
+        <Route path="/bills" element={<Feature name="bills"><RequirePermission anyOf={['payments:read:own']}><BillsPage /></RequirePermission></Feature>} />
+        <Route path="/scan" element={<Feature name="pos"><RequirePermission anyOf={['payments:write:own']}><ScanPage /></RequirePermission></Feature>} />
+        <Route path="/pos" element={<Feature name="pos"><RequirePermission anyOf={['merchants:apply']}><PosPage /></RequirePermission></Feature>} />
         <Route path="/requests" element={<RequirePermission anyOf={['payments:read:own']}><RequestsPage /></RequirePermission>} />
         <Route path="/receive" element={<RequirePermission anyOf={['payments:read:own']}><ReceivePage /></RequirePermission>} />
         <Route path="/verification" element={<RequirePermission anyOf={['kyc:submit']}><VerificationPage /></RequirePermission>} />

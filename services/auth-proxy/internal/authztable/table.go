@@ -401,3 +401,36 @@ var Default = Table{
 	compile("GET", "/audit/anchors", authz.PermissionAuditRead),
 	compile("GET", "/audit/verify", authz.PermissionAuditRead),
 }
+
+// featurePrefixes lists the route prefixes each switchable module owns.
+// crypto and pos have none of their own (crypto is just more currencies on
+// /wallets and /quotes; POS charges live under /merchants with bills), so the
+// gateway cannot gate them; pricing's DISABLED_CURRENCIES covers crypto.
+var featurePrefixes = map[string][]string{
+	"loans":     {"/loans"},
+	"insurance": {"/insurance"},
+	"trading":   {"/orders"},
+	"planning":  {"/planning"},
+	"bills":     {"/merchants"},
+	"usdx":      {"/issuances", "/redemptions", "/bridges"},
+}
+
+// DisabledPrefixes expands a comma-separated DISABLED_FEATURES list into the
+// route prefixes it switches off. Keys with no gateway routes are ignored.
+func DisabledPrefixes(features string) []string {
+	var out []string
+	for _, f := range strings.Split(features, ",") {
+		out = append(out, featurePrefixes[strings.TrimSpace(f)]...)
+	}
+	return out
+}
+
+// UnderAny reports whether path is one of prefixes or below it.
+func UnderAny(prefixes []string, path string) bool {
+	for _, p := range prefixes {
+		if path == p || strings.HasPrefix(path, p+"/") {
+			return true
+		}
+	}
+	return false
+}

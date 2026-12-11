@@ -60,6 +60,12 @@ type config struct {
 	// failure; this proxy owns no database of its own and Redis is purely
 	// an accelerator.
 	RedisURL string `env:"REDIS_URL"`
+
+	// DisabledFeatures is a comma-separated list of modules to switch off at
+	// the gateway (loans, insurance, trading, planning, bills, usdx); their
+	// routes answer 404. Launch profile:
+	// loans,insurance,investments,trading,planning,bills,pos,usdx,crypto
+	DisabledFeatures string `env:"DISABLED_FEATURES"`
 }
 
 func main() {
@@ -125,7 +131,7 @@ func main() {
 
 	health.Register(app)
 	app.Get("/metrics", metrics.Handler())
-	api.New(verifier, resolver, authztable.Default).Register(app)
+	api.New(verifier, resolver, authztable.Default).WithDisabled(authztable.DisabledPrefixes(cfg.DisabledFeatures)).Register(app)
 
 	addr := fmt.Sprintf(":%d", cfg.Port)
 	var cleanup []func(context.Context) error

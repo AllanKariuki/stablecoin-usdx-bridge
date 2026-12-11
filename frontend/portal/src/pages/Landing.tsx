@@ -1,3 +1,4 @@
+import { USDX_ON } from './landing/content';
 import Hero from './landing/Hero';
 import Facts from './landing/Facts';
 import HowItWorks from './landing/HowItWorks';
@@ -18,8 +19,8 @@ export default function Landing() {
     <div className="flex min-h-dvh flex-col gap-3.5 bg-shell p-3 sm:p-4">
       <Hero />
       <Facts />
-      <HowItWorks />
-      <Reserves />
+      {USDX_ON && <HowItWorks />}
+      {USDX_ON && <Reserves />}
       <Bento />
       <Rules />
       <Audiences />

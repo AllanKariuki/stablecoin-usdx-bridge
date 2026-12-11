@@ -63,6 +63,9 @@ spec:
             # the fiat reference rate.
             - name: PRICING_FEEDS
               value: "coinbase,kraken,fiat"
+            # Launch scope: currencies that may not be quoted. Launch profile: BTC,ETH,SOL
+            - name: DISABLED_CURRENCIES
+              value: ""
             # services/audit-trail. audit_outbox rows are written in the same
             # transaction as each pair-policy change; this relay delivers
             # them. The token is audit-trail's INGEST_TOKEN — one Secret,

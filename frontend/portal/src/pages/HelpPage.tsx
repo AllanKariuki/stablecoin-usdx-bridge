@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowLeftRight, CircleHelp, Coins, Landmark, Search, Send, ShieldCheck, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { featureEnabled, type FeatureKey } from '@damp/web-shared';
 import { useAuth } from '@damp/web-shared/auth';
 import { NotFoundPage } from '@damp/web-shared/pages';
 import { Card, EmptyState, Input, LinkButton, NavTabs, PageHeader } from '@damp/web-shared/ui';
@@ -14,7 +15,10 @@ interface Topic {
   title: string;
   icon: LucideIcon;
   link?: { to: string; label: string };
-  faqs: Array<{ q: string; a: string }>;
+  /** Hidden when this module is switched off. */
+  feature?: FeatureKey;
+  /** `feature` hides the answer; `launchA` replaces one that names USD-X or crypto. */
+  faqs: Array<{ q: string; a: string; feature?: FeatureKey; launchA?: string }>;
 }
 
 /**
@@ -43,9 +47,9 @@ const TOPICS: Topic[] = [
     icon: Wallet,
     link: { to: '/wallets', label: 'Go to wallets' },
     faqs: [
-      { q: 'Can I hold more than one wallet?', a: 'Yes. You can open one wallet per currency — US dollars, euros, pounds, Kenyan shillings, Bitcoin, Ether and Solana — plus USD-X on Ethereum and on Solana. Add one from Wallets → Add wallet.' },
-      { q: 'Who holds my crypto?', a: 'Your Bitcoin, Ether and Solana are held for you by the platform with a regulated custodian. Your balance is a claim on that pooled holding, recorded on our ledger — you don’t need to manage keys or addresses.' },
-      { q: 'What is a default wallet?', a: 'Where you hold more than one wallet in the same currency (USD-X on two chains), the default is the one payments land in when nobody names a specific wallet.' },
+      { q: 'Can I hold more than one wallet?', a: 'Yes. You can open one wallet per currency — US dollars, euros, pounds, Kenyan shillings, Bitcoin, Ether and Solana — plus USD-X on Ethereum and on Solana. Add one from Wallets → Add wallet.', launchA: 'Yes. You can open one wallet per currency — US dollars and Kenyan shillings. Add one from Wallets → Add wallet.' },
+      { q: 'Who holds my crypto?', a: 'Your Bitcoin, Ether and Solana are held for you by the platform with a regulated custodian. Your balance is a claim on that pooled holding, recorded on our ledger — you don’t need to manage keys or addresses.', feature: 'crypto' },
+      { q: 'What is a default wallet?', a: 'Where you hold more than one wallet in the same currency (USD-X on two chains), the default is the one payments land in when nobody names a specific wallet.', feature: 'usdx' },
     ],
   },
   {
@@ -57,7 +61,7 @@ const TOPICS: Topic[] = [
       { q: 'How is the rate set?', a: 'We price every conversion from several market sources at once and take the middle price. If the sources disagree too much or go stale, we pause quoting that currency rather than give you a bad rate.' },
       { q: 'Why does the quote expire?', a: 'Crypto prices move quickly, so a crypto quote is valid for about 30 seconds (fiat for a few minutes). The screen fetches a fresh one automatically when it runs out — you always confirm against a live price.' },
       { q: 'What does it cost?', a: 'The spread shown on the quote is the only fee. What you see as “You receive” is exactly what lands in your wallet.' },
-      { q: 'Why can’t I convert Bitcoin straight to USD-X?', a: 'USD-X is issued 1:1 against US dollars. Convert to USD first, then turn USD into USD-X — that keeps every USD-X backed by a real dollar.' },
+      { q: 'Why can’t I convert Bitcoin straight to USD-X?', a: 'USD-X is issued 1:1 against US dollars. Convert to USD first, then turn USD into USD-X — that keeps every USD-X backed by a real dollar.', feature: 'usdx' },
     ],
   },
   {
@@ -66,9 +70,9 @@ const TOPICS: Topic[] = [
     icon: Send,
     link: { to: '/send', label: 'Send money' },
     faqs: [
-      { q: 'Can I pay from any wallet?', a: 'Yes. Pick the wallet to pay from — fiat, crypto or USD-X. If it’s a different currency from what the recipient gets, we quote the conversion and the recipient receives the exact amount in their currency.' },
-      { q: 'Why does paying with USD-X take a few minutes?', a: 'Paying from USD-X first redeems it to dollars, which needs the tokens burned on-chain. Your payment completes as soon as the burn confirms; you can watch it on the receipt.' },
-      { q: 'Can I pay a bank or M-Pesa from a crypto wallet?', a: 'Not in one step. Bank and M-Pesa payouts move a single currency, so convert to that currency first, then send.' },
+      { q: 'Can I pay from any wallet?', a: 'Yes. Pick the wallet to pay from — fiat, crypto or USD-X. If it’s a different currency from what the recipient gets, we quote the conversion and the recipient receives the exact amount in their currency.', launchA: 'Yes. Pick the wallet to pay from. If it’s a different currency from what the recipient gets, we quote the conversion and the recipient receives the exact amount in their currency.' },
+      { q: 'Why does paying with USD-X take a few minutes?', a: 'Paying from USD-X first redeems it to dollars, which needs the tokens burned on-chain. Your payment completes as soon as the burn confirms; you can watch it on the receipt.', feature: 'usdx' },
+      { q: 'Can I pay a bank or M-Pesa from a crypto wallet?', a: 'Not in one step. Bank and M-Pesa payouts move a single currency, so convert to that currency first, then send.', feature: 'crypto' },
     ],
   },
   {
@@ -84,6 +88,7 @@ const TOPICS: Topic[] = [
   },
   {
     id: 'usdx',
+    feature: 'usdx',
     title: 'USD-X',
     icon: Coins,
     link: { to: '/usdx', label: 'Open USD-X' },
@@ -132,7 +137,15 @@ function HelpCenter() {
   const q = query.trim().toLowerCase();
   const topics = useMemo(
     () =>
-      TOPICS.map((t) => ({ ...t, faqs: t.faqs.filter((f) => !q || `${f.q} ${f.a} ${t.title}`.toLowerCase().includes(q)) })).filter((t) => t.faqs.length > 0),
+      TOPICS.filter((t) => !t.feature || featureEnabled(t.feature))
+        .map((t) => ({
+          ...t,
+          faqs: t.faqs
+            .filter((f) => !f.feature || featureEnabled(f.feature))
+            .map((f) => (f.launchA && !(featureEnabled('crypto') && featureEnabled('usdx')) ? { ...f, a: f.launchA } : f))
+            .filter((f) => !q || `${f.q} ${f.a} ${t.title}`.toLowerCase().includes(q)),
+        }))
+        .filter((t) => t.faqs.length > 0),
     [q],
   );
 

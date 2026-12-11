@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@damp/web-shared/auth';
 import { Logo } from '@damp/web-shared/ui';
-import { NAV_LINKS, OPS_CONSOLE_URL } from './content';
+import { NAV_LINKS, OPS_CONSOLE_URL, USDX_ON } from './content';
 
 export function Cta() {
   const { register } = useAuth();
@@ -19,7 +19,7 @@ export function Cta() {
           Open an account in about five minutes.
         </h2>
         <p className="m-0 text-[17px] leading-relaxed text-[#e4ebfa]">
-          Sign up, verify your ID, link a bank or mobile money. Your first deposit can be USD-X before lunch.
+          {USDX_ON ? 'Sign up, verify your ID, link a bank or mobile money. Your first deposit can be USD-X before lunch.' : 'Sign up, verify your ID, link a bank or mobile money. Your first deposit can land before lunch.'}
         </p>
       </div>
       <button
@@ -57,7 +57,7 @@ export function Footer() {
         </nav>
       </div>
       <p className="m-0 border-t border-line pt-4 text-[12.5px] leading-relaxed text-subtle">
-        USD-X is issued against fiat held on the ledger and burned when redeemed.
+        {USDX_ON ? 'USD-X is issued against fiat held on the ledger and burned when redeemed.' : 'Every balance is a line in a double-entry ledger.'}
       </p>
     </footer>
   );

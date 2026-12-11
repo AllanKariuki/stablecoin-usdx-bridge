@@ -1,3 +1,4 @@
+import { featureEnabled } from '@damp/web-shared';
 import type { Wallet } from '@damp/web-shared/api';
 
 /** The assets the portal knows how to draw — fixed glyphs and colours, never by rank. */
@@ -22,12 +23,22 @@ export const CURRENCY_META: Record<string, CurrencyMeta> = {
   USDX: { glyph: 'X', name: 'USD-X', color: '#0E2463', onColor: '#1FD3E6' },
 };
 
-export const currencyMeta = (code: string): CurrencyMeta => CURRENCY_META[code] ?? { glyph: code.slice(0, 2), name: code, color: '#56627A', onColor: '#FFFFFF', small: code.length > 2 };
+/** Customers see plain dollars unless the USD-X product is switched on. */
+const usdxName = () => (featureEnabled('usdx') ? 'USD-X' : 'US Dollar');
+
+export const currencyMeta = (code: string): CurrencyMeta =>
+  code === 'USDX' ? { ...CURRENCY_META.USDX, name: usdxName() } : CURRENCY_META[code] ?? { glyph: code.slice(0, 2), name: code, color: '#56627A', onColor: '#FFFFFF', small: code.length > 2 };
 
 /** Which Wallets-page section a wallet belongs in. */
 export type WalletSection = 'fiat' | 'crypto' | 'usdx';
 
-export const SECTION_LABEL: Record<WalletSection, string> = { fiat: 'Fiat', crypto: 'Crypto', usdx: 'USD-X' };
+export const SECTION_LABEL: Record<WalletSection, string> = {
+  fiat: 'Fiat',
+  crypto: 'Crypto',
+  get usdx() {
+    return usdxName();
+  },
+};
 
 /** kind comes from GET /currencies (FIAT | CRYPTO); USD-X is its own section. */
 export const walletSection = (wallet: Pick<Wallet, 'currency'>): WalletSection =>

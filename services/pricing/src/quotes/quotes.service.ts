@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PlatformException } from '@damp/nest-platform';
 import { CoreLedgerClient, LedgerQuote } from '../core-ledger/core-ledger.client';
 import { EXPOSURE_GUARD, ExposureGuard } from '../exposure/exposure-guard';
@@ -59,12 +60,23 @@ export interface QuoteResponse {
  */
 @Injectable()
 export class QuotesService {
+  private readonly disabledCurrencies: Set<string>;
+
   constructor(
     private readonly ledger: CoreLedgerClient,
     private readonly aggregator: Aggregator,
     private readonly pairs: PairsRepository,
     @Inject(EXPOSURE_GUARD) private readonly exposure: ExposureGuard,
-  ) {}
+    config: ConfigService,
+  ) {
+    this.disabledCurrencies = new Set(
+      (config.get<string>('DISABLED_CURRENCIES', { infer: true }) ?? '')
+        .split(',')
+        .map((c) => c.trim().toUpperCase())
+        .filter(Boolean),
+    );
+  }
+
 
   async create(input: QuoteRequest): Promise<QuoteResponse> {
     const from = input.from.toUpperCase();
@@ -87,6 +99,10 @@ export class QuotesService {
         'USDX_USES_ISSUANCE',
         'USD-X is never quoted: it is issued 1:1 against USD, so route issuance instead',
       );
+    }
+    const disabled = [from, to].find((c) => this.disabledCurrencies.has(c));
+    if (disabled) {
+      throw new PlatformException(HttpStatus.UNPROCESSABLE_ENTITY, 'FX_CURRENCY_DISABLED', `${disabled} is not available`);
     }
     if (!isQuotable(from) || !isQuotable(to)) {
       throw new PlatformException(HttpStatus.UNPROCESSABLE_ENTITY, 'UNSUPPORTED_PAIR', `${from}/${to} is not a quotable pair`);

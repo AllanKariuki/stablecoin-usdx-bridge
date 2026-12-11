@@ -1,8 +1,13 @@
 import { ShieldCheck } from 'lucide-react';
 import { kycApi } from '@damp/web-shared/api';
+import { featureEnabled } from '@damp/web-shared';
 import { useAuth } from '@damp/web-shared/auth';
 import { useAsync, humanize } from '@damp/web-shared/lib';
 import { Callout, LinkButton } from '@damp/web-shared/ui';
+
+// What the next tier unlocks, in words; empty when nothing it unlocks is on, so no dangling "lets you .".
+const unlocks = (s: { nextTierRequires?: unknown; can: { deposit: boolean; issue: boolean } }) =>
+  s.nextTierRequires ? [!s.can.deposit && 'deposit', !s.can.issue && featureEnabled('usdx') && 'issue USD-X'].filter(Boolean).join(' and ') : '';
 
 /**
  * Shown on Home when verification is the next thing standing between the
@@ -41,7 +46,7 @@ export default function KycBanner() {
         }
       >
         You’re on {humanize(s.tier)}.{' '}
-        {s.nextTierRequires ? `${humanize(s.nextTierRequires.tier)} lets you ${[!s.can.deposit && 'deposit', !s.can.issue && 'issue USD-X'].filter(Boolean).join(' and ')}.` : ''}
+        {unlocks(s) ? `${humanize(s.nextTierRequires!.tier)} lets you ${unlocks(s)}.` : ''}
       </Callout>
     );
   }

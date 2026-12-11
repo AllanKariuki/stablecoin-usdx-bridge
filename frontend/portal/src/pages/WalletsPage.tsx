@@ -156,7 +156,7 @@ export default function WalletsPage() {
       <PageHeader
         eyebrow="Wallets"
         title="Your wallets"
-        description="One balance per currency, plus USD-X on each chain you use."
+        description="One balance per currency."
         actions={
           <>
             <IconButton label={hidden ? 'Show balances' : 'Hide balances'} aria-pressed={hidden} onClick={toggleBalancesHidden} className="border border-line-strong">

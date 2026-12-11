@@ -1,0 +1,135 @@
+{
+ "business": "DAMP: a dollar account for everyday Kenyans (save in dollars, spend in shillings via M-Pesa)",
+ "seed": 101021,
+ "dealt": 20,
+ "answered": 20,
+ "skipped": [],
+ "buys": 0,
+ "passes": 20,
+ "buy_rate": 0.0,
+ "by_segment": [
+  [
+   "Salaried lower-middle (teacher, clerk, shop staff), income in KES per month",
+   7,
+   0.0
+  ],
+  [
+   "Informal or hustle earner (boda, mama mboga, casual work), income in KES per month",
+   7,
+   0.0
+  ],
+  [
+   "Receives money from family abroad, income in KES per month",
+   2,
+   0.0
+  ],
+  [
+   "Urban professional or freelancer, income in KES per month",
+   4,
+   0.0
+  ]
+ ],
+ "by_behaviour": [
+  [
+   "Deal and fee watcher",
+   3,
+   0.0
+  ],
+  [
+   "Reads every review",
+   2,
+   0.0
+  ],
+  [
+   "Asks friends first",
+   2,
+   0.0
+  ],
+  [
+   "M-Pesa loyalist",
+   5,
+   0.0
+  ],
+  [
+   "Burned before",
+   3,
+   0.0
+  ],
+  [
+   "Chama saver",
+   3,
+   0.0
+  ],
+  [
+   "Crypto curious",
+   2,
+   0.0
+  ]
+ ],
+ "by_income": [
+  [
+   "$58,000 and up",
+   7,
+   0.0
+  ],
+  [
+   "$26,000 to $58,000",
+   7,
+   0.0
+  ],
+  [
+   "under $26,000",
+   6,
+   0.0
+  ]
+ ],
+ "why_not": [
+  [
+   "trust",
+   19,
+   [
+    "I am broke by the 15th, so I am not parking my salary in an app that is not licensed yet. The 1% fee looks fine, but I would wait and see who else uses it first.",
+    "Not licensed yet, just a waitlist, and I know someone who lost money on a crypto app. My salary is in shillings and M-Pesa works fine, so I will not move savings into something the CBK has not approved."
+   ],
+   [
+    "P001",
+    "P002"
+   ]
+  ],
+  [
+   "need",
+   1,
+   [
+    "I earn shillings and spend shillings, so why would I hold dollars? My emergency fund is on M-Pesa and it works fine."
+   ],
+   [
+    "P011"
+   ]
+  ]
+ ],
+ "why_yes": [],
+ "flip": [
+  "A CBK licence granted, plus friends or my SACCO already using it and getting their money out to M-Pesa without trouble.",
+  "A CBK licence granted, plus a few months of people I know using it and withdrawing to M-Pesa without trouble.",
+  "CBK licence confirmed, plus a few months of good Play Store ratings and real reviews showing withdrawals to M-Pesa work.",
+  "A CBK licence, plenty of good Play Store reviews from real people, and proof it pays me more than M-Shwari or Ziidi.",
+  "A friend or relative I trust has used it for a few months and got their money back out, and the Central Bank licence is approved.",
+  "A full CBK licence, plus seeing a few people I know use it and withdraw their money without problems.",
+  "A CBK licence I can check myself, and a friend I trust who has withdrawn real money from it without trouble.",
+  "A Central Bank licence, plus my chama or a SACCO I know using it, and seeing people I know withdraw to M-Pesa without trouble for a few months.",
+  "Two or three friends already using it for a few months, plus the Central Bank licence confirmed.",
+  "Seeing the Central Bank of Kenya licence granted, plus friends I know who withdrew to M-Pesa without trouble for a few months.",
+  "Licence from the Central Bank confirmed, plus seeing friends use it and get paid on it without trouble.",
+  "A CBK licence granted, and my chama or someone I trust already using it and telling me they got their money out.",
+  "A Central Bank of Kenya licence confirmed, plus friends or my SACCO already using it and getting their money out to M-Pesa without trouble.",
+  "A CBK licence I can verify myself, and a few months of people I know getting their money out with no problems.",
+  "A full Central Bank of Kenya licence, plus Safaricom or M-Pesa openly backing it and a friend of mine using it without problems.",
+  "CBK licence granted, plus a few months of other people I know using it and withdrawing to M-Pesa without problems.",
+  "A real Central Bank of Kenya licence, and seeing that people I know are using it and getting their money out on M-Pesa without problems.",
+  "A CBK licence or a named licensed bank holding the reserves, plus an independent audit, and a dollar balance that earns interest.",
+  "CBK licence confirmed, and my chama or someone I know already using it and getting their money out without trouble.",
+  "A full CBK licence, plus friends I trust who have withdrawn their money to M-Pesa without any trouble."
+ ],
+ "purchases_first_month_per_buyer": null,
+ "price_answers": 20
+}
