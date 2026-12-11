@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { ArrowLeftRight, CircleHelp, Coins, Landmark, Search, Send, ShieldCheck, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Card, EmptyState, Input, LinkButton, PageHeader } from '@damp/web-shared/ui';
+import { useAuth } from '@damp/web-shared/auth';
+import { NotFoundPage } from '@damp/web-shared/pages';
+import { Card, EmptyState, Input, LinkButton, NavTabs, PageHeader } from '@damp/web-shared/ui';
+import ContactTab from './help/ContactTab';
+import TicketThreadPage from './help/TicketThreadPage';
+import TicketsTab from './help/TicketsTab';
 
 interface Topic {
   id: string;
@@ -17,6 +23,20 @@ interface Topic {
  * USD-X peg), so the help never promises something the money path doesn't.
  */
 const TOPICS: Topic[] = [
+  {
+    id: 'faq',
+    title: 'Quick answers',
+    icon: CircleHelp,
+    faqs: [
+      { q: 'What are the fees?', a: 'Conversions carry a spread, shown on the quote before you confirm — it is the only fee on a conversion, and what you see as “You receive” is what lands in your wallet.' },
+      { q: 'How long does a conversion take?', a: 'A quote is held for about 30 seconds for crypto and a few minutes for fiat. Confirm inside that window and the amount you saw is the amount you get.' },
+      { q: 'Are there limits?', a: 'Limits can apply to payments and withdrawals depending on your account and verification status. If one applies, the screen tells you before anything moves. Contact us if you need it raised.' },
+      { q: 'Why am I asked to verify my identity?', a: 'Regulations require it before money moves in or out. Until you’re verified, deposits, withdrawals and payments stay paused; you can start from Verification.' },
+      { q: 'What happens if a payment fails?', a: 'A failed payment does not take money from your account. You get a notification with the reason, and you can try again or contact us with the payment reference.' },
+      { q: 'How is my account kept secure?', a: 'Sign-in is handled by a dedicated identity provider, and you can review your sessions and security options in Settings → Security. We never ask for your password by email or chat.' },
+      { q: 'How do I reach a person?', a: 'Open the Contact us tab, describe the problem and, if it concerns a payment, add its reference. Replies appear in My tickets and are emailed to you.' },
+    ],
+  },
   {
     id: 'wallets',
     title: 'Wallets',
@@ -85,6 +105,29 @@ const TOPICS: Topic[] = [
 ];
 
 export default function HelpPage() {
+  const { can } = useAuth();
+  const support = can('support:write:own');
+  return (
+    <>
+      <PageHeader eyebrow="Account" title="Help" description="How wallets, conversions and payments work here — and how to reach us." />
+      <NavTabs
+        tabs={[
+          { to: '/help', label: 'Help center', end: true },
+          ...(support ? [{ to: '/help/contact', label: 'Contact us' }, { to: '/help/tickets', label: 'My tickets' }] : []),
+        ]}
+      />
+      <Routes>
+        <Route index element={<HelpCenter />} />
+        <Route path="contact" element={support ? <ContactTab /> : <Navigate to="/help" replace />} />
+        <Route path="tickets" element={support ? <TicketsTab /> : <Navigate to="/help" replace />} />
+        <Route path="tickets/:ticketId" element={support ? <TicketThreadPage /> : <Navigate to="/help" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
+  );
+}
+
+function HelpCenter() {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const topics = useMemo(
@@ -95,7 +138,6 @@ export default function HelpPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Account" title="Help" description="How wallets, conversions and payments work here." />
       <div className="relative mb-5 max-w-xl">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" aria-hidden />
         <Input aria-label="Search help" placeholder="Search, e.g. “M-Pesa” or “fees”" className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />

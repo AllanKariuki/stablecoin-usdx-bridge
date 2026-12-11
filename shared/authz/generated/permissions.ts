@@ -33,6 +33,8 @@ export type Permission =
   "reports:read" |
   "reserves:manage" |
   "reserves:read" |
+  "support:manage" |
+  "support:write:own" |
   "transactions:read:any" |
   "transactions:read:own" |
   "transactions:reverse" |
@@ -65,6 +67,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "payments:manage:any",
     "kyc:submit",
     "notifications:read:own",
+    "support:manage",
     "notifications:webhooks:manage",
     "approvals:propose",
     "approvals:decide",
@@ -96,6 +99,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "payments:manage:any",
     "kyc:submit",
     "notifications:read:own",
+    "support:write:own",
     "notifications:webhooks:manage",
   ],
   "compliance": [
@@ -106,6 +110,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "compliance:cases:manage",
     "compliance:blacklist:manage",
     "notifications:read:own",
+    "support:manage",
     "approvals:propose",
     "approvals:decide",
     "reserves:read",
@@ -125,6 +130,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "payments:write:own",
     "kyc:submit",
     "notifications:read:own",
+    "support:write:own",
     "notifications:webhooks:manage",
   ],
   "treasury": [

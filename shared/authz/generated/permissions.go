@@ -74,6 +74,10 @@ const (
 	PermissionReservesManage Permission = "reserves:manage"
 	// Read reserve status, custodian statements, reconciliation runs and breaks.
 	PermissionReservesRead Permission = "reserves:read"
+	// Work the support queue — read all tickets, assign, reply and resolve.
+	PermissionSupportManage Permission = "support:manage"
+	// Open support tickets and converse on the caller's own tickets.
+	PermissionSupportWriteOwn Permission = "support:write:own"
 	// Read any transaction history, regardless of owner.
 	PermissionTransactionsReadAny Permission = "transactions:read:any"
 	// Read the caller's own transaction history and statements.
@@ -119,6 +123,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionPaymentsManageAny,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
+		PermissionSupportManage,
 		PermissionNotificationsWebhooksManage,
 		PermissionApprovalsPropose,
 		PermissionApprovalsDecide,
@@ -150,6 +155,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionPaymentsManageAny,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
+		PermissionSupportWriteOwn,
 		PermissionNotificationsWebhooksManage,
 	},
 	RoleCompliance: {
@@ -160,6 +166,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionComplianceCasesManage,
 		PermissionComplianceBlacklistManage,
 		PermissionNotificationsReadOwn,
+		PermissionSupportManage,
 		PermissionApprovalsPropose,
 		PermissionApprovalsDecide,
 		PermissionReservesRead,
@@ -179,6 +186,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionPaymentsWriteOwn,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
+		PermissionSupportWriteOwn,
 		PermissionNotificationsWebhooksManage,
 	},
 	RoleTreasury: {
