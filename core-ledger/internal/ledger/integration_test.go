@@ -86,6 +86,55 @@ func TestIntegrationDepositAndWithdraw(t *testing.T) {
 	balanceOf(t, repo, ctx, w.AccountID, "75000")
 }
 
+// An explicit fee replaces the bps fee: the wallet is debited the gross, the
+// fee leg is exactly the fee, and an explicit zero charges nothing even when
+// the schedule would have.
+func TestIntegrationWithdrawExplicitFee(t *testing.T) {
+	repo, _, ctx := testRepo(t)
+	svc := NewService(repo, FeeSchedule{WithdrawalBps: 50})
+	w, err := repo.EnsureWallet(ctx, uniqueUser(t), "USD", "", "", "Main", "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Deposit(ctx, DepositRequest{WalletID: w.ID, Amount: n(1_000_00), IdempotencyKey: key(t, "dep")}); err != nil {
+		t.Fatal(err)
+	}
+	feeAcct, err := svc.systemAccount(ctx, GLTransferFee("USD"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := repo.Balance(ctx, feeAcct.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := svc.Withdraw(ctx, WithdrawRequest{WalletID: w.ID, Amount: n(110_00), Fee: n(10_00), IdempotencyKey: key(t, "fee")}); err != nil {
+		t.Fatalf("Withdraw with fee: %v", err)
+	}
+	balanceOf(t, repo, ctx, w.AccountID, "89000")
+	after, err := repo.Balance(ctx, feeAcct.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := new(big.Int).Abs(new(big.Int).Sub(after, before)); got.Cmp(n(10_00)) != 0 {
+		t.Fatalf("fee account moved by %s, want 1000 (not the 0.5%% bps fee)", got)
+	}
+
+	if _, err := svc.Withdraw(ctx, WithdrawRequest{WalletID: w.ID, Amount: n(100_00), Fee: n(0), IdempotencyKey: key(t, "zero")}); err != nil {
+		t.Fatalf("Withdraw with zero fee: %v", err)
+	}
+	same, err := repo.Balance(ctx, feeAcct.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if same.Cmp(after) != 0 {
+		t.Fatalf("an explicit zero fee still posted a fee leg: %s -> %s", after, same)
+	}
+
+	_, err = svc.Withdraw(ctx, WithdrawRequest{WalletID: w.ID, Amount: n(10_00), Fee: n(10_00), IdempotencyKey: key(t, "bad")})
+	wantCode(t, err, "INVALID_FEE")
+}
+
 // A retried request must return the original transaction, not post a second
 // one. This is the guarantee the whole mint/burn path leans on.
 func TestIntegrationIdempotency(t *testing.T) {

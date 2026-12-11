@@ -99,6 +99,7 @@ describe('IntentsService rail availability', () => {
       { require: jest.fn(async () => undefined) } as never,
       config({ KYC_MIN_TIER_FIAT: 'TIER_1' }),
       {} as never,
+      { preview: jest.fn(async () => ({ fee: '0.00', waived: false })) } as never,
     );
   }
 

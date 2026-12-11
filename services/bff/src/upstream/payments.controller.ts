@@ -35,6 +35,11 @@ export class PaymentsProxyController {
     return this.proxy.forward(this.baseUrl, req, res);
   }
 
+  @All('mpesa/charges')
+  mpesaCharges(@Req() req: Request, @Res() res: Response) {
+    return this.proxy.forward(this.baseUrl, req, res);
+  }
+
   @All(['scheduled-payments', 'scheduled-payments/*path'])
   scheduledPayments(@Req() req: Request, @Res() res: Response) {
     return this.proxy.forward(this.baseUrl, req, res);

@@ -229,6 +229,7 @@ export default function SwapCard({ initialFromId, initialToCurrency, onChanged }
                   {quotePreview.fee} {from.currency}
                 </span>
               </div>
+              {quotePreview.promo && <p className="text-[13px] font-semibold text-navy">Launch offer: no fee on this conversion</p>}
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted">Total</span>
                 <span className="font-mono font-semibold tabular-nums text-ink">

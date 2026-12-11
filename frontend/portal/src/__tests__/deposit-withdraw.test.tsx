@@ -10,7 +10,7 @@ import { renderSignedIn } from '../test/auth';
 const { ledger, walletsApi, payments } = vi.hoisted(() => ({
   ledger: { wallets: vi.fn() },
   walletsApi: { createWallet: vi.fn() },
-  payments: { bankAccounts: vi.fn(), createIntent: vi.fn(), intent: vi.fn() },
+  payments: { bankAccounts: vi.fn(), createIntent: vi.fn(), intent: vi.fn(), mpesaCharge: vi.fn() },
 }));
 vi.mock('@damp/web-shared/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@damp/web-shared/api')>();
@@ -69,6 +69,7 @@ beforeEach(() => {
   [ledger, walletsApi, payments].forEach((group) => Object.values(group).forEach((fn) => fn.mockReset()));
   ledger.wallets.mockResolvedValue([kes, btc]);
   payments.bankAccounts.mockResolvedValue([bank]);
+  payments.mpesaCharge.mockResolvedValue({ fee: '0.00', currency: 'KES', note: '' });
 });
 
 describe('DepositPage', () => {
@@ -94,6 +95,33 @@ describe('DepositPage', () => {
 
     settle(intent({ status: 'SETTLED', settledAt: '2026-11-27T09:01:00.000Z' }));
     expect(await screen.findByText(/money added/i, {}, { timeout: 3000 })).toBeInTheDocument();
+  });
+
+  it('shows the M-Pesa charge and the total on the confirm step, and nothing when it is zero', async () => {
+    const user = userEvent.setup();
+    payments.mpesaCharge.mockResolvedValue({ fee: '11.00', currency: 'KES', note: '' });
+    renderSignedIn(<DepositPage />, ['customer'], '/move/deposit');
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    await user.click(await screen.findByRole('radio', { name: /shillings/i }));
+    await user.type(screen.getByLabelText(/amount/i), '500');
+    await user.type(screen.getByLabelText(/m-pesa number/i), '254712345678');
+    await user.click(screen.getByRole('button', { name: /review/i }));
+    expect(await screen.findByText("M-Pesa charge: KES 11.00 (Safaricom's fee, passed on at cost — DAMP adds nothing)")).toBeInTheDocument();
+    expect(screen.getByText('Total: KES 511.00')).toBeInTheDocument();
+    expect(payments.mpesaCharge).toHaveBeenCalledWith('deposit', '500');
+  });
+
+  it('shows no M-Pesa charge line when the charge is zero', async () => {
+    const user = userEvent.setup();
+    renderSignedIn(<DepositPage />, ['customer'], '/move/deposit');
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    await user.click(await screen.findByRole('radio', { name: /shillings/i }));
+    await user.type(screen.getByLabelText(/amount/i), '500');
+    await user.type(screen.getByLabelText(/m-pesa number/i), '254712345678');
+    await user.click(screen.getByRole('button', { name: /review/i }));
+    await screen.findByRole('button', { name: /confirm deposit/i });
+    await waitFor(() => expect(payments.mpesaCharge).toHaveBeenCalled());
+    expect(screen.queryByTestId('mpesa-charge')).not.toBeInTheDocument();
   });
 
   it('rejects a phone number that is not a Kenyan mobile', async () => {
@@ -131,6 +159,22 @@ describe('WithdrawPage', () => {
     await user.click(screen.getByRole('button', { name: /review/i }));
     expect(await screen.findByText(/you have KSh 1,000.00 available/i)).toBeInTheDocument();
     expect(payments.createIntent).not.toHaveBeenCalled();
+  });
+
+  it('shows the M-Pesa charge and the total on an M-Pesa withdrawal', async () => {
+    const user = userEvent.setup();
+    payments.mpesaCharge.mockResolvedValue({ fee: '25.00', currency: 'KES', note: '' });
+    renderSignedIn(<WithdrawPage />, ['customer'], '/move/withdraw');
+    await user.click(await screen.findByRole('radio', { name: /shillings/i }));
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    await user.click(screen.getByRole('radio', { name: /m-pesa/i }));
+    await user.type(screen.getByLabelText(/m-pesa number/i), '254712345678');
+    await user.click(screen.getByRole('button', { name: /continue/i }));
+    await user.type(screen.getByLabelText(/amount/i), '250');
+    await user.click(screen.getByRole('button', { name: /review/i }));
+    expect(await screen.findByText("M-Pesa charge: KES 25.00 (Safaricom's fee, passed on at cost — DAMP adds nothing)")).toBeInTheDocument();
+    expect(screen.getByText('Total: KES 275.00')).toBeInTheDocument();
+    expect(payments.mpesaCharge).toHaveBeenCalledWith('withdrawal', '250');
   });
 
   it('requires the amount to be retyped, then submits the payout', async () => {

@@ -334,6 +334,40 @@ func TestIdempotencyKeyReuseIsRejected(t *testing.T) {
 	}
 }
 
+// POST /withdrawals takes an optional exact fee: it is the fee leg the response
+// reports, and a fee that swallows the whole amount is refused.
+func TestWithdrawalExplicitFee(t *testing.T) {
+	h := newHarness(t)
+	if dep := h.post(t, "/deposits", h.user+":fee-dep", fiber.Map{"wallet_id": h.usd.ID, "amount": "50.00"}); dep.status != fiber.StatusCreated {
+		t.Fatalf("deposit: %d %s", dep.status, dep.body)
+	}
+
+	res := h.post(t, "/withdrawals", h.user+":fee-wd", fiber.Map{"wallet_id": h.usd.ID, "amount": "11.50", "fee": "1.50"})
+	if res.status != fiber.StatusCreated {
+		t.Fatalf("withdrawal: %d %s", res.status, res.body)
+	}
+	var tx struct {
+		Entries []struct{ Direction, Description, Amount string } `json:"entries"`
+	}
+	if err := json.Unmarshal(res.body, &tx); err != nil {
+		t.Fatal(err)
+	}
+	fee := ""
+	for _, e := range tx.Entries {
+		if e.Direction == "CREDIT" && e.Description == "Withdrawal fee" {
+			fee = e.Amount
+		}
+	}
+	if fee != "1.50" {
+		t.Fatalf("fee leg = %q, want 1.50 — body %s", fee, res.body)
+	}
+
+	over := h.post(t, "/withdrawals", h.user+":fee-over", fiber.Map{"wallet_id": h.usd.ID, "amount": "1.00", "fee": "1.00"})
+	if over.status == fiber.StatusCreated {
+		t.Fatalf("a fee equal to the amount was accepted: %s", over.body)
+	}
+}
+
 // TestIssuanceRetryEnqueuesOneSaga is the specific defect P2 set out to fix:
 // the retry used to insert a second bridge_transfers row under the same
 // correlation id and return a duplicate-key 500.

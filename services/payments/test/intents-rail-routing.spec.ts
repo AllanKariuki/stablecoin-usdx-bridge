@@ -15,7 +15,7 @@ const BANKS = [
   { id: 'bank_mpesa', name: 'M-Pesa', rail: 'mpesa' },
 ];
 
-function harness(beneficiary: Record<string, unknown> | null = null) {
+function harness(beneficiary: Record<string, unknown> | null = null, wallet: { balance?: string } = {}, preview: () => Promise<unknown> = async () => ({ fee: '0.00', waived: false })) {
   const config = { get: () => undefined } as unknown as ConfigService;
   const railNames: string[] = [];
   const createInputs: Array<{ rail: string }> = [];
@@ -45,13 +45,14 @@ function harness(beneficiary: Record<string, unknown> | null = null) {
       availableBanks: jest.fn(async () => BANKS),
     } as never,
     {
-      ensureWallet: jest.fn(async (party: string, currency: string) => ({ id: 'wal_1', user_id: party, currency, chain: '', status: 'ACTIVE' })),
+      ensureWallet: jest.fn(async (party: string, currency: string) => ({ id: 'wal_1', user_id: party, currency, chain: '', status: 'ACTIVE', ...wallet })),
     } as never,
     rails as never,
     { transaction: jest.fn(async (fn: (q: unknown) => Promise<unknown>) => fn({ query: jest.fn(async () => ({ rows: [] })) })) } as never,
     { require: jest.fn(async () => undefined) } as never,
     config,
     {} as never,
+    { preview: jest.fn(preview) } as never,
   );
   return { service, railNames, createInputs };
 }
@@ -99,5 +100,29 @@ describe('intent rail routing', () => {
     await h.service.create({ ...base, direction: 'TRANSFER', currency: 'KES', beneficiaryId: 'ben_w' }).catch(() => undefined);
     expect(h.createInputs[0]?.rail ?? 'internal').toBe('internal');
     expect(h.railNames).not.toContain('stub');
+  });
+
+  describe('M-Pesa withdrawal charge', () => {
+    const withdraw = { ...base, direction: 'WITHDRAWAL' as const, currency: 'KES', phoneNumber: '254712345678' };
+    const code = (err: unknown) => ((err as HttpException).getResponse() as { code?: string }).code;
+
+    it('refuses an amount above the tariff before anything is written', async () => {
+      const aboveTariff = new HttpException({ code: 'MPESA_AMOUNT_ABOVE_TARIFF' }, 422);
+      const h = harness(null, { balance: '1000000.00' }, async () => Promise.reject(aboveTariff));
+      expect(code(await h.service.create(withdraw).catch((e: unknown) => e))).toBe('MPESA_AMOUNT_ABOVE_TARIFF');
+      expect(h.createInputs).toHaveLength(0);
+    });
+
+    it('refuses when the wallet cannot cover the amount plus the charge', async () => {
+      const h = harness(null, { balance: '505.00' }, async () => ({ fee: '11.00', waived: false }));
+      expect(code(await h.service.create(withdraw).catch((e: unknown) => e))).toBe('INSUFFICIENT_FUNDS');
+      expect(h.createInputs).toHaveLength(0);
+    });
+
+    it('accepts when the wallet covers amount plus charge exactly', async () => {
+      const h = harness(null, { balance: '511.00' }, async () => ({ fee: '11.00', waived: false }));
+      await h.service.create(withdraw);
+      expect(h.createInputs[0].rail).toBe('mpesa');
+    });
   });
 });

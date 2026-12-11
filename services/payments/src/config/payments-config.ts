@@ -143,6 +143,28 @@ export class PaymentsConfig {
   @IsNotEmpty()
   PROMISE_CREDIT_KES = '100';
 
+  // --- M-Pesa charges, passed through at cost (founder/pricing.md). Each is a
+  // JSON array of {"max":"100","fee":"0"} bands in KES with inclusive upper
+  // bounds, copied from Safaricom's published business tariff. B2C is paid by
+  // the customer on top of a withdrawal; C2B is paid by the customer to
+  // Safaricom when they top up, so it is only displayed. Empty = no charge.
+  @IsString()
+  MPESA_TARIFF_B2C = '';
+
+  @IsString()
+  MPESA_TARIFF_C2B = '';
+
+  // First round trip free: until this ISO date (unset = off), a party's first
+  // M-Pesa withdrawal of at most PROMO_FIRST_ROUND_TRIP_MAX_KES has its B2C
+  // charge waived, and their first top-up of at most that has its C2B charge
+  // credited back.
+  @IsString()
+  PROMO_FIRST_ROUND_TRIP_UNTIL = '';
+
+  @IsString()
+  @IsNotEmpty()
+  PROMO_FIRST_ROUND_TRIP_MAX_KES = '100';
+
   // Attempts before an event is marked DEAD. Backoff caps at five minutes, so
   // the default of 100 rides out roughly eight hours of notifications being
   // unreachable.

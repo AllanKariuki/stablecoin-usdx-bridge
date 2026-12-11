@@ -80,6 +80,7 @@ describe('payments outbox (real Postgres)', () => {
       db,
       events as never,
       relay,
+      { withdrawalFee: jest.fn(async () => null), topupCredit: jest.fn(async () => null) } as never,
     );
   }
 

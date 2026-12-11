@@ -5,6 +5,7 @@ import { DbService } from '../src/db/db.service';
 import { DbExposureGuard } from '../src/exposure/db-exposure.guard';
 import { parseRate } from '../src/money/rate';
 import { PairsRepository } from '../src/pairs/pairs.repository';
+import { FreeFxPromo } from '../src/quotes/free-fx.promo';
 import { QuotesService } from '../src/quotes/quotes.service';
 import { Aggregator } from '../src/rates/aggregator';
 
@@ -41,7 +42,9 @@ describe('pricing reserve-first exposure (real Postgres)', () => {
   } as unknown as Aggregator;
 
   function makeService(ledger: CoreLedgerClient): QuotesService {
-    return new QuotesService(ledger, aggregator, new PairsRepository(db), guard, { get: () => '' } as unknown as ConfigService);
+    return new QuotesService(ledger, aggregator, new PairsRepository(db), guard, new FreeFxPromo(db, { get: () => '' } as unknown as ConfigService), {
+      get: () => '',
+    } as unknown as ConfigService);
   }
 
   function happyLedger(): CoreLedgerClient {

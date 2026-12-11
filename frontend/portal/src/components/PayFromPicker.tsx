@@ -207,6 +207,7 @@ export default function PayFromPicker({
               {quotePreview.fee} {quoteWallet.currency}
             </span>
           </div>
+          {quotePreview.promo && <p className="text-[13px] font-semibold text-navy">Launch offer: no fee on this conversion</p>}
           <div className="flex items-center justify-between gap-3 border-t border-line pt-2">
             <span className="font-semibold text-ink">Recipient gets</span>
             <span className="font-mono text-base font-bold tabular-nums text-navy">

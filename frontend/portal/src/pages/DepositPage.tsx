@@ -5,6 +5,7 @@ import { paymentsApi, type PaymentIntent } from '@damp/web-shared/api/payments';
 import { useAsync } from '@damp/web-shared/lib';
 import { AmountInput, Button, Callout, Card, Field, Input, KeyValueList, LinkButton, PageHeader, Select, SkeletonRows } from '@damp/web-shared/ui';
 import IntentStatus from '../components/IntentStatus';
+import MpesaCharge from '../components/MpesaCharge';
 import MethodPicker from '../components/MethodPicker';
 import MoveNav from '../components/MoveNav';
 import Stepper from '../components/Stepper';
@@ -198,6 +199,7 @@ export default function DepositPage() {
                   method === 'mpesa' ? { label: 'M-Pesa number', value: phone.trim() } : { label: 'From', value: `${bank?.bankName} ${bank?.accountNumberMasked}` },
                 ]}
               />
+              {method === 'mpesa' && <MpesaCharge direction="deposit" amount={amount} />}
               <Callout tone="info">
                 {method === 'mpesa'
                   ? 'You’ll get a prompt on your phone. Your wallet is credited once you approve it and M-Pesa confirms.'

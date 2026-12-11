@@ -68,7 +68,7 @@ describe('pricing audit producer and exposure guard (real Postgres)', () => {
     expect(btcUsd).toMatchObject({ spreadBps: 100, ttlSeconds: 30, enabled: true, maxNotionalUsd: '10000' });
 
     const usdKes = await pairs.find('USD', 'KES');
-    expect(usdKes).toMatchObject({ spreadBps: 50, ttlSeconds: 300, maxNotionalUsd: '10000' });
+    expect(usdKes).toMatchObject({ spreadBps: 100, ttlSeconds: 300, maxNotionalUsd: '10000' });
   });
 
   it('audits a pair change with what it replaced', async () => {

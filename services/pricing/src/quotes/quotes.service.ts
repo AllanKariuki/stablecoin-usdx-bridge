@@ -4,6 +4,7 @@ import { PlatformException } from '@damp/nest-platform';
 import { CoreLedgerClient, LedgerQuote } from '../core-ledger/core-ledger.client';
 import { EXPOSURE_GUARD, ExposureGuard } from '../exposure/exposure-guard';
 import { convertAmount, decimalsFor, formatRate, fromScaled, isQuotable, minimalFromAmount, toScaled } from '../money/rate';
+import { FREE_FX, FreeFxPromo } from './free-fx.promo';
 import { PairsRepository } from '../pairs/pairs.repository';
 import { Aggregator, PricingRateError, RateResult } from '../rates/aggregator';
 
@@ -31,6 +32,8 @@ export interface QuoteResponse {
   amount: string;
   rate: string;
   spread_bps: number;
+  /** The launch promotion applied to this quote ('FREE_FX'), else null. */
+  promo: string | null;
   gross: string;
   fee: string;
   net: string;
@@ -67,6 +70,7 @@ export class QuotesService {
     private readonly aggregator: Aggregator,
     private readonly pairs: PairsRepository,
     @Inject(EXPOSURE_GUARD) private readonly exposure: ExposureGuard,
+    private readonly freeFx: FreeFxPromo,
     config: ConfigService,
   ) {
     this.disabledCurrencies = new Set(
@@ -148,12 +152,25 @@ export class QuotesService {
 
     const { rate, sources } = this.rate(from, to);
 
+    let spreadBps = pair.spreadBps;
     if (amountSide === 'TO') {
       // Solve for the smallest from_amount whose conversion nets at least the
       // requested target. Everything downstream — the notional, the exposure
       // reservation, the ledger pin — keys off the solved amount, exactly as
       // it would for a FROM-side quote of that size.
-      amountScaled = minimalFromAmount(amountScaled, rate, fromDecimals, toDecimals, pair.spreadBps);
+      amountScaled = minimalFromAmount(amountScaled, rate, fromDecimals, toDecimals, spreadBps);
+    }
+
+    // The launch promotion zeroes the spread. A TO-side amount was solved at
+    // the full spread, so it is the larger figure the allowance is charged
+    // for, and is solved again below at 0 — a smaller pin, never a bigger one.
+    let promo: string | null = null;
+    if (spreadBps > 0 && (await this.freeFx.take(partyId, this.notionalUsdOf(from, amountScaled, fromDecimals)))) {
+      promo = FREE_FX;
+      spreadBps = 0;
+      if (amountSide === 'TO') {
+        amountScaled = minimalFromAmount(toScaled(input.amount, toDecimals), rate, fromDecimals, toDecimals, spreadBps);
+      }
     }
     const amount = fromScaled(amountScaled, fromDecimals);
 
@@ -166,7 +183,8 @@ export class QuotesService {
       quote: to,
       fromAmount: amount,
       rate: formatRate(rate),
-      spreadBps: pair.spreadBps,
+      spreadBps,
+      promo,
       sources,
     });
 
@@ -179,7 +197,7 @@ export class QuotesService {
         baseCcy: from,
         quoteCcy: to,
         rate: formatRate(rate),
-        spreadBps: pair.spreadBps,
+        spreadBps,
         source: `pricing:${sources.join('+')}`,
         ttlSeconds: pair.ttlSeconds,
         fromAmount: amount,
@@ -198,7 +216,7 @@ export class QuotesService {
     // The numbers the caller sees are the exact numbers the ledger will
     // book: the same Convert() arithmetic, so a preview can never disagree
     // with the journal by a rounding residue.
-    const conversion = convertAmount(amountScaled, rate, fromDecimals, toDecimals, pair.spreadBps);
+    const conversion = convertAmount(amountScaled, rate, fromDecimals, toDecimals, spreadBps);
 
     return {
       quote_id: quote.id,
@@ -207,7 +225,8 @@ export class QuotesService {
       amount_side: amountSide,
       amount,
       rate: formatRate(rate),
-      spread_bps: pair.spreadBps,
+      spread_bps: spreadBps,
+      promo,
       gross: fromScaled(conversion.gross, toDecimals),
       fee: fromScaled(conversion.fee, toDecimals),
       net: fromScaled(conversion.net, toDecimals),

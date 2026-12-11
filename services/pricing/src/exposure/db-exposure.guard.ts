@@ -83,8 +83,8 @@ export class DbExposureGuard implements ExposureGuard {
 
       const { rows: inserted } = await client.query<{ reservation_id: string }>(
         `INSERT INTO quotes_issued
-           (party_id, base, quote, from_amount, rate, spread_bps, notional_usd, sources, expires_at, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::numeric, $8::jsonb, now() + make_interval(secs => $9), 'RESERVED')
+           (party_id, base, quote, from_amount, rate, spread_bps, notional_usd, sources, expires_at, status, promo)
+         VALUES ($1, $2, $3, $4, $5, $6, $7::numeric, $8::jsonb, now() + make_interval(secs => $9), 'RESERVED', $10)
          RETURNING reservation_id`,
         [
           partyId,
@@ -96,6 +96,7 @@ export class DbExposureGuard implements ExposureGuard {
           notionalUsd,
           JSON.stringify(quote.sources),
           pair.ttlSeconds,
+          quote.promo ?? null,
         ],
       );
 

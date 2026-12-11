@@ -36,7 +36,7 @@ describe('planning (real Postgres)', () => {
   };
   const service = () => new PlanningService(repo, db, ledger as never, { assertAmount: jest.fn() } as never);
   const settlement = () =>
-    new SettlementService(intents, {} as never, {} as never, ledger as never, db, outbox, { kick: jest.fn() } as never);
+    new SettlementService(intents, {} as never, {} as never, ledger as never, db, outbox, { kick: jest.fn() } as never, { withdrawalFee: jest.fn(async () => null), topupCredit: jest.fn(async () => null) } as never);
 
   /** A settled (or other-status) merchant-less outflow inserted directly. */
   async function outflow(over: { id?: string; party?: string; merchantId?: string | null; amount?: string; currency?: string; settledAt?: Date; status?: string } = {}) {

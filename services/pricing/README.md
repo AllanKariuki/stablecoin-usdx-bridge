@@ -128,7 +128,7 @@ role listed:
 `migrations/` runs at boot (same runner as rms):
 
 - `pricing_pairs` — policy for every ordered pair among the seven quotable
-  currencies (seeded: fiat↔fiat 50bps/300s, anything with crypto
+  currencies (seeded: fiat↔fiat 100bps/300s (50bps until migration 005), anything with crypto
   100bps/30s, max notional $10,000).
 - `quotes_issued` — one row per requested quote, born `RESERVED` and flipped
   to `ISSUED` with the ledger's quote id; the exposure record the
