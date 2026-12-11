@@ -239,6 +239,14 @@ var Default = Table{
 	compile("GET", "/notification-preferences", authz.PermissionNotificationsReadOwn),
 	compile("PUT", "/notification-preferences", authz.PermissionNotificationsReadOwn),
 
+	// The account centre: every route acts on the caller's own party (the
+	// X-User-Id this proxy sets), so the own-scope notifications permission
+	// every customer holds is the gate.
+	compile("GET", "/me/preferences", authz.PermissionNotificationsReadOwn),
+	compile("PUT", "/me/preferences", authz.PermissionNotificationsReadOwn),
+	compile("GET", "/me/security", authz.PermissionNotificationsReadOwn),
+	compile("DELETE", "/me/sessions/:sessionId", authz.PermissionNotificationsReadOwn),
+
 	compile("GET", "/webhooks", authz.PermissionNotificationsWebhooksManage),
 	compile("POST", "/webhooks", authz.PermissionNotificationsWebhooksManage),
 	compile("DELETE", "/webhooks/:webhookId", authz.PermissionNotificationsWebhooksManage),

@@ -1,18 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Route, Routes } from 'react-router-dom';
 import type { Bank, BankAccount } from '@damp/web-shared/api/payments';
 import BankAccountsTab from '../pages/payments/BankAccountsTab';
 import HelpPage from '../pages/HelpPage';
+import SettingsPage from '../pages/SettingsPage';
 import ProfileMenu from '../components/ProfileMenu';
 import { renderSignedIn } from '../test/auth';
 
-const { payments } = vi.hoisted(() => ({
+const { payments, accountMock, notifications } = vi.hoisted(() => ({
+  accountMock: { security: vi.fn(), preferences: vi.fn(), setPreferences: vi.fn(), revokeSession: vi.fn() },
+  notifications: { preferences: vi.fn() },
   payments: { bankAccounts: vi.fn(), availableBanks: vi.fn(), registerBankAccount: vi.fn(), verifyBankAccount: vi.fn(), removeBankAccount: vi.fn() },
 }));
 vi.mock('@damp/web-shared/api/payments', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@damp/web-shared/api/payments')>();
   return { ...actual, paymentsApi: { ...actual.paymentsApi, ...payments } };
+});
+
+vi.mock('@damp/web-shared/api/account', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@damp/web-shared/api/account')>();
+  return { ...actual, accountApi: { ...actual.accountApi, ...accountMock } };
+});
+vi.mock('@damp/web-shared/api/notifications', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@damp/web-shared/api/notifications')>();
+  return { ...actual, notificationsApi: { ...actual.notificationsApi, ...notifications } };
 });
 
 const banks: Bank[] = [
@@ -79,6 +92,46 @@ describe('BankAccountsTab', () => {
     expect(within(list).getByText('M-Pesa')).toBeInTheDocument();
     expect(within(list).getByText('Mobile money')).toBeInTheDocument();
     expect(within(list).getByText('Bank transfer')).toBeInTheDocument();
+  });
+});
+
+describe('SettingsPage', () => {
+  it('lists active sessions on the Security tab and revokes one after confirming', async () => {
+    accountMock.security.mockResolvedValue({
+      emailVerified: true,
+      twoFactorEnabled: false,
+      sessions: [{ id: 'sess-1', ipAddress: '10.0.0.7', started: '2026-12-01T10:00:00Z', lastAccess: '2026-12-02T10:00:00Z', clients: ['Portal'] }],
+    });
+    accountMock.revokeSession.mockResolvedValue({ id: 'sess-1', revoked: true });
+    const user = userEvent.setup();
+    renderSignedIn(
+      <Routes>
+        <Route path="/settings/*" element={<SettingsPage />} />
+      </Routes>,
+      ['customer'],
+      '/settings/security',
+    );
+    expect(await screen.findByText('10.0.0.7')).toBeInTheDocument();
+    expect(screen.getByText('Verified')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^sign out$/i }));
+    await user.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: /^sign out$/i }));
+    await waitFor(() => expect(accountMock.revokeSession).toHaveBeenCalledWith('sess-1'));
+  });
+
+  it('shows mandatory receipts as always on and disabled', async () => {
+    notifications.preferences.mockResolvedValue({ overrides: [], mandatory: [{ event: 'payment.settled', channel: 'IN_APP' }] });
+    renderSignedIn(
+      <Routes>
+        <Route path="/settings/*" element={<SettingsPage />} />
+      </Routes>,
+      ['customer'],
+      '/settings/notifications',
+    );
+    const group = (await screen.findByText('Payment completed')).closest('fieldset')!;
+    expect(within(group).getByRole('checkbox', { name: /in app/i })).toBeDisabled();
+    expect(within(group).getByRole('checkbox', { name: /in app/i })).toBeChecked();
+    expect(within(group).getByRole('checkbox', { name: /email/i })).toBeEnabled();
+    expect(within(group).getByText('Always on')).toBeInTheDocument();
   });
 });
 

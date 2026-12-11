@@ -6,13 +6,18 @@ import HomePage from '../pages/HomePage';
 import { renderSignedIn } from '../test/auth';
 import { resetBalancesVisibility } from '../lib/balancesVisibility';
 
-const { ledger, rates, kyc, approvals, walletsApi } = vi.hoisted(() => ({
+const { ledger, rates, kyc, approvals, walletsApi, account } = vi.hoisted(() => ({
   ledger: { dashboard: vi.fn(), wallets: vi.fn() },
   rates: { rates: vi.fn(), history: vi.fn() },
   kyc: { status: vi.fn() },
   approvals: { list: vi.fn() },
   walletsApi: { currencies: vi.fn() },
+  account: { preferences: vi.fn() },
 }));
+vi.mock('@damp/web-shared/api/account', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@damp/web-shared/api/account')>();
+  return { ...actual, accountApi: { ...actual.accountApi, ...account } };
+});
 vi.mock('@damp/web-shared/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@damp/web-shared/api')>();
   return {
@@ -63,6 +68,7 @@ describe('HomePage', () => {
     approvals.list.mockReset().mockResolvedValue([]);
     ledger.wallets.mockResolvedValue([]);
     walletsApi.currencies.mockReset().mockResolvedValue([]);
+    account.preferences.mockReset().mockResolvedValue({ displayCurrency: 'USD', locale: 'en-KE' });
     sessionStorage.clear();
     localStorage.clear();
     resetBalancesVisibility();
@@ -78,15 +84,34 @@ describe('HomePage', () => {
       recentTransactions: [],
     };
     ledger.dashboard.mockResolvedValue(dash);
-    rates.rates.mockResolvedValue(board([{ currency: 'EUR', rate: '1.10' }]));
+    rates.rates.mockResolvedValue(board([{ currency: 'EUR', rate: '0.50' }]));
     rates.history.mockResolvedValue({ base: 'USD', range: '1M', series: [] });
 
     renderSignedIn(<HomePage />);
 
-    // 0.10 (USD) + 0.10×1.10 (EUR) + 0.10 (USD-X, 1:1) = 0.31 exactly.
-    expect(await screen.findByText('$0.31')).toBeInTheDocument();
+    // 0.10 (USD) + 0.10 / 0.50 EUR-per-USD (EUR) + 0.10 (USD-X, 1:1) = 0.40 exactly.
+    expect(await screen.findByText('$0.40')).toBeInTheDocument();
     // The note only appears when a rate is missing — it must not.
     expect(screen.queryByText(/Some prices are unavailable/)).not.toBeInTheDocument();
+  });
+
+  it('values the portfolio in the display currency preference', async () => {
+    account.preferences.mockResolvedValue({ displayCurrency: 'EUR', locale: 'en-KE' });
+    ledger.dashboard.mockResolvedValue({
+      wallets: [
+        wallet({ id: 'w-usd', currency: 'USD', balance: { amount: '10.00', currency: 'USD', decimals: 2, display: '$10.00' } }),
+        wallet({ id: 'w-eur', currency: 'EUR', balance: { amount: '5.00', currency: 'EUR', decimals: 2, display: '€5.00' } }),
+      ],
+      recentTransactions: [],
+    });
+    // The EUR board quotes 1.25 USD per EUR; the USD board only feeds the chart.
+    rates.rates.mockImplementation(async (base: string) => (base === 'EUR' ? board([{ currency: 'USD', rate: '1.25' }]) : board([])));
+    rates.history.mockResolvedValue({ base: 'USD', range: '1M', series: [] });
+
+    renderSignedIn(<HomePage />);
+
+    // 10 USD / 1.25 + 5 EUR = €13.00.
+    expect(await screen.findByText('€13.00')).toBeInTheDocument();
   });
 
   it('shows — and the missing-prices note when a wallet has no rate', async () => {

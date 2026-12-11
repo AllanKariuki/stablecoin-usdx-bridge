@@ -68,7 +68,7 @@ export async function closeIdentityIssuer(): Promise<void> {
 async function resetSchema(): Promise<void> {
   const pool = new Pool({ connectionString: TEST_DATABASE_URL });
   try {
-    await pool.query('DROP TABLE IF EXISTS memberships, orgs, parties, audit_outbox, schema_migrations CASCADE');
+    await pool.query('DROP TABLE IF EXISTS user_preferences, memberships, orgs, parties, audit_outbox, schema_migrations CASCADE');
   } finally {
     await pool.end();
   }

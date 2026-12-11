@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PlatformException, ServiceTokenClient } from '@damp/nest-platform';
-import { KeycloakGroup, KeycloakUser } from './keycloak-admin.types';
+import { KeycloakCredential, KeycloakGroup, KeycloakSession, KeycloakUser } from './keycloak-admin.types';
 
 /**
  * A hand-rolled client over the exact 3 Keycloak Admin API calls
@@ -37,12 +37,27 @@ export class KeycloakAdminClient {
     return this.request<KeycloakGroup[]>(`/admin/realms/${this.realm}/users/${encodeURIComponent(subject)}/groups`);
   }
 
-  private async request<T>(path: string): Promise<T> {
+  getUserSessions(subject: string): Promise<KeycloakSession[]> {
+    return this.request<KeycloakSession[]>(`/admin/realms/${this.realm}/users/${encodeURIComponent(subject)}/sessions`);
+  }
+
+  getUserCredentials(subject: string): Promise<KeycloakCredential[]> {
+    return this.request<KeycloakCredential[]>(
+      `/admin/realms/${this.realm}/users/${encodeURIComponent(subject)}/credentials`,
+    );
+  }
+
+  async deleteSession(id: string): Promise<void> {
+    await this.request<void>(`/admin/realms/${this.realm}/sessions/${encodeURIComponent(id)}`, 'DELETE');
+  }
+
+  private async request<T>(path: string, method = 'GET'): Promise<T> {
     const accessToken = await this.serviceTokens.accessToken();
 
     let response: Response;
     try {
       response = await fetch(`${this.baseUrl}${path}`, {
+        method,
         headers: { Authorization: `Bearer ${accessToken}` },
       });
     } catch (err) {
@@ -60,6 +75,6 @@ export class KeycloakAdminClient {
         `keycloak returned ${response.status} for ${path}`,
       );
     }
-    return (await response.json()) as T;
+    return (response.status === 204 ? undefined : await response.json()) as T;
   }
 }

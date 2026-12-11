@@ -16,12 +16,18 @@ export type RateMap = Map<string, SymbolStatus | undefined>;
 export const boardRates = (board: { entries: SymbolStatus[] } | undefined): RateMap =>
   new Map((board?.entries ?? []).map((e) => [e.currency, e]));
 
-/** A wallet's balance in USD, or null when the rate is unavailable. */
-export function walletUsdValue(wallet: Wallet, rates: RateMap): string | null {
-  if (isUsdPeg(wallet.currency)) return wallet.balance.amount;
-  const entry = rates.get(wallet.currency);
+/**
+ * A wallet's balance in `base` (the currency `rates` is a board of), or null
+ * when the rate is unavailable. USD-X is valued as USD; a wallet already in
+ * `base` is not on its own board, so it needs no rate.
+ */
+export function walletUsdValue(wallet: Wallet, rates: RateMap, base = 'USD'): string | null {
+  const currency = isUsdPeg(wallet.currency) ? 'USD' : wallet.currency;
+  if (currency === base) return wallet.balance.amount;
+  const entry = rates.get(currency);
   if (!entry?.rate) return null;
-  return mulDecimal(wallet.balance.amount, entry.rate);
+  // The board quotes units of `currency` per one `base` (KES 129.5 on a USD board), so divide.
+  return divDecimal(wallet.balance.amount, entry.rate, 8);
 }
 
 export interface PortfolioTotal {
@@ -31,11 +37,11 @@ export interface PortfolioTotal {
   missingSome: boolean;
 }
 
-export function portfolioTotal(wallets: Wallet[], rates: RateMap): PortfolioTotal {
+export function portfolioTotal(wallets: Wallet[], rates: RateMap, base = 'USD'): PortfolioTotal {
   let total: string | null = null;
   let missingSome = false;
   for (const wallet of wallets) {
-    const value = walletUsdValue(wallet, rates);
+    const value = walletUsdValue(wallet, rates, base);
     if (value === null) {
       missingSome = true;
       continue;
@@ -45,14 +51,18 @@ export function portfolioTotal(wallets: Wallet[], rates: RateMap): PortfolioTota
   return { total, missingSome };
 }
 
-/** '30260.512345' → '$30,260.51' (rounds half-up to cents, groups thousands). */
-export function formatUsd(value: string): string {
-  const rounded = divDecimal(value, '1', 2);
+const SYMBOLS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£' };
+
+/** '30260.512345' → '$30,260.51' (rounds half-up, groups thousands; crypto keeps 6 places). */
+export function formatMoney(value: string, currency = 'USD'): string {
+  const rounded = divDecimal(value, '1', ['BTC', 'ETH', 'SOL'].includes(currency) ? 6 : 2);
   const negative = rounded.startsWith('-');
   const [int, frac = ''] = rounded.replace('-', '').split('.');
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${negative ? '−' : ''}$${grouped}.${frac.padEnd(2, '0')}`;
+  return `${negative ? '−' : ''}${SYMBOLS[currency] ?? `${currency} `}${grouped}.${frac.padEnd(2, '0')}`;
 }
+
+export const formatUsd = (value: string) => formatMoney(value);
 
 /** (price − first) / first × 100 at `scale` fraction digits, exact. */
 export function pctChange(first: string, price: string, scale = 4): string {

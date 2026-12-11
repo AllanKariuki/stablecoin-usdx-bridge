@@ -6,6 +6,7 @@ import { IdentityConfig } from './config/identity-config';
 import { CoreLedgerModule } from './core-ledger/core-ledger.module';
 import { DbModule } from './db/db.module';
 import { KeycloakModule } from './keycloak/keycloak.module';
+import { MeModule } from './me/me.module';
 import { MembershipsModule } from './memberships/memberships.module';
 import { OrgsModule } from './orgs/orgs.module';
 import { PartiesModule } from './parties/parties.module';
@@ -31,6 +32,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       PartiesModule,
       OrgsModule,
       MembershipsModule,
+      MeModule,
       ProvisioningModule,
     ],
     // In the root module because that is where PlatformModule's exports

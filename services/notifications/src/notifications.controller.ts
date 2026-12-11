@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post, Put, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Post, Put, Query } from '@nestjs/common';
 import { CurrentUser } from './auth/current-user.decorator';
 import { DbService } from './db/db.service';
+import { MANDATORY, isMandatory } from './delivery/delivery.service';
 import { WebhooksService } from './webhooks/webhooks.service';
 import { WsGateway } from './ws/ws.gateway';
 
@@ -81,7 +82,7 @@ export class NotificationsController {
     // absence means enabled, and materialising a full default set would turn
     // "never configured" into rows that then have to be migrated whenever a
     // new event is added.
-    return { overrides: rows, note: 'Anything not listed here is enabled; absence means enabled.' };
+    return { overrides: rows, mandatory: MANDATORY, note: 'Anything not listed here is enabled; absence means enabled.' };
   }
 
   @Put('notification-preferences')
@@ -89,6 +90,17 @@ export class NotificationsController {
     @CurrentUser() partyId: string,
     @Body() body: { event: string; channel: string; enabled: boolean },
   ) {
+    if (
+      !body?.event ||
+      typeof body.event !== 'string' ||
+      !['IN_APP', 'EMAIL', 'SMS'].includes(body.channel) ||
+      typeof body.enabled !== 'boolean'
+    ) {
+      throw new BadRequestException('event, channel (IN_APP|EMAIL|SMS) and enabled (boolean) are required');
+    }
+    if (!body.enabled && isMandatory(body.event, body.channel)) {
+      throw new BadRequestException(`${body.event} on ${body.channel} is always on and cannot be disabled`);
+    }
     await this.db.query(
       `INSERT INTO preferences (party_id, event, channel, enabled) VALUES ($1,$2,$3,$4)
        ON CONFLICT (party_id, event, channel) DO UPDATE SET enabled = EXCLUDED.enabled, updated_at = now()`,

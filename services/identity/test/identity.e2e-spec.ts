@@ -17,6 +17,9 @@ describe('identity (e2e, against a fake Keycloak + fake core-ledger, real Postgr
       email: 'alice@damp.local',
       firstName: 'Alice',
       lastName: 'A',
+      emailVerified: true,
+      credentialTypes: ['password', 'otp'],
+      sessions: [{ id: 'sess-alice', ipAddress: '10.0.0.1', start: 1_700_000_000_000, lastAccess: 1_700_000_100_000, clients: { 'damp-portal': 'Portal' } }],
     });
     keycloak.seedUser({
       id: 'kc-bob',
@@ -24,6 +27,7 @@ describe('identity (e2e, against a fake Keycloak + fake core-ledger, real Postgr
       email: 'bob@damp-demo.co',
       firstName: 'Bob',
       lastName: 'B',
+      sessions: [{ id: 'sess-bob', ipAddress: '10.0.0.2', start: 1_700_000_000_000, lastAccess: 1_700_000_000_000, clients: {} }],
       attributes: { org_id: ['org_demo_co'] },
       groups: [{ id: 'g1', name: 'damp-demo-co', path: '/orgs/damp-demo-co' }],
     });
@@ -113,5 +117,53 @@ describe('identity (e2e, against a fake Keycloak + fake core-ledger, real Postgr
       .set('Authorization', await asResolver())
       .expect(200);
     expect(coreLedger.lastAuth).toBe('Bearer fake-token');
+  });
+
+  describe('/me', () => {
+    const partyOf = async (subject: string) =>
+      (
+        await request(app.getHttpServer())
+          .get(`/internal/parties/by-subject/${subject}`)
+          .set('Authorization', await asResolver())
+          .expect(200)
+      ).body.party_id as string;
+    const asUser = async (partyId: string) => ({ Authorization: await asUserProxy(), 'x-user-id': partyId });
+
+    it('returns default preferences, then persists and validates updates', async () => {
+      const alice = await asUser(await partyOf('kc-alice'));
+      const get = () => request(app.getHttpServer()).get('/me/preferences').set(alice);
+
+      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'USD', locale: 'en-KE' });
+
+      await request(app.getHttpServer())
+        .put('/me/preferences')
+        .set(alice)
+        .send({ displayCurrency: 'KES', locale: 'sw-KE' })
+        .expect(200);
+      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'KES', locale: 'sw-KE' });
+
+      await request(app.getHttpServer()).put('/me/preferences').set(alice).send({ displayCurrency: 'DOGE', locale: 'en-KE' }).expect(400);
+      await request(app.getHttpServer()).put('/me/preferences').set(alice).send({ displayCurrency: 'USD', locale: 'xx' }).expect(400);
+    });
+
+    it('reports email, 2FA and own sessions', async () => {
+      const alice = await asUser(await partyOf('kc-alice'));
+      const res = await request(app.getHttpServer()).get('/me/security').set(alice).expect(200);
+      expect(res.body).toMatchObject({ emailVerified: true, twoFactorEnabled: true });
+      expect(res.body.sessions).toEqual([
+        expect.objectContaining({ id: 'sess-alice', ipAddress: '10.0.0.1', clients: ['Portal'] }),
+      ]);
+    });
+
+    it("404s when revoking another user's session, and revokes the caller's own", async () => {
+      const alice = await asUser(await partyOf('kc-alice'));
+
+      await request(app.getHttpServer()).delete('/me/sessions/sess-bob').set(alice).expect(404);
+      expect(keycloak.deletedSessions).toEqual([]);
+
+      const res = await request(app.getHttpServer()).delete('/me/sessions/sess-alice').set(alice).expect(200);
+      expect(res.body).toEqual({ id: 'sess-alice', revoked: true });
+      expect(keycloak.deletedSessions).toEqual(['sess-alice']);
+    });
   });
 });

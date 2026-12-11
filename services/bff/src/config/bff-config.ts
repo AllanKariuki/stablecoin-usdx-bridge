@@ -65,6 +65,10 @@ export class BffConfig {
   @IsString()
   NOTIFICATIONS_URL = '';
 
+  // The account centre's /me routes live in identity.
+  @IsString()
+  IDENTITY_URL = '';
+
   // P5. Same treatment: forwarded, not reshaped, and empty is a supported
   // state that answers 503 with a readable reason.
   @IsString()
