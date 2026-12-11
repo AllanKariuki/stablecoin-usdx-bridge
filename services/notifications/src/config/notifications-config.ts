@@ -18,6 +18,10 @@ export class NotificationsConfig {
   @Max(65535)
   PORT = 3000;
 
+  /** The portal origin allowed to call the unauthenticated /public/* routes from a browser. */
+  @IsString()
+  PUBLIC_CORS_ORIGIN = 'http://localhost:5173';
+
   @IsString()
   @IsIn(['debug', 'info', 'warn', 'error'])
   LOG_LEVEL = 'info';

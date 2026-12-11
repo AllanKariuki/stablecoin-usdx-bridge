@@ -39,6 +39,11 @@ export class NotificationsProxyController {
     return this.proxy.forward(this.baseUrl, req, res);
   }
 
+  @All('waitlist')
+  waitlist(@Req() req: Request, @Res() res: Response) {
+    return this.proxy.forward(this.baseUrl, req, res);
+  }
+
   @All(['webhooks', 'webhooks/*path'])
   webhooks(@Req() req: Request, @Res() res: Response) {
     return this.proxy.forward(this.baseUrl, req, res);

@@ -1,10 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import { useAuth } from '@damp/web-shared/auth';
 import { Logo } from '@damp/web-shared/ui';
+import { useSignup } from './useSignup';
 import { NAV_LINKS, OPS_CONSOLE_URL, USDX_ON } from './content';
 
 export function Cta() {
-  const { register } = useAuth();
+  const signup = useSignup();
   return (
     <section
       aria-labelledby="cta-h"
@@ -24,10 +24,10 @@ export function Cta() {
       </div>
       <button
         type="button"
-        onClick={() => void register({ returnTo: '/home' })}
+        onClick={signup.start}
         className="nudge relative inline-flex min-h-14 cursor-pointer items-center gap-2.5 rounded-2xl bg-white px-6 text-base font-extrabold text-navy"
       >
-        Get started
+        {signup.label('Get started')}
         <ArrowRight className="size-4" aria-hidden />
       </button>
     </section>

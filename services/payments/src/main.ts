@@ -33,6 +33,10 @@ async function main(): Promise<void> {
 
   installGracefulShutdown(app, health, app.get(Logger));
 
+  // The payment-link resolve (GET /invoices/pay/:token) is opened from the
+  // portal by someone who isn't signed in; the portal origin may read it.
+  app.enableCors({ origin: config.get('PUBLIC_CORS_ORIGIN', { infer: true }), methods: ['GET'] });
+
   const port = config.get('PORT', { infer: true });
   await app.listen(port);
   app.get(Logger).log(`payments listening on :${port}`);

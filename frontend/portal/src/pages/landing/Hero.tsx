@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
+import { registrationOpen } from '@damp/web-shared';
 import { useAuth } from '@damp/web-shared/auth';
 import { Button, Logo, Marquee, Sparkline, useReducedMotion } from '@damp/web-shared/ui';
+import { useSignup } from './useSignup';
 import { HERO_STEP_LABELS, HERO_TOTAL, HERO_USDX, NAV_LINKS, PROMISES, TAPE, USDX_ON, type TapeLine } from './content';
 
 const STEP_MS = 1800;
@@ -9,7 +11,8 @@ const STEP_MS = 1800;
 const sideColor = (side: TapeLine['side']) => (side === 'DR' ? 'text-cyan' : side === 'CR' ? 'text-[#FFB27A]' : 'text-white');
 
 function Header() {
-  const { login, register } = useAuth();
+  const { login } = useAuth();
+  const signup = useSignup();
   return (
     <header className="relative flex flex-wrap items-center justify-between gap-4">
       <Logo size={40} subtitle="Self-Service" inverted />
@@ -28,8 +31,8 @@ function Header() {
         >
           Sign in
         </button>
-        <Button variant="primary" onClick={() => void register({ returnTo: '/home' })}>
-          Open an account
+        <Button variant="primary" onClick={signup.start}>
+          {signup.label('Open an account')}
         </Button>
       </div>
     </header>
@@ -115,7 +118,7 @@ function Preview({ step }: { step: number }) {
 }
 
 export default function Hero() {
-  const { register } = useAuth();
+  const signup = useSignup();
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
 
@@ -154,14 +157,15 @@ export default function Hero() {
                 ? 'Keep USD, EUR and KES next to USD-X. Turn fiat into on-chain dollars in minutes, send them anywhere, and redeem them back to your bank. Every step lands on a ledger built to be audited.'
                 : 'Keep dollars and shillings in one account. Top up and cash out with M-Pesa or your bank, convert at a clear rate and send money to anyone. Every step lands on a ledger built to be audited.'}
             </p>
+            {!registrationOpen() && <p className="animate-rise stagger-3 m-0 text-[15px] font-bold text-cyan">Opening after our Central Bank of Kenya licence.</p>}
             <div className="animate-rise stagger-3 flex flex-wrap gap-3">
               <Button
                 size="lg"
                 className="nudge shadow-[0_10px_30px_-10px_rgba(20,99,214,0.8)]"
-                onClick={() => void register({ returnTo: '/home' })}
+                onClick={signup.start}
                 iconRight={<ArrowRight className="size-4" aria-hidden />}
               >
-                Open a free account
+                {signup.label('Open a free account')}
               </Button>
               <a
                 href="#how"

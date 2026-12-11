@@ -13,6 +13,10 @@ export class PaymentsConfig {
   @Max(65535)
   PORT = 3003; // per docs/building-plan.md's port map
 
+  /** The portal origin allowed to resolve payment links from a browser. */
+  @IsString()
+  PUBLIC_CORS_ORIGIN = 'http://localhost:5173';
+
   @IsString()
   @IsIn(['debug', 'info', 'warn', 'error'])
   LOG_LEVEL = 'info';

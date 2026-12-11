@@ -5,6 +5,7 @@ import {
   BookMarked,
   BookOpenCheck,
   Building2,
+  ClipboardList,
   Coins,
   FileBarChart,
   FileCheck2,
@@ -99,6 +100,7 @@ export const WORKSPACE_NAV: Record<Workspace, NavGroup[]> = {
       label: 'Operations',
       items: [
         { to: '/directory', label: 'Users & orgs', icon: Users, anyOf: ['admin:users:manage'] },
+        { to: '/waitlist', label: 'Waitlist', icon: ClipboardList, anyOf: ['admin:users:manage'] },
         { to: '/merchants', label: 'Merchants', icon: Store, anyOf: ['merchants:review'] },
         support,
         approvals,

@@ -15,6 +15,10 @@ export class RmsConfig {
   @Max(65535)
   PORT = 3005; // per docs/building-plan.md's port map: identity 3001, bff 3002, payments 3003, compliance 3004, rms 3005
 
+  /** The portal origin allowed to call the unauthenticated /public/* routes from a browser. */
+  @IsString()
+  PUBLIC_CORS_ORIGIN = 'http://localhost:5173';
+
   @IsString()
   @IsIn(['debug', 'info', 'warn', 'error'])
   LOG_LEVEL = 'info';

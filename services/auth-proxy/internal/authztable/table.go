@@ -317,6 +317,10 @@ var Default = Table{
 	compile("POST", "/support/queue/:ticketId/messages", authz.PermissionSupportManage),
 	compile("POST", "/support/queue/:ticketId/resolve", authz.PermissionSupportManage),
 
+	// The pre-licence waitlist export. POST /public/waitlist is deliberately
+	// absent: visitors have no token, so it resolves at services/notifications directly.
+	compile("GET", "/waitlist", authz.PermissionAdminUsersManage),
+
 	// The account centre: every route acts on the caller's own party (the
 	// X-User-Id this proxy sets), so the own-scope notifications permission
 	// every customer holds is the gate.
