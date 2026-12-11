@@ -262,6 +262,23 @@ var Default = Table{
 	compile("POST", "/merchants/:merchantId/reject", authz.PermissionMerchantsReview),
 	compile("POST", "/merchants/:merchantId/suspend", authz.PermissionMerchantsReview),
 
+	// Loans (services/payments). Fixed paths precede /loans/:loanId. Underwriting
+	// is compliance's (loans:underwrite), not payments:manage:any's: whoever runs
+	// the platform must not also approve loans.
+	compile("GET", "/loans/products", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/loans/credit-score", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/loans/preview", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/loans/review", authz.PermissionLoansUnderwrite),
+	compile("GET", "/loans/book", authz.PermissionLoansUnderwrite),
+	compile("POST", "/loans/applications", authz.PermissionLoansWriteOwn),
+	compile("GET", "/loans", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/loans/:loanId", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/loans/:loanId/cancel", authz.PermissionLoansWriteOwn),
+	compile("POST", "/loans/:loanId/repay", authz.PermissionLoansWriteOwn),
+	compile("POST", "/loans/:loanId/approve", authz.PermissionLoansUnderwrite),
+	compile("POST", "/loans/:loanId/decline", authz.PermissionLoansUnderwrite),
+	compile("POST", "/loans/:loanId/write-off", authz.PermissionLoansUnderwrite),
+
 	compile("GET", "/invoices", authz.PermissionPaymentsReadOwn, authz.PermissionPaymentsManageAny),
 	compile("GET", "/invoices/:invoiceId", authz.PermissionPaymentsReadOwn, authz.PermissionPaymentsManageAny),
 	compile("POST", "/invoices", authz.PermissionPaymentsWriteOwn),

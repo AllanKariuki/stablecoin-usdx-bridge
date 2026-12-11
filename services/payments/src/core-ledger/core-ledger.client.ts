@@ -16,6 +16,7 @@ export interface LedgerTransaction {
   id: string;
   type: string;
   status: string;
+  description?: string;
   created_at: string;
   /**
    * The transaction's own record of the numbers behind its postings. An FX
@@ -48,6 +49,9 @@ export interface LedgerHold {
   remaining: string;
   status: 'ACTIVE' | 'RELEASED' | 'CAPTURED';
 }
+
+/** The movements POST /product-movements accepts for lending (svc-payments holds ledger.lending). */
+export type LoanMovement = 'LOAN_DISBURSE' | 'LOAN_REPAY_PRINCIPAL' | 'LOAN_REPAY_INTEREST' | 'LOAN_FEE' | 'LOAN_WRITE_OFF';
 
 /** The subset of POST /redemptions' 202 response payments reads. */
 export interface LedgerRedemption {
@@ -219,6 +223,34 @@ export class CoreLedgerClient {
 
   async getHold(holdId: string, actor: string): Promise<LedgerHold | null> {
     return this.get(`/holds/${encodeURIComponent(holdId)}`, actor, (json) => json as LedgerHold);
+  }
+
+  /**
+   * Posts one role-gated product movement. `reference` is the loan id; a wallet
+   * movement names `walletId` (and its owner as actor), a write-off names the
+   * `currency` instead and has no wallet.
+   */
+  async postProductMovement(input: {
+    product: LoanMovement;
+    walletId?: string;
+    currency?: string;
+    amount: string;
+    reference: string;
+    idempotencyKey: string;
+    actor: string;
+  }): Promise<LedgerTransaction> {
+    return this.post('/product-movements', input.idempotencyKey, input.actor, {
+      product: input.product,
+      ...(input.walletId ? { wallet_id: input.walletId } : { currency: input.currency }),
+      amount: input.amount,
+      reference: input.reference,
+    });
+  }
+
+  /** The product movements posted against a reference (a loan id), oldest first as the ledger returns them. */
+  async listProductMovements(reference: string, actor: string): Promise<LedgerTransaction[]> {
+    const res = await this.get(`/product-movements?reference=${encodeURIComponent(reference)}`, actor, (json) => (json as { transactions: LedgerTransaction[] }).transactions ?? []);
+    return res ?? [];
   }
 
   /** Reads one wallet by id; null when the ledger has never seen it. */

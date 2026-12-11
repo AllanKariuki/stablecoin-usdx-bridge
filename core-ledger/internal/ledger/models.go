@@ -237,13 +237,14 @@ const (
 	TxTreasuryRebal   TxType = "TREASURY_REBALANCE" // treasury bought/sold custodial crypto with fiat at a custodian
 	TxFundsHold       TxType = "FUNDS_HOLD"         // wallet -> funds on hold (create or top up a hold)
 	TxFundsRelease    TxType = "FUNDS_RELEASE"      // funds on hold -> wallet
+	TxProductMovement TxType = "PRODUCT_MOVEMENT"   // wallet <-> a product GL account (loan, insurance, investment)
 )
 
 func (t TxType) Valid() bool {
 	switch t {
 	case TxFiatDeposit, TxFiatWithdrawal, TxUSDXIssue, TxUSDXRedeem, TxFXConversion,
 		TxFXPayment, TxInternalXfer, TxChainBridgeOut, TxChainBridgeIn, TxBridgeCompensat,
-		TxFee, TxManualJournal, TxReversal, TxTreasuryRebal, TxFundsHold, TxFundsRelease:
+		TxFee, TxManualJournal, TxReversal, TxTreasuryRebal, TxFundsHold, TxFundsRelease, TxProductMovement:
 		return true
 	}
 	return false
@@ -281,6 +282,12 @@ const (
 	// TransactionsForEntity query. Chosen by the holds flows, so it is absent
 	// from the ValidateCallerEntity allow-list.
 	EntityHold EntityType = "HOLD"
+
+	// EntityProduct names a product's own record (a loan id, a policy id, an
+	// investment order id) — the product movement's reference — so a loan's
+	// whole history is one TransactionsForEntity query. Chosen by the product
+	// flow, so it is absent from the ValidateCallerEntity allow-list.
+	EntityProduct EntityType = "PRODUCT"
 )
 
 // ValidateCallerEntity checks a back-reference supplied by a caller rather

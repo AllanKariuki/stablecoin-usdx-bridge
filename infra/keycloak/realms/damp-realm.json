@@ -122,6 +122,24 @@
           "clientRole": true
         },
         {
+          "name": "ledger.lending",
+          "description": "services/payments: loan product movements (POST/GET /product-movements for LOAN_* products)",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "ledger.insurance",
+          "description": "services/payments: insurance product movements (POST/GET /product-movements for INSURANCE_* products)",
+          "composite": false,
+          "clientRole": true
+        },
+        {
+          "name": "ledger.investments",
+          "description": "services/pricing: investment product movements (POST/GET /product-movements for INVESTMENT_* products)",
+          "composite": false,
+          "clientRole": true
+        },
+        {
           "name": "ledger.reserves.custodian",
           "description": "services/rms: POST /reserves/custodian-snapshots, GET /reserves/status",
           "composite": false,
@@ -1230,7 +1248,9 @@
         "client": "svc-payments",
         "roles": [
           "ledger.settlement",
-          "ledger.holds"
+          "ledger.holds",
+          "ledger.lending",
+          "ledger.insurance"
         ]
       },
       {
@@ -1263,7 +1283,8 @@
         "client": "svc-pricing",
         "roles": [
           "ledger.pricing",
-          "ledger.holds"
+          "ledger.holds",
+          "ledger.investments"
         ]
       },
       {
@@ -1565,7 +1586,9 @@
       "clientRoles": {
         "core-ledger": [
           "ledger.settlement",
-          "ledger.holds"
+          "ledger.holds",
+          "ledger.lending",
+          "ledger.insurance"
         ],
         "kyc": [
           "kyc.tier-read"
@@ -1636,7 +1659,8 @@
       "clientRoles": {
         "core-ledger": [
           "ledger.pricing",
-          "ledger.holds"
+          "ledger.holds",
+          "ledger.investments"
         ],
         "rms": [
           "rms.exposure.check"

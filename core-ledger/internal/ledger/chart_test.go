@@ -73,6 +73,8 @@ func TestChartSeedsTheAccountsTheFlowsAskFor(t *testing.T) {
 		GLCryptoInTransit("BTC"),
 		GLWalletParent("USD"), GLWalletParent(USDXCode),
 		GLHeldFunds("USD"), GLHeldFunds("BTC"), GLHeldFunds(USDXCode),
+		GLLoansReceivable("USD"), GLInsurerReceivable("BTC"), GLInsurerPayable("USD"), GLBrokerClearing(USDXCode),
+		GLLoanInterest("USD"), GLLoanFees("USD"), GLLoanLosses("USD"),
 	}
 	for _, code := range required {
 		if _, ok := byCode[code]; !ok {

@@ -24,6 +24,8 @@ export type Permission =
   "kyc:submit" |
   "ledger:admin" |
   "ledger:read" |
+  "loans:underwrite" |
+  "loans:write:own" |
   "merchants:apply" |
   "merchants:review" |
   "notifications:read:own" |
@@ -101,6 +103,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "payments:write:own",
     "payments:manage:any",
     "merchants:apply",
+    "loans:write:own",
     "kyc:submit",
     "notifications:read:own",
     "support:write:own",
@@ -113,6 +116,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "kyc:review",
     "compliance:cases:manage",
     "compliance:blacklist:manage",
+    "loans:underwrite",
     "notifications:read:own",
     "support:manage",
     "approvals:propose",
@@ -132,6 +136,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "fx:convert",
     "payments:read:own",
     "payments:write:own",
+    "loans:write:own",
     "kyc:submit",
     "notifications:read:own",
     "support:write:own",

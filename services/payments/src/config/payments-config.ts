@@ -108,6 +108,19 @@ export class PaymentsConfig {
   @Min(1)
   SCHEDULE_POLL_SECONDS = 30;
 
+  // How often the loan poller sweeps for overdue installments and defaults.
+  // Day-granular rules, so minutes of lateness are immaterial.
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  LOAN_POLL_SECONDS = 300;
+
+  // A loan whose principal is above this (a decimal string, compared in the
+  // loan's own currency) needs two distinct underwriters to approve it.
+  @IsString()
+  @IsNotEmpty()
+  LOAN_DUAL_APPROVAL_THRESHOLD = '100000';
+
   // Attempts before an event is marked DEAD. Backoff caps at five minutes, so
   // the default of 100 rides out roughly eight hours of notifications being
   // unreachable.

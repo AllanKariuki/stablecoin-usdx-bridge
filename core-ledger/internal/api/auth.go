@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/AllanKariuki/stablecoin-usdx-bridge/core-ledger/internal/ledger"
 	"github.com/AllanKariuki/stablecoin-usdx-bridge/shared/go/platform"
 	"github.com/AllanKariuki/stablecoin-usdx-bridge/shared/go/platform/oidcverify"
 
@@ -67,7 +68,27 @@ const (
 	// one. The acting customer is asserted in X-User-Id and every hold route
 	// is scoped to that user's own wallets and holds.
 	roleHolds = "ledger.holds"
+	// The product-movement roles (ledger/products.go): one per product owner,
+	// so a service can post only its own products. Route access is the coarse
+	// gate; the handler re-checks the product against the caller's roles.
+	// roleLending and roleInsurance are services/payments'; roleInvestments is
+	// services/pricing's.
+	roleLending     = "ledger.lending"
+	roleInsurance   = "ledger.insurance"
+	roleInvestments = "ledger.investments"
 )
+
+// productRoleOwners maps each product-movement role to the product owner it
+// may post for.
+var productRoleOwners = map[string]string{
+	roleLending:     ledger.OwnerLending,
+	roleInsurance:   ledger.OwnerInsurance,
+	roleInvestments: ledger.OwnerInvestments,
+}
+
+// productOwnersKey is the fiber Locals key holding the product owners the
+// verified token's roles grant ([]string).
+const productOwnersKey = "auth.productOwners"
 
 // authClient is the resource client whose roles authorize this API — the
 // same string the verifier was built with as its audience.
@@ -221,6 +242,11 @@ var routeTable = authzTable{
 	compile("GET", "/holds/:holdId", roleHolds, roleUserProxy),
 	compile("GET", "/holds", roleHolds, roleUserProxy),
 
+	// Product movements (ledger/products.go). Any product role opens the
+	// route; the handler then restricts the caller to its own products.
+	compile("POST", "/product-movements", roleLending, roleInsurance, roleInvestments),
+	compile("GET", "/product-movements", roleLending, roleInsurance, roleInvestments),
+
 	// Bridge saga state. Settlement polls the redemption saga a payment
 	// depends on — the USD fiat leg posts only once the burn is final.
 	compile("GET", "/transfers/:correlationId", roleSettlement, roleUserProxy),
@@ -285,6 +311,13 @@ func AuthMiddleware(verifier *oidcverify.Verifier) fiber.Handler {
 		}
 
 		c.Locals(authClientLocalsKey, claims.AuthorizedParty)
+		var owners []string
+		for role, owner := range productRoleOwners {
+			if claims.HasClientRole(authClient, role) {
+				owners = append(owners, owner)
+			}
+		}
+		c.Locals(productOwnersKey, owners)
 
 		rule, found := routeTable.match(c.Method(), c.Path())
 		if !found {

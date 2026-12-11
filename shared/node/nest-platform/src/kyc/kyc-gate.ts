@@ -57,7 +57,8 @@ export class KycGate {
     this.baseUrl = (config.get<string>('KYC_URL', { infer: true }) ?? '').replace(/\/$/, '');
   }
 
-  async require(partyId: string, minimumTier: string): Promise<void> {
+  /** The party's tier from kyc, fail-closed like require(); for callers that score rather than gate. */
+  async tier(partyId: string): Promise<KycTierResponse> {
     let response: KycTierResponse;
     try {
       const res = await fetch(new URL(`/internal/parties/${encodeURIComponent(partyId)}/tier`, this.baseUrl), {
@@ -89,6 +90,11 @@ export class KycGate {
         'the KYC check could not be completed; no money moves while KYC is unreachable',
       );
     }
+    return response;
+  }
+
+  async require(partyId: string, minimumTier: string): Promise<void> {
+    const response = await this.tier(partyId);
 
     const partyRank = Number(response?.tier?.rank ?? 0);
     const minimum = response?.tiers?.find((t) => t.name === minimumTier);

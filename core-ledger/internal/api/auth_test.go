@@ -175,7 +175,7 @@ func TestAuthEachRoleAuthorizesExactlyItsRoutes(t *testing.T) {
 	roles := []string{
 		roleUserProxy, roleSettlement, roleWalletProvision, roleWalletStatus,
 		roleReservesCustodian, roleReservesChainSupply, roleReportsRead, roleEnforcement, rolePricing,
-		roleTreasury, roleHolds,
+		roleTreasury, roleHolds, roleLending, roleInsurance, roleInvestments,
 	}
 
 	for _, role := range roles {
@@ -387,4 +387,27 @@ func TestAuthHoldsRoleOpensHoldRoutesOnly(t *testing.T) {
 	})
 	expectStatus(t, do(app, http.MethodPost, "/holds", settlement), fiber.StatusForbidden)
 	expectStatus(t, do(app, http.MethodGet, "/holds/h_1", settlement), fiber.StatusForbidden)
+}
+
+// Each product role opens the product-movement routes and nothing else; a
+// role with none of them (settlement here) cannot reach the route at all.
+func TestAuthProductRolesOpenProductMovementsOnly(t *testing.T) {
+	app, issuer := newAuthTestApp(t)
+
+	for _, role := range []string{roleLending, roleInsurance, roleInvestments} {
+		token := issuer.SignToken(t, testAuthAudience, oidctest.Claims{
+			Azp:         "svc-payments",
+			ClientRoles: map[string][]string{authClient: {role}},
+		})
+		expectStatus(t, do(app, http.MethodPost, "/product-movements", token), fiber.StatusOK)
+		expectStatus(t, do(app, http.MethodGet, "/product-movements", token), fiber.StatusOK)
+		expectStatus(t, do(app, http.MethodPost, "/transfers", token), fiber.StatusForbidden)
+	}
+
+	settlement := issuer.SignToken(t, testAuthAudience, oidctest.Claims{
+		Azp:         "svc-payments",
+		ClientRoles: map[string][]string{authClient: {roleSettlement}},
+	})
+	expectStatus(t, do(app, http.MethodPost, "/product-movements", settlement), fiber.StatusForbidden)
+	expectStatus(t, do(app, http.MethodGet, "/product-movements", settlement), fiber.StatusForbidden)
 }

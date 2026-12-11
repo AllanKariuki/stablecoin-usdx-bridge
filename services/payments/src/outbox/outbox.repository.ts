@@ -7,7 +7,13 @@ import { DbService, Queryable } from '../db/db.service';
  * keys notifications already has rows for (see its 001 migration), so
  * changing one here is a template migration there.
  */
-export type PaymentEventName = 'payment.settled' | 'payment.failed' | 'invoice.issued' | 'payment_request.created' | 'payment_request.declined' | 'scheduled_payment.failed' | 'budget.threshold';
+export type PaymentEventName = 'payment.settled' | 'payment.failed' | 'invoice.issued' | 'payment_request.created' | 'payment_request.declined' | 'scheduled_payment.failed' | 'budget.threshold'
+  | 'loan.approved'
+  | 'loan.declined'
+  | 'loan.disbursed'
+  | 'loan.repaid'
+  | 'loan.installment_overdue'
+  | 'loan.defaulted';
 
 export interface PaymentEvent {
   event: PaymentEventName;
