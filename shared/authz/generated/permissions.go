@@ -56,6 +56,10 @@ const (
 	PermissionLedgerAdmin Permission = "ledger:admin"
 	// Read trial balance, integrity checks, and account balances.
 	PermissionLedgerRead Permission = "ledger:read"
+	// Apply to become a merchant that customers can pay.
+	PermissionMerchantsApply Permission = "merchants:apply"
+	// Approve, reject and suspend merchant applications.
+	PermissionMerchantsReview Permission = "merchants:review"
 	// Read the caller's own notifications and notification preferences.
 	PermissionNotificationsReadOwn Permission = "notifications:read:own"
 	// Register and remove outbound webhook endpoints.
@@ -121,6 +125,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionPaymentsReadOwn,
 		PermissionPaymentsWriteOwn,
 		PermissionPaymentsManageAny,
+		PermissionMerchantsReview,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
 		PermissionSupportManage,
@@ -153,6 +158,7 @@ var RolePermissions = map[Role][]Permission{
 		PermissionPaymentsReadOwn,
 		PermissionPaymentsWriteOwn,
 		PermissionPaymentsManageAny,
+		PermissionMerchantsApply,
 		PermissionKycSubmit,
 		PermissionNotificationsReadOwn,
 		PermissionSupportWriteOwn,

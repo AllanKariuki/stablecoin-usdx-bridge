@@ -6,6 +6,7 @@ import { BanksRepository } from '../banks/banks.repository';
 import { CoreLedgerClient } from '../core-ledger/core-ledger.client';
 import { DbService } from '../db/db.service';
 import { IntentsService } from '../intents/intents.service';
+import { MerchantsRepository, referenceMatches } from '../merchants/merchants.repository';
 import { toMoney } from '../money/money';
 import { Frequency, ScheduledPayment, ScheduledRepository } from './scheduled.repository';
 
@@ -19,6 +20,7 @@ export class ScheduledController {
     private readonly banks: BanksRepository,
     private readonly ledger: CoreLedgerClient,
     private readonly db: DbService,
+    private readonly merchants: MerchantsRepository,
   ) {}
 
   @Get()
@@ -32,7 +34,10 @@ export class ScheduledController {
     @CurrentUser() partyId: string,
     @Body()
     body: {
-      beneficiaryId: string;
+      // Exactly one of beneficiaryId / merchantId (+ billReference).
+      beneficiaryId?: string;
+      merchantId?: string;
+      billReference?: string;
       amount: string;
       currency: string;
       sourceWalletId?: string;
@@ -66,8 +71,20 @@ export class ScheduledController {
     if (maxRuns !== null && (!Number.isInteger(maxRuns) || maxRuns < 1)) throw new BadRequestException('maxRuns must be a whole number of at least 1');
     if (body.frequency === 'ONCE' && (endAt || maxRuns !== null)) throw new BadRequestException('a one-off payment has no end date or run count');
 
-    const beneficiary = await this.banks.findBeneficiary(body.beneficiaryId);
-    if (!beneficiary || beneficiary.partyId !== partyId) throw new NotFoundException('no such beneficiary');
+    if (!body.beneficiaryId === !body.merchantId) throw new BadRequestException('give exactly one of beneficiaryId or merchantId');
+    // Whether the payee is an in-platform wallet, for the USD-X rule below.
+    let walletPayee = false;
+    if (body.merchantId) {
+      const merchant = await this.merchants.findApproved(body.merchantId);
+      if (!merchant) throw new NotFoundException('no such merchant');
+      if (!referenceMatches(merchant, body.billReference ?? '')) throw new BadRequestException(`invalid ${merchant.referenceLabel}`);
+      if (body.currency.toUpperCase() !== merchant.currency) throw new BadRequestException(`${merchant.name} is paid in ${merchant.currency}`);
+      walletPayee = merchant.settlementKind === 'WALLET';
+    } else {
+      const beneficiary = await this.banks.findBeneficiary(body.beneficiaryId!);
+      if (!beneficiary || beneficiary.partyId !== partyId) throw new NotFoundException('no such beneficiary');
+      walletPayee = beneficiary.kind === 'WALLET';
+    }
 
     if (body.sourceWalletId) {
       const source = await this.ledger.getWallet(body.sourceWalletId, partyId);
@@ -78,7 +95,7 @@ export class ScheduledController {
       // only same-currency sources (and USD-X into USD, which redeems 1:1
       // with no quote) are accepted. Upgrade by minting a fresh quote at run
       // time once pricing can quote on behalf of a party in the background.
-      if (src !== target && !(src === 'USDX' && target === 'USD' && beneficiary.kind === 'WALLET')) {
+      if (src !== target && !(src === 'USDX' && target === 'USD' && walletPayee)) {
         throw new PlatformException(
           HttpStatus.UNPROCESSABLE_ENTITY,
           'SCHEDULE_CROSS_CURRENCY_UNSUPPORTED',
@@ -91,7 +108,9 @@ export class ScheduledController {
       const schedule = await this.repo.create(
         {
           partyId,
-          beneficiaryId: body.beneficiaryId,
+          beneficiaryId: body.beneficiaryId ?? null,
+          merchantId: body.merchantId ?? null,
+          billReference: body.merchantId ? body.billReference! : null,
           amount: body.amount,
           currency: body.currency.toUpperCase(),
           sourceWalletId: body.sourceWalletId ?? null,
@@ -200,6 +219,8 @@ function render(s: ScheduledPayment) {
   return {
     id: s.id,
     beneficiaryId: s.beneficiaryId,
+    merchantId: s.merchantId,
+    billReference: s.billReference,
     amount: toMoney(s.amount, s.currency),
     sourceWalletId: s.sourceWalletId,
     description: s.description,

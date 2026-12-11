@@ -25,7 +25,7 @@ export default function ScheduledTab() {
   const [history, setHistory] = useState<ScheduledPayment | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const payeeName = (id: string) => payees.data?.find((p) => p.id === id)?.name ?? 'Payee';
+  const payeeName = (id: string | null) => payees.data?.find((p) => p.id === id)?.name ?? 'Payee';
   const act = async (fn: () => Promise<unknown>) => {
     setActionError(null);
     try {
@@ -52,7 +52,8 @@ export default function ScheduledTab() {
       {actionError && <Callout tone="danger">{actionError}</Callout>}
       <DataTable
         caption="Scheduled payments"
-        rows={schedules.data}
+        // Merchant subscriptions are managed on the Bills page.
+        rows={schedules.data?.filter((s) => s.beneficiaryId)}
         loading={schedules.loading}
         error={schedules.error ? apiErrorMessage(schedules.error) : undefined}
         onRetry={schedules.reload}

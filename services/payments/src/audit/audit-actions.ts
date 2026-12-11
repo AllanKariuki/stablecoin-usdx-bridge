@@ -22,6 +22,10 @@ export const AUDIT = {
   invoiceDeclined: 'payments.invoice.declined',
   scheduledPaymentCreated: 'payments.scheduled_payment.created',
   scheduledPaymentCancelled: 'payments.scheduled_payment.cancelled',
+  merchantApplied: 'payments.merchant.applied',
+  merchantApproved: 'payments.merchant.approved',
+  merchantRejected: 'payments.merchant.rejected',
+  merchantSuspended: 'payments.merchant.suspended',
 } as const;
 
 export const SERVICE = 'payments';

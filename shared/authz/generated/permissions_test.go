@@ -13,9 +13,9 @@ import "testing"
 // would still pass if a *sixth* sensitive permission were added and quietly
 // granted to admin.
 func TestAdminIsNotTheDefaultRole(t *testing.T) {
-	const totalPermissions = 35
-	// 35 defined, minus the 6 excluded below and support:write:own (customers only).
-	const adminPermissions = 28
+	const totalPermissions = 37
+	// 37 defined, minus the 6 excluded below, support:write:own (customers only) and merchants:apply (companies only).
+	const adminPermissions = 29
 
 	if got := len(allPermissions()); got != totalPermissions {
 		t.Fatalf("expected %d total permissions defined, got %d", totalPermissions, got)
@@ -95,6 +95,7 @@ func allPermissions() map[Permission]bool {
 		PermissionApprovalsPropose: true, PermissionApprovalsDecide: true,
 		PermissionAuditRead:       true,
 		PermissionSupportWriteOwn: true, PermissionSupportManage: true,
+		PermissionMerchantsApply: true, PermissionMerchantsReview: true,
 		PermissionApprovalsPoliciesManage: true,
 		PermissionReservesRead:            true, PermissionReservesManage: true,
 		PermissionReportsRead: true, PermissionAdminUsersManage: true,

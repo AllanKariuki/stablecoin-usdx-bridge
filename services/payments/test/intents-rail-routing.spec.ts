@@ -51,6 +51,7 @@ function harness(beneficiary: Record<string, unknown> | null = null) {
     { transaction: jest.fn(async (fn: (q: unknown) => Promise<unknown>) => fn({ query: jest.fn(async () => ({ rows: [] })) })) } as never,
     { require: jest.fn(async () => undefined) } as never,
     config,
+    {} as never,
   );
   return { service, railNames, createInputs };
 }

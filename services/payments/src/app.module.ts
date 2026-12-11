@@ -9,6 +9,7 @@ import { DbModule } from './db/db.module';
 import { IdentityModule } from './identity/identity.module';
 import { IntentsModule } from './intents/intents.module';
 import { InvoicesModule } from './invoices/invoices.module';
+import { MerchantsModule } from './merchants/merchants.module';
 import { OutboxModule } from './outbox/outbox.module';
 import { RailsModule } from './rails/rails.module';
 import { ScheduledModule } from './scheduled/scheduled.module';
@@ -33,6 +34,7 @@ export function createAppModule(version?: string, commit?: string): DynamicModul
       RailsModule,
       BanksModule,
       InvoicesModule,
+      MerchantsModule,
       IntentsModule,
       ScheduledModule,
     ],

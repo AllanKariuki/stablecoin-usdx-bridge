@@ -124,6 +124,7 @@ function harness() {
     // intents-kyc-gate.spec.ts), so it passes through.
     { require: jest.fn(async () => undefined) } as never,
     config,
+    {} as never,
   );
   return { service, intents, ledger, banks, createCalls, calls };
 }

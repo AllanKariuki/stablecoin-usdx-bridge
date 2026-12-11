@@ -15,6 +15,8 @@ export interface PaymentIntent {
   bankAccountId: string | null;
   beneficiaryId: string | null;
   invoiceId: string | null;
+  merchantId: string | null;
+  billReference: string | null;
   rail: string;
   railRef: string;
   status: IntentStatus;
@@ -44,6 +46,8 @@ interface IntentRow {
   bank_account_id: string | null;
   beneficiary_id: string | null;
   invoice_id: string | null;
+  merchant_id: string | null;
+  bill_reference: string | null;
   rail: string;
   rail_ref: string;
   status: IntentStatus;
@@ -85,6 +89,8 @@ export class IntentsRepository {
       bankAccountId?: string | null;
       beneficiaryId?: string | null;
       invoiceId?: string | null;
+      merchantId?: string | null;
+      billReference?: string | null;
       rail: string;
       idempotencyKey: string;
       description?: string;
@@ -102,8 +108,9 @@ export class IntentsRepository {
       `INSERT INTO payment_intents
          (id, party_id, direction, amount, currency, wallet_id, bank_account_id,
           beneficiary_id, invoice_id, rail, idempotency_key, description, metadata,
-          status, source_wallet_id, source_currency, quote_id, source_amount, conversion_ref)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+          status, source_wallet_id, source_currency, quote_id, source_amount, conversion_ref,
+          merchant_id, bill_reference)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
        ON CONFLICT (idempotency_key) DO UPDATE SET updated_at = payment_intents.updated_at
        RETURNING *, (xmax = 0) AS inserted`,
       [
@@ -126,6 +133,8 @@ export class IntentsRepository {
         input.quoteId ?? null,
         input.sourceAmount ?? null,
         input.conversionRef ?? '',
+        input.merchantId ?? null,
+        input.billReference ?? null,
       ],
     );
     return { intent: toIntent(rows[0]), created: rows[0].inserted };
@@ -147,6 +156,14 @@ export class IntentsRepository {
   async listForParty(partyId: string, limit = 50): Promise<PaymentIntent[]> {
     const { rows } = await this.db.query<IntentRow>(
       'SELECT * FROM payment_intents WHERE party_id = $1 ORDER BY created_at DESC LIMIT $2',
+      [partyId, limit],
+    );
+    return rows.map(toIntent);
+  }
+
+  async listMerchantPayments(partyId: string, limit = 100): Promise<PaymentIntent[]> {
+    const { rows } = await this.db.query<IntentRow>(
+      'SELECT * FROM payment_intents WHERE party_id = $1 AND merchant_id IS NOT NULL ORDER BY created_at DESC LIMIT $2',
       [partyId, limit],
     );
     return rows.map(toIntent);
@@ -266,6 +283,8 @@ function toIntent(row: IntentRow): PaymentIntent {
     bankAccountId: row.bank_account_id,
     beneficiaryId: row.beneficiary_id,
     invoiceId: row.invoice_id,
+    merchantId: row.merchant_id ?? null,
+    billReference: row.bill_reference ?? null,
     rail: row.rail,
     railRef: row.rail_ref,
     status: row.status,

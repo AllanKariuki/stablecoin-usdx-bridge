@@ -14,6 +14,8 @@ export interface PaymentIntent {
   bankAccountId: string | null;
   beneficiaryId: string | null;
   invoiceId: string | null;
+  merchantId?: string | null;
+  billReference?: string | null;
   description: string;
   failureReason: string;
   ledgerTxId: string | null;
@@ -101,7 +103,10 @@ export type ScheduleFrequency = 'ONCE' | 'WEEKLY' | 'MONTHLY' | 'EVERY_N_DAYS';
 
 export interface ScheduledPayment {
   id: string;
-  beneficiaryId: string;
+  /** A schedule pays a beneficiary or a merchant (+ billReference), never both. */
+  beneficiaryId: string | null;
+  merchantId?: string | null;
+  billReference?: string | null;
   amount: Money;
   sourceWalletId: string | null;
   description: string;
@@ -125,7 +130,9 @@ export interface ScheduledRun {
 }
 
 export interface NewScheduledPayment {
-  beneficiaryId: string;
+  beneficiaryId?: string;
+  merchantId?: string;
+  billReference?: string;
   amount: string;
   currency: string;
   sourceWalletId?: string;

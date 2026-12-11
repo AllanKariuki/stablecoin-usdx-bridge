@@ -170,12 +170,6 @@ export class SettlementService {
           break;
 
         case 'TRANSFER': {
-          const beneficiary = intent.beneficiaryId
-            ? await this.banks.findBeneficiary(intent.beneficiaryId)
-            : null;
-          if (!beneficiary?.targetPartyId) {
-            throw new Error(`intent ${intent.id} is a TRANSFER with no in-platform beneficiary`);
-          }
           // Cross-currency (slice 4a): the payer's source wallet debits in
           // its own currency and the payee's wallet credits in the intent's,
           // across the stored quote — an FX payment, not a transfer. A USD-X
@@ -186,7 +180,7 @@ export class SettlementService {
             intent.sourceCurrency !== null &&
             intent.sourceCurrency !== intent.currency.toUpperCase();
           if (crossCurrency) {
-            const target = await this.ledger.ensureWallet(beneficiary.targetPartyId, intent.currency);
+            const target = await this.payeeWallet(intent);
             tx = await this.ledger.payConverted({
               fromWalletId: intent.sourceWalletId!,
               toWalletId: target.id,
@@ -198,7 +192,7 @@ export class SettlementService {
             });
             await this.assertConvertedNetCoversInvoice(intent, tx);
           } else {
-            const target = await this.ledger.ensureWallet(beneficiary.targetPartyId, intent.currency);
+            const target = await this.payeeWallet(intent);
             tx = await this.ledger.transfer({
               fromWalletId: intent.walletId,
               toWalletId: target.id,
@@ -312,11 +306,7 @@ export class SettlementService {
         return;
     }
 
-    const beneficiary = intent.beneficiaryId ? await this.banks.findBeneficiary(intent.beneficiaryId) : null;
-    if (!beneficiary?.targetPartyId) {
-      throw new Error(`intent ${intent.id} is a TRANSFER with no in-platform beneficiary`);
-    }
-    const target = await this.ledger.ensureWallet(beneficiary.targetPartyId, intent.currency);
+    const target = await this.payeeWallet(intent);
     // The redemption credited the payer's USD wallet — ensured again here
     // (idempotent) so the poller needs nothing extra stored at create.
     const usd = await this.ledger.ensureWallet(intent.partyId, 'USD');
@@ -375,6 +365,17 @@ export class SettlementService {
     await this.finalize(intent, tx, intent.amount, actor, audit);
   }
 
+  /** The in-platform wallet a TRANSFER credits: a merchant's snapshotted settlement wallet, else the beneficiary's. */
+  private async payeeWallet(intent: PaymentIntent): Promise<{ id: string }> {
+    const walletId = (intent.metadata as { payeeWalletId?: string }).payeeWalletId;
+    if (walletId) return { id: walletId };
+    const beneficiary = intent.beneficiaryId ? await this.banks.findBeneficiary(intent.beneficiaryId) : null;
+    if (!beneficiary?.targetPartyId) {
+      throw new Error(`intent ${intent.id} is a TRANSFER with no in-platform beneficiary`);
+    }
+    return this.ledger.ensureWallet(beneficiary.targetPartyId, intent.currency);
+  }
+
   /**
    * The defensive check behind an invoice paid across a conversion: the net
    * the ledger booked must cover the invoice amount. It always should — a
@@ -384,9 +385,18 @@ export class SettlementService {
    * on the call path rather than only in a journal.
    */
   private async assertConvertedNetCoversInvoice(intent: PaymentIntent, tx: LedgerTransaction): Promise<void> {
-    if (!intent.invoiceId) return;
-    const invoice = await this.invoices.find(intent.invoiceId);
-    if (!invoice) return; // markPaid tolerates a missing invoice the same way
+    // A merchant is owed the intent amount the same way an issuer is owed the
+    // invoice amount; plain P2P transfers accept whatever the quote delivered.
+    let owed: { amount: string; currency: string; what: string };
+    if (intent.invoiceId) {
+      const invoice = await this.invoices.find(intent.invoiceId);
+      if (!invoice) return; // markPaid tolerates a missing invoice the same way
+      owed = { amount: invoice.amount, currency: invoice.currency, what: `invoice ${intent.invoiceId}` };
+    } else if (intent.merchantId) {
+      owed = { amount: intent.amount, currency: intent.currency, what: `merchant payment ${intent.id}` };
+    } else {
+      return;
+    }
 
     // PayConverted stamps gross/fee/net into the transaction metadata as
     // smallest-unit integer strings (core-ledger/internal/ledger/flows.go);
@@ -398,21 +408,21 @@ export class SettlementService {
     const net = tx.metadata?.net;
     if (typeof net !== 'string' || !/^\d+$/.test(net)) {
       this.logger.error(
-        `FX payment ${tx.id} for invoice ${intent.invoiceId} carries no metadata.net ` +
+        `FX payment ${tx.id} for ${owed.what} carries no metadata.net ` +
           `(got ${JSON.stringify(tx.metadata ?? null)}); this is a core-ledger response bug and needs operator review`,
       );
-      throw new Error(`FX payment ${tx.id} for invoice ${intent.invoiceId} carries no metadata.net`);
+      throw new Error(`FX payment ${tx.id} for ${owed.what} carries no metadata.net`);
     }
     // Both sides are smallest units of the invoice's currency, so the compare
     // is exact integer arithmetic — no decimal coercion.
     const paid = BigInt(net);
-    const required = toScaled(invoice.amount, decimalsFor(invoice.currency));
+    const required = toScaled(owed.amount, decimalsFor(owed.currency));
     if (paid < required) {
       this.logger.error(
-        `FX payment ${tx.id} net ${net} ${invoice.currency} is below invoice ` +
-          `${intent.invoiceId} amount ${invoice.amount}; refusing to mark the invoice paid`,
+        `FX payment ${tx.id} net ${net} ${owed.currency} is below ${owed.what} ` +
+          `amount ${owed.amount}; refusing to mark it paid`,
       );
-      throw new Error(`FX payment ${tx.id} net ${net} is below invoice ${intent.invoiceId} amount ${invoice.amount}`);
+      throw new Error(`FX payment ${tx.id} net ${net} is below ${owed.what} amount ${owed.amount}`);
     }
   }
 

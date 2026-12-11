@@ -38,17 +38,23 @@ describe('scheduled payments (real Postgres)', () => {
   const banks = {
     findBeneficiary: jest.fn(async (id: string) => ({ id, partyId: 'party_1', kind: 'WALLET' })),
   };
+  const merchants = {
+    find: jest.fn(async (id: string) => ({ id, settlementKind: 'RAIL', status: 'APPROVED' })),
+    findApproved: jest.fn(async (id: string) => ({ id, currency: 'USD', referenceLabel: 'Meter number', referencePattern: '^\\d+$', settlementKind: 'RAIL' })),
+  };
   const settlement = { settle: jest.fn(async () => undefined) };
   const relay = { kick: jest.fn() };
 
   const service = () =>
-    new ScheduledService(repo, intents as never, intentsRepo as never, banks as never, settlement as never, db, outbox, relay as never);
+    new ScheduledService(repo, intents as never, intentsRepo as never, banks as never, settlement as never, db, outbox, relay as never, merchants as never);
   const poller = () => new ScheduledPoller(repo, service(), config({ SCHEDULE_POLL_SECONDS: 3600 }));
 
   async function schedule(over: Partial<Parameters<ScheduledRepository['create']>[0]> = {}) {
     return repo.create({
       partyId: 'party_1',
       beneficiaryId: 'ben_1',
+      merchantId: null,
+      billReference: null,
       amount: '10.00',
       currency: 'USD',
       sourceWalletId: null,
@@ -81,6 +87,7 @@ describe('scheduled payments (real Postgres)', () => {
     await raw.query('TRUNCATE scheduled_payment_runs, scheduled_payments, outbox CASCADE');
     created.length = 0;
     intents.create.mockClear();
+    banks.findBeneficiary.mockClear();
   });
 
   it('runs a due occurrence once when two drains race', async () => {
@@ -93,6 +100,17 @@ describe('scheduled payments (real Postgres)', () => {
     expect(rs).toHaveLength(1);
     expect(rs[0]).toMatchObject({ status: 'SUCCEEDED', occurrence: 1, intent_id: `pi_sched:${s.id}:1` });
     expect(await row(s.id)).toMatchObject({ status: 'COMPLETED', runs_done: 1 });
+  });
+
+  it('runs a merchant schedule through the merchant branch as a WITHDRAWAL', async () => {
+    const s = await schedule({ beneficiaryId: null, merchantId: 'mer_1', billReference: '123' });
+    await poller().drain();
+
+    expect(banks.findBeneficiary).not.toHaveBeenCalled();
+    expect(intents.create).toHaveBeenCalledWith(
+      expect.objectContaining({ direction: 'WITHDRAWAL', merchantId: 'mer_1', billReference: '123', idempotencyKey: `sched:${s.id}:1` }),
+    );
+    expect(intents.create.mock.calls[0][0]).not.toHaveProperty('beneficiaryId');
   });
 
   it('retries a failing occurrence, then records FAILED and tells the party after 3 attempts', async () => {
@@ -144,7 +162,7 @@ describe('scheduled payments (real Postgres)', () => {
 
   describe('controller', () => {
     const controller = () =>
-      new ScheduledController(repo, intents as never, banks as never, {} as never, db);
+      new ScheduledController(repo, intents as never, banks as never, {} as never, db, merchants as never);
 
     it('pauses, resumes and cancels, refusing invalid moves with 409', async () => {
       const c = controller();

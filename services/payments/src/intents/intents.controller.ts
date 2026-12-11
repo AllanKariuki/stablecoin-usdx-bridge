@@ -48,6 +48,8 @@ export class IntentsController {
       bankAccountId?: string;
       beneficiaryId?: string;
       invoiceId?: string;
+      merchantId?: string;
+      billReference?: string;
       description?: string;
       phoneNumber?: string;
       // Cross-asset source (slice 4a): pay from a specific wallet rather than
@@ -156,6 +158,8 @@ export function render(intent: PaymentIntent) {
     bankAccountId: intent.bankAccountId,
     beneficiaryId: intent.beneficiaryId,
     invoiceId: intent.invoiceId,
+    merchantId: intent.merchantId,
+    billReference: intent.billReference,
     description: intent.description,
     failureReason: intent.failureReason,
     // The journal transaction this intent produced. It is the answer to "did

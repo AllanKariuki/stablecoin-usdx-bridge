@@ -5,6 +5,7 @@ import { AUDIT, railActor, SERVICE } from '../audit/audit-actions';
 import { BanksRepository, Beneficiary } from '../banks/banks.repository';
 import { CoreLedgerClient, LedgerError, LedgerWallet } from '../core-ledger/core-ledger.client';
 import { DbService } from '../db/db.service';
+import { Merchant, MerchantsRepository, referenceMatches } from '../merchants/merchants.repository';
 import { decimalsFor, toScaled } from '../money/money';
 import { RailRegistry } from '../rails/rail.registry';
 import { IntentDirection, IntentsRepository, PaymentIntent } from './intents.repository';
@@ -31,6 +32,7 @@ export class IntentsService {
     private readonly db: DbService,
     private readonly kycGate: KycGate,
     config: ConfigService,
+    private readonly merchants: MerchantsRepository,
   ) {
     this.minTier = config.get<string>('KYC_MIN_TIER_FIAT', { infer: true }) ?? 'TIER_1';
   }
@@ -43,6 +45,8 @@ export class IntentsService {
     bankAccountId?: string;
     beneficiaryId?: string;
     invoiceId?: string;
+    merchantId?: string;
+    billReference?: string;
     description?: string;
     idempotencyKey: string;
     phoneNumber?: string;
@@ -65,6 +69,7 @@ export class IntentsService {
     let accountRef = input.phoneNumber ?? '';
     let accountName = '';
     let beneficiary: Beneficiary | null = null;
+    let merchant: Merchant | null = null;
 
     if (input.bankAccountId) {
       const account = await this.banks.findAccount(input.bankAccountId);
@@ -101,6 +106,38 @@ export class IntentsService {
         const banks = await this.banks.availableBanks();
         const bankId = beneficiary.bankId;
         rail = banks.find((b) => b.id === bankId)?.rail ?? rail;
+      }
+    } else if (input.merchantId) {
+      // A merchant resolves into the same locals a beneficiary does, so the
+      // rail choice and the cross-currency WALLET rule below apply unchanged.
+      merchant = await this.merchants.findApproved(input.merchantId);
+      if (!merchant) throw new NotFoundException('no such merchant');
+      if (!referenceMatches(merchant, input.billReference ?? '')) {
+        throw new BadRequestException(`invalid ${merchant.referenceLabel}`);
+      }
+      if (input.currency.toUpperCase() !== merchant.currency) {
+        throw new BadRequestException(`${merchant.name} is paid in ${merchant.currency}`);
+      }
+      accountName = merchant.name;
+      if (merchant.settlementKind === 'WALLET') {
+        if (input.direction !== 'TRANSFER') throw new BadRequestException('a wallet merchant is paid by TRANSFER');
+        rail = 'internal';
+        accountRef = merchant.settlementWalletId!;
+        beneficiary = {
+          id: '',
+          partyId: input.partyId,
+          name: merchant.name,
+          bankId: null,
+          accountRef,
+          currency: merchant.currency,
+          kind: 'WALLET',
+          targetPartyId: merchant.partyId ?? '',
+        };
+      } else {
+        if (input.direction !== 'WITHDRAWAL') throw new BadRequestException('a biller is paid by WITHDRAWAL');
+        accountRef = merchant.accountRef!;
+        const banks = await this.banks.availableBanks();
+        rail = banks.find((b) => b.id === merchant!.bankId)?.rail ?? rail;
       }
     } else if (input.phoneNumber?.trim()) {
       // A bare mobile number names M-Pesa: STK Push to collect, B2C to pay
@@ -251,6 +288,11 @@ export class IntentsService {
           bankAccountId: input.bankAccountId ?? null,
           beneficiaryId: input.beneficiaryId ?? null,
           invoiceId: input.invoiceId ?? null,
+          merchantId: merchant?.id ?? null,
+          billReference: merchant ? input.billReference : null,
+          // Settlement credits this wallet; snapshotted so a later change to
+          // the merchant can't redirect a payment already in flight.
+          metadata: merchant?.settlementKind === 'WALLET' ? { payeeWalletId: merchant.settlementWalletId } : undefined,
           rail,
           idempotencyKey: input.idempotencyKey,
           description: input.description,
@@ -284,6 +326,8 @@ export class IntentsService {
               bankAccountId: i.bankAccountId,
               beneficiaryId: i.beneficiaryId,
               invoiceId: i.invoiceId,
+              merchantId: i.merchantId,
+              billReference: i.billReference,
               sourceWalletId: i.sourceWalletId,
               sourceCurrency: i.sourceCurrency,
               quoteId: i.quoteId,
