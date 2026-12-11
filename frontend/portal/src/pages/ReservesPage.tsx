@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Landmark } from 'lucide-react';
-import { fetchPublicReserves } from '@damp/web-shared/api/launch';
+import { Landmark, Timer } from 'lucide-react';
+import { fetchPublicReserves, fetchWithdrawalStats } from '@damp/web-shared/api/launch';
 import { formatDate, useAsync } from '@damp/web-shared/lib';
 import { Badge, Callout, Card, ErrorState, Logo, SkeletonRows } from '@damp/web-shared/ui';
 
@@ -12,6 +12,8 @@ import { Badge, Callout, Card, ErrorState, Logo, SkeletonRows } from '@damp/web-
 export default function ReservesPage() {
   const reserves = useAsync(fetchPublicReserves, []);
   const data = reserves.data;
+  // Secondary to the reserves: if it can't load, the panel is simply absent.
+  const withdrawals = useAsync(fetchWithdrawalStats, []).data;
 
   return (
     <div className="flex min-h-dvh flex-col gap-3.5 bg-shell p-3 sm:p-4">
@@ -50,11 +52,37 @@ export default function ReservesPage() {
             </Card>
           ))}
 
+        {withdrawals && withdrawals.count > 0 && (
+          <Card className="flex flex-col gap-3" aria-label="Withdrawals, last 7 days">
+            <span className="flex items-center gap-2 text-sm font-bold text-navy">
+              <Timer className="size-4 text-action" aria-hidden />
+              Withdrawals to M-Pesa, last {withdrawals.windowDays} days
+            </span>
+            <dl className="m-0 grid grid-cols-3 gap-3">
+              <Stat label="Median time to arrive" value={withdrawals.medianSeconds === null ? '—' : `${Math.max(1, Math.round(withdrawals.medianSeconds / 60))} min`} />
+              <Stat label="Withdrawals" value={String(withdrawals.count)} />
+              <Stat label="Paid under the promise" value={`${Math.round(withdrawals.promisePayoutShare * 100)}%`} />
+            </dl>
+            <span className="text-xs text-muted">
+              If a withdrawal to M-Pesa takes longer than 30 minutes, we refund the fee and add KSh 100. The last figure is how often that happened.
+            </span>
+          </Card>
+        )}
+
         <p className="m-0 text-[13px] leading-relaxed text-subtle">
           What the numbers mean: the reserve is the cash our custodian bank holds against customer balances on the date shown. Reconciled means the bank’s
           statement, our ledger and customer balances were compared and agreed.
         </p>
       </main>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <dd className="m-0 text-[28px] font-extrabold tracking-tight text-navy">{value}</dd>
+      <dt className="text-xs text-muted">{label}</dt>
     </div>
   );
 }

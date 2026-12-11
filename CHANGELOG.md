@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-08 — Withdrawal promise: 30 minutes or KES 100 (#75)
+
+### Added
+- If an M-Pesa withdrawal hasn't settled within 30 minutes, payments credits
+  KES 100 and refunds any DAMP withdrawal fee.
+  - One payout per customer per day.
+  - Exactly once per withdrawal: a claimed row plus ledger keys
+    `promise:<intent>` and `promise-fee:<intent>`.
+  - Staff get a `withdrawal.late` alert at 20 minutes.
+  - Settings: `PROMISE_MINUTES`, `PROMISE_CREDIT_KES`, `PROMISE_POLL_SECONDS`.
+- core-ledger `PROMO_CREDIT` product movement (marketing expense GL 5400 →
+  wallet), role `ledger.promotions` for svc-payments. It is also used by launch
+  promotions.
+- Withdrawal receipts show "Arrived in N min" and any promise payout. The public
+  reserves page shows the 7-day median withdrawal time and the share paid under
+  the promise (payments `GET /public/withdrawal-stats`).
+
 ## 2026-12-08 — Waitlist, licence gate and public reserves (#73)
 
 ### Added

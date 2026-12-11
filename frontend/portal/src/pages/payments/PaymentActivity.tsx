@@ -4,6 +4,7 @@ import { apiErrorMessage, newIdempotencyKey, parseAmountInput } from '@damp/web-
 import { paymentsApi, type IntentDirection, type PaymentIntent } from '@damp/web-shared/api/payments';
 import { Can } from '@damp/web-shared/auth';
 import { formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
+import { arrivedIn } from '../../lib/move';
 import { AmountInput, Button, Callout, Card, CardHeader, ConfirmDialog, DataTable, Field, Input, KeyValueList, Modal, MonoRef, MoneyText, Segmented, Select, StatusBadge } from '@damp/web-shared/ui';
 
 const DIRECTION_LABEL: Record<IntentDirection, string> = { DEPOSIT: 'Deposit', WITHDRAWAL: 'Withdrawal', TRANSFER: 'Payment' };
@@ -46,6 +47,12 @@ export default function PaymentActivity() {
                 <p className="text-xs text-muted">
                   {DIRECTION_LABEL[i.direction]} · {humanize(i.rail)}
                 </p>
+                {arrivedIn(i) && (
+                  <p className="text-xs text-muted">
+                    {arrivedIn(i)}
+                    {i.promise?.paid && ' · promise credit paid'}
+                  </p>
+                )}
                 {i.customerAction && <p className="mt-1 text-xs font-semibold text-warn-ink">{i.customerAction}</p>}
                 {i.failureReason && <p className="mt-1 text-xs text-danger-ink">{i.failureReason}</p>}
               </div>

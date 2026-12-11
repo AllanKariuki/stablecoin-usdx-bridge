@@ -43,6 +43,7 @@ import (
 //	  5100 On-chain gas                 5100.<CCY>
 //	  5200 Bank charges                 5200.<CCY>
 //	  5300 Loan losses                  5300.<CCY>
+//	  5400 Promotions expense           5400.<CCY>
 // ---------------------------------------------------------------------------
 
 const (
@@ -78,6 +79,7 @@ const (
 	GLGasHd       = "5100"
 	GLBankChrgsHd = "5200"
 	GLLoanLossHd  = "5300"
+	GLPromoHd     = "5400"
 )
 
 // Per-currency leaf codes.
@@ -97,6 +99,7 @@ func GLBrokerClearing(ccy string) string    { return GLBrokerClearHd + "." + ccy
 func GLLoanInterest(ccy string) string      { return GLLoanInterHd + "." + ccy }
 func GLLoanFees(ccy string) string          { return GLLoanFeesHd + "." + ccy }
 func GLLoanLosses(ccy string) string        { return GLLoanLossHd + "." + ccy }
+func GLPromotions(ccy string) string        { return GLPromoHd + "." + ccy }
 func GLIssuanceFee(ccy string) string       { return GLIssuanceHd + "." + ccy }
 func GLRedemptionFee(ccy string) string     { return GLRedemptionHd + "." + ccy }
 func GLFxSpread(ccy string) string          { return GLFxSpreadHd + "." + ccy }
@@ -181,6 +184,8 @@ var baseChart = []accountSpec{
 	{code: GLGasHd, name: "On-chain gas", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
 	{code: GLBankChrgsHd, name: "Bank charges", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
 	{code: GLLoanLossHd, name: "Loan losses", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader},
+	{code: GLPromoHd, name: "Marketing / promotions expense", parent: GLExpenses, typ: EXPENSE, usage: UsageHeader,
+		desc: "Credits the platform gives customers (the withdrawal promise). Moves only through PROMO_CREDIT."},
 }
 
 // perCurrencyChart returns the leaves a currency needs. Fiat, custodial
@@ -212,6 +217,8 @@ func perCurrencyChart(c Currency) []accountSpec {
 		{code: GLLoanFees(c.Code), name: "Loan fee income — " + c.Code, parent: GLLoanFeesHd,
 			typ: REVENUE, currency: c.Code, usage: UsageDetail},
 		{code: GLLoanLosses(c.Code), name: "Loan losses — " + c.Code, parent: GLLoanLossHd,
+			typ: EXPENSE, currency: c.Code, usage: UsageDetail},
+		{code: GLPromotions(c.Code), name: "Promotions expense — " + c.Code, parent: GLPromoHd,
 			typ: EXPENSE, currency: c.Code, usage: UsageDetail},
 	}
 

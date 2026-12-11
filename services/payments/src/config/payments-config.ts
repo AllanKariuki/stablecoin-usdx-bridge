@@ -125,6 +125,24 @@ export class PaymentsConfig {
   @IsNotEmpty()
   LOAN_DUAL_APPROVAL_THRESHOLD = '100000';
 
+  // The withdrawal promise (founder/offer.md): an M-Pesa withdrawal still not
+  // settled after PROMISE_MINUTES is refunded its DAMP fee and credited
+  // PROMISE_CREDIT_KES. The poller sweeps every PROMISE_POLL_SECONDS; a payout
+  // is that much later than the deadline, never earlier.
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  PROMISE_POLL_SECONDS = 60;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  PROMISE_MINUTES = 30;
+
+  @IsString()
+  @IsNotEmpty()
+  PROMISE_CREDIT_KES = '100';
+
   // Attempts before an event is marked DEAD. Backoff caps at five minutes, so
   // the default of 100 rides out roughly eight hours of notifications being
   // unreachable.

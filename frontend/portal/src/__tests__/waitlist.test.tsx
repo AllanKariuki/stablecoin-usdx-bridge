@@ -8,9 +8,10 @@ import Landing from '../pages/Landing';
 import ReservesPage from '../pages/ReservesPage';
 
 const { joinWaitlist, fetchPublicReserves } = vi.hoisted(() => ({ joinWaitlist: vi.fn(), fetchPublicReserves: vi.fn() }));
+const fetchWithdrawalStats = vi.fn().mockRejectedValue(new Error('not under test'));
 vi.mock('@damp/web-shared/api/launch', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@damp/web-shared/api/launch')>();
-  return { ...actual, joinWaitlist, fetchPublicReserves };
+  return { ...actual, joinWaitlist, fetchPublicReserves, fetchWithdrawalStats: (...a: unknown[]) => fetchWithdrawalStats(...a) };
 });
 
 const renderAt = (ui: React.ReactElement) =>

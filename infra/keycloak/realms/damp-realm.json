@@ -134,6 +134,12 @@
           "clientRole": true
         },
         {
+          "name": "ledger.promotions",
+          "description": "services/payments: promotional credits (POST/GET /product-movements for PROMO_* products)",
+          "composite": false,
+          "clientRole": true
+        },
+        {
           "name": "ledger.investments",
           "description": "services/pricing: investment product movements (POST/GET /product-movements for INVESTMENT_* products)",
           "composite": false,
@@ -1250,7 +1256,8 @@
           "ledger.settlement",
           "ledger.holds",
           "ledger.lending",
-          "ledger.insurance"
+          "ledger.insurance",
+          "ledger.promotions"
         ]
       },
       {
@@ -1588,7 +1595,8 @@
           "ledger.settlement",
           "ledger.holds",
           "ledger.lending",
-          "ledger.insurance"
+          "ledger.insurance",
+          "ledger.promotions"
         ],
         "kyc": [
           "kyc.tier-read"

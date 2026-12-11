@@ -5,11 +5,14 @@ import { ConversionPoller } from './conversion.poller';
 import { IntentsController } from './intents.controller';
 import { IntentsRepository } from './intents.repository';
 import { IntentsService } from './intents.service';
+import { PromisePoller } from './promise.poller';
+import { PromiseRepository } from './promise.repository';
 import { SettlementService } from './settlement.service';
+import { WithdrawalStatsController } from './withdrawal-stats.controller';
 
 @Module({
-  controllers: [IntentsController],
-  providers: [IntentsRepository, IntentsService, SettlementService, ConversionPoller, KycGate],
+  controllers: [IntentsController, WithdrawalStatsController],
+  providers: [IntentsRepository, PromiseRepository, IntentsService, SettlementService, ConversionPoller, PromisePoller, KycGate],
   exports: [IntentsRepository, IntentsService, SettlementService],
 })
 export class IntentsModule implements OnModuleInit {

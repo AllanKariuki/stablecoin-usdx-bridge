@@ -34,6 +34,8 @@ export interface PaymentIntent {
   quoteId: string | null;
   sourceAmount: string | null;
   conversionRef: string;
+  /** The fee the ledger took on a settled withdrawal; null until one settles. */
+  withdrawalFee: string | null;
 }
 
 interface IntentRow {
@@ -63,6 +65,7 @@ interface IntentRow {
   quote_id: string | null;
   source_amount: string | null;
   conversion_ref: string;
+  withdrawal_fee: string | null;
 }
 
 @Injectable()
@@ -201,6 +204,11 @@ export class IntentsRepository {
     return rows.length > 0;
   }
 
+  /** Records the fee a withdrawal's ledger posting took, for the withdrawal promise's refund. */
+  async recordWithdrawalFee(id: string, fee: string, q: Queryable = this.db): Promise<void> {
+    await q.query('UPDATE payment_intents SET withdrawal_fee = $2 WHERE id = $1', [id, fee]);
+  }
+
   /**
    * Marks an intent failed. Returns whether this call made the transition.
    *
@@ -300,5 +308,6 @@ function toIntent(row: IntentRow): PaymentIntent {
     quoteId: row.quote_id ?? null,
     sourceAmount: row.source_amount ?? null,
     conversionRef: row.conversion_ref ?? '',
+    withdrawalFee: row.withdrawal_fee ?? null,
   };
 }

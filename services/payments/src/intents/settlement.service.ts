@@ -446,6 +446,12 @@ export class SettlementService {
       if (intent.invoiceId) {
         await this.invoices.markPaid(intent.invoiceId, intent.id, q);
       }
+      if (intent.direction === 'WITHDRAWAL') {
+        // The ledger's Withdraw splits the debit into the payout and a fee
+        // leg; its response is the only place payments can read the fee, and
+        // the withdrawal promise refunds it if the payout came late.
+        await this.intents.recordWithdrawalFee(intent.id, withdrawalFee(tx), q);
+      }
       await enqueueAuditEvent(
         q,
         {
@@ -539,4 +545,9 @@ export class SettlementService {
     this.logger.warn(`intent ${intent.id} failed: ${reason}`);
     this.relay.kick();
   }
+}
+
+/** The fee leg of a core-ledger Withdraw response as a decimal string; '0' when none was charged. */
+function withdrawalFee(tx: LedgerTransaction): string {
+  return tx.entries?.find((e) => e.direction === 'CREDIT' && e.description === 'Withdrawal fee')?.amount ?? '0';
 }
