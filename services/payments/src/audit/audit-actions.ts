@@ -20,6 +20,8 @@ export const AUDIT = {
   invoiceIssued: 'payments.invoice.issued',
   invoiceVoided: 'payments.invoice.voided',
   invoiceDeclined: 'payments.invoice.declined',
+  scheduledPaymentCreated: 'payments.scheduled_payment.created',
+  scheduledPaymentCancelled: 'payments.scheduled_payment.cancelled',
 } as const;
 
 export const SERVICE = 'payments';

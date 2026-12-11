@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-07 — Scheduled and recurring payments (#53)
+
+### Added
+- Payments → Scheduled: one-off future payments and weekly, monthly or
+  every-N-days payments to a saved payee, with pause, resume, cancel and run
+  history. Send money's review step can hand off to "Schedule instead".
+- payments runs schedules with a leased poller (`SCHEDULE_POLL_SECONDS`, default
+  30). Each occurrence uses idempotency key `sched:<id>:<n>`, so it runs once
+  even with several replicas. A failed run retries twice (15 and 30 minutes
+  later), then records FAILED, moves on and sends `scheduled_payment.failed`.
+- Slots are anchored on the start date (a Jan 31 monthly runs Feb 28, then
+  Mar 31). Slots missed while paused or down are skipped, never paid in a batch.
+- Schedules must pay in the source wallet's currency (USD-X → USD aside),
+  because a quote can't be held until run time.
+
 ## 2026-12-07 — Payment requests and receive (#52)
 
 ### Added

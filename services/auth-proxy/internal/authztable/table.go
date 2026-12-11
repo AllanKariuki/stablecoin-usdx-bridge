@@ -215,6 +215,13 @@ var Default = Table{
 	compile("POST", "/payment-intents", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/payment-intents/:intentId/cancel", authz.PermissionPaymentsWriteOwn),
 
+	compile("GET", "/scheduled-payments", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/scheduled-payments/:scheduleId", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/scheduled-payments", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/scheduled-payments/:scheduleId/pause", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/scheduled-payments/:scheduleId/resume", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/scheduled-payments/:scheduleId/cancel", authz.PermissionPaymentsWriteOwn),
+
 	compile("GET", "/invoices", authz.PermissionPaymentsReadOwn, authz.PermissionPaymentsManageAny),
 	compile("GET", "/invoices/:invoiceId", authz.PermissionPaymentsReadOwn, authz.PermissionPaymentsManageAny),
 	compile("POST", "/invoices", authz.PermissionPaymentsWriteOwn),
