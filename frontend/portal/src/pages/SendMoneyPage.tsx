@@ -12,6 +12,7 @@ import Stepper from '../components/Stepper';
 import PayFromPicker, { type PayFromSelection } from '../components/PayFromPicker';
 import { useWallets } from '../hooks/useWallets';
 import { currencyMeta } from '../lib/currency';
+import { offerable, useShowCrypto } from '../hooks/useShowCrypto';
 
 type RecipientTab = 'wallet' | 'bank' | 'mpesa';
 
@@ -127,6 +128,7 @@ export default function SendMoneyPage() {
 
   const wallets = useWallets();
   const currencies = useAsync<Currency[]>(() => walletsApi.currencies(), []);
+  const showCrypto = useShowCrypto(wallets.data);
   const beneficiaries = useAsync(() => paymentsApi.beneficiaries(), []);
   const accounts = useAsync(() => paymentsApi.bankAccounts(), []);
 
@@ -380,7 +382,7 @@ export default function SendMoneyPage() {
                 ) : recipient.rail === 'wallet' ? (
                   <Field label="Receive currency">
                     <Select value={receiveCurrency} onChange={(e) => setWalletCurrency(e.target.value)}>
-                      {(currencies.data ?? []).map((c) => (
+                      {offerable(currencies.data ?? [], showCrypto).map((c) => (
                         <option key={c.code} value={c.code}>
                           {c.code} — {c.name}
                         </option>

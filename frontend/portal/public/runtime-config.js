@@ -5,7 +5,7 @@ window.RUNTIME_CONFIG = {
     VITE_REDIRECT_URI: 'http://localhost:5173/auth/callback',
     VITE_KEYCLOAK_POSTLOGOUT_URI: 'http://localhost:5173',
     VITE_APP_WEBSOCKET_URL: 'ws://localhost:13000/ws',
-    // Comma-separated modules to switch off. Launch profile: loans,insurance,investments,trading,planning,bills,pos,usdx,crypto
+    // Comma-separated modules to switch off. Launch profile: loans,insurance,investments,trading,planning,usdx
     VITE_DISABLED_FEATURES: '',
     // 'false' until the Central Bank of Kenya licence is granted: the landing collects a waitlist instead of sign-ups.
     // Pair with REGISTRATION_OPEN=false when running scripts/keycloak-sync.sh.

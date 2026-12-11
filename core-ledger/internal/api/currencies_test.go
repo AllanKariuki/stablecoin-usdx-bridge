@@ -58,6 +58,7 @@ func TestListCurrencies(t *testing.T) {
 		{"BTC", "CRYPTO", "BITCOIN", 8},
 		{"ETH", "CRYPTO", "ETHEREUM", 18},
 		{"SOL", "CRYPTO", "SOLANA", 9},
+		{"USDT", "CRYPTO", "ETHEREUM", 6},
 		// USD-X lives on two chains, so no one chain is native to it.
 		{"USDX", "CRYPTO", "", 6},
 	} {

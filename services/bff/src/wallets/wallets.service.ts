@@ -19,6 +19,7 @@ const NATIVE_CHAINS: Record<string, string> = {
   BTC: 'BITCOIN',
   ETH: 'ETHEREUM',
   SOL: 'SOLANA',
+  USDT: 'ETHEREUM', // ERC-20
 };
 
 @Injectable()

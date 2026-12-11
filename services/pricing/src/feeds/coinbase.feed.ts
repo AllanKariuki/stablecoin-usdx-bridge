@@ -13,7 +13,7 @@ const BASE_URL = 'https://api.exchange.coinbase.com';
  */
 export class CoinbaseFeed implements PriceFeed {
   readonly name = 'coinbase';
-  readonly symbols = ['BTC/USD', 'ETH/USD', 'SOL/USD'];
+  readonly symbols = ['BTC/USD', 'ETH/USD', 'SOL/USD', 'USDT/USD'];
 
   constructor(private readonly timeoutMs: number) {}
 

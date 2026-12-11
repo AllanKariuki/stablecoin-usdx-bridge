@@ -76,8 +76,8 @@ export class PricingConfig {
   @IsString()
   AUDIT_TRAIL_TOKEN = '';
 
-  // Comma-separated currencies that may not be quoted (e.g. BTC,ETH,SOL for
-  // the dollar-account launch); a pair involving one is refused with 422
+  // Comma-separated currencies that may not be quoted (e.g. BTC,ETH,SOL to
+  // switch crypto off); a pair involving one is refused with 422
   // FX_CURRENCY_DISABLED. Empty = none.
   @IsString()
   DISABLED_CURRENCIES = '';

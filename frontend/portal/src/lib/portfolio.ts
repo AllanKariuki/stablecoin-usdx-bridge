@@ -1,6 +1,6 @@
 import type { SymbolStatus } from '@damp/web-shared/api/pricing';
 import type { Wallet } from '@damp/web-shared/api';
-import { addDecimal, divDecimal, mulDecimal } from '@damp/web-shared/api';
+import { addDecimal, divDecimal, HELD_CRYPTO, mulDecimal } from '@damp/web-shared/api';
 
 /**
  * USD valuation of wallets and change badges. Every value is an exact
@@ -55,7 +55,7 @@ const SYMBOLS: Record<string, string> = { USD: '$', EUR: '€', GBP: '£' };
 
 /** '30260.512345' → '$30,260.51' (rounds half-up, groups thousands; crypto keeps 6 places). */
 export function formatMoney(value: string, currency = 'USD'): string {
-  const rounded = divDecimal(value, '1', ['BTC', 'ETH', 'SOL'].includes(currency) ? 6 : 2);
+  const rounded = divDecimal(value, '1', HELD_CRYPTO.includes(currency) ? 6 : 2);
   const negative = rounded.startsWith('-');
   const [int, frac = ''] = rounded.replace('-', '').split('.');
   const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');

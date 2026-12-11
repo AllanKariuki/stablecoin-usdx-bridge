@@ -30,6 +30,7 @@ const CURRENCY_DECIMALS: Record<string, number> = {
   BTC: 8,
   ETH: 18,
   SOL: 9,
+  USDT: 6,
   USDX: 6,
 };
 
@@ -41,6 +42,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   BTC: '₿',
   ETH: 'Ξ',
   SOL: '◎',
+  USDT: '₮',
   USDX: '',
 };
 

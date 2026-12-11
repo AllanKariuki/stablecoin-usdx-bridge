@@ -63,7 +63,7 @@ spec:
             # the fiat reference rate.
             - name: PRICING_FEEDS
               value: "coinbase,kraken,fiat"
-            # Launch scope: currencies that may not be quoted. Launch profile: BTC,ETH,SOL
+            # Launch scope: currencies that may not be quoted. Launch profile: none (crypto and USDT quote)
             - name: DISABLED_CURRENCIES
               value: ""
             # services/audit-trail. audit_outbox rows are written in the same

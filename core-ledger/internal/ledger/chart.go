@@ -148,7 +148,7 @@ var baseChart = []accountSpec{
 	{code: GLCirculation, name: "USD-X in circulation", parent: GLAssets, typ: ASSET, currency: USDXCode, usage: UsageDetail,
 		desc: "Mirror of reserve backing, denominated in USD-X. Its debit balance is total USD-X outstanding and must equal on-chain supply across all chains."},
 	{code: GLCryptoCustodyHd, name: "Crypto at custodian", parent: GLAssets, typ: ASSET, usage: UsageHeader,
-		desc: "BTC/ETH/SOL the platform holds keys for; the liability side is the customer wallets below."},
+		desc: "BTC/ETH/SOL/USDT the platform holds keys for; the liability side is the customer wallets below."},
 
 	{code: GLLoansRecvHd, name: "Loans receivable", parent: GLAssets, typ: ASSET, usage: UsageHeader,
 		desc: "Principal customers owe on loans. Moves only through product movements (LOAN_*), never by hand."},
@@ -374,7 +374,7 @@ func newWalletAccount(w *Wallet, parent *Account) *Account {
 
 // DefaultCurrencies seeds the currencies the platform launches with. USD-X's
 // decimals mirror both chains' on-chain decimals(); BTC/ETH/SOL mirror their
-// own chains' native units (8/18/9); the fiat scales are the ISO 4217 minor
+// own chains' native units (8/18/9) and USDT its ERC-20 decimals (6); the fiat scales are the ISO 4217 minor
 // units.
 func DefaultCurrencies() []Currency {
 	return []Currency{
@@ -385,6 +385,7 @@ func DefaultCurrencies() []Currency {
 		{Code: "BTC", Kind: CurrencyCrypto, Decimals: 8, Name: "Bitcoin", Active: true},
 		{Code: "ETH", Kind: CurrencyCrypto, Decimals: 18, Name: "Ether", Active: true},
 		{Code: "SOL", Kind: CurrencyCrypto, Decimals: 9, Name: "Solana", Active: true},
+		{Code: "USDT", Kind: CurrencyCrypto, Decimals: 6, Name: "Tether USD", Active: true},
 		{Code: USDXCode, Kind: CurrencyCrypto, Decimals: USDXDecimals, Name: "USD-X", Active: true},
 	}
 }

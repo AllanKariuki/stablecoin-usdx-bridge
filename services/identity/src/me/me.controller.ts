@@ -24,7 +24,7 @@ const CurrentUser = createParamDecorator((_data: unknown, ctx: ExecutionContext)
 );
 
 // Mirrors CURRENCY_META in frontend/portal/src/lib/currency.ts.
-const DISPLAY_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL', 'USDX'];
+const DISPLAY_CURRENCIES = ['USD', 'EUR', 'GBP', 'KES', 'BTC', 'ETH', 'SOL', 'USDT', 'USDX'];
 const LOCALES = ['en-KE', 'en-US', 'en-GB', 'sw-KE'];
 
 /** The signed-in user's own account: display preferences and sign-in security. */
@@ -42,13 +42,21 @@ export class MeController {
   }
 
   @Put('preferences')
-  async setPreferences(@CurrentUser() partyId: string, @Body() body: UserPreferences): Promise<UserPreferences> {
+  async setPreferences(
+    @CurrentUser() partyId: string,
+    @Body() body: Omit<UserPreferences, 'showCrypto'> & { showCrypto?: boolean },
+  ): Promise<UserPreferences> {
     if (!DISPLAY_CURRENCIES.includes(body?.displayCurrency) || !LOCALES.includes(body?.locale)) {
       throw new BadRequestException(
         `displayCurrency must be one of ${DISPLAY_CURRENCIES.join(', ')} and locale one of ${LOCALES.join(', ')}`,
       );
     }
-    const prefs = { displayCurrency: body.displayCurrency, locale: body.locale };
+    if (body.showCrypto !== undefined && typeof body.showCrypto !== 'boolean') {
+      throw new BadRequestException('showCrypto must be a boolean');
+    }
+    // Omitted = keep what the user chose, so a client that predates the toggle cannot reset it.
+    const showCrypto = body.showCrypto ?? (await this.me.getPreferences(partyId)).showCrypto;
+    const prefs = { displayCurrency: body.displayCurrency, locale: body.locale, showCrypto };
     await this.me.setPreferences(partyId, prefs);
     return prefs;
   }

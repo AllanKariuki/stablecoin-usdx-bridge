@@ -26,10 +26,11 @@ const CURRENCY_DECIMALS: Record<string, number> = {
   KES: 2,
   USDX: 6,
   // Custodial crypto scales mirror core-ledger's DefaultCurrencies
-  // (internal/ledger/chart.go) — BTC/ETH/SOL at 8/18/9 decimals.
+  // (internal/ledger/chart.go) — BTC/ETH/SOL at 8/18/9 decimals, USDT at 6.
   BTC: 8,
   ETH: 18,
   SOL: 9,
+  USDT: 6,
 };
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -44,7 +45,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
  * core-ledger's IsCustodialCrypto recognises. Exposure policy, crypto
  * custodian reconciliation and the stub's baseline choice all branch on it.
  */
-export const CUSTODIAL_CRYPTO = ['BTC', 'ETH', 'SOL'] as const;
+export const CUSTODIAL_CRYPTO = ['BTC', 'ETH', 'SOL', 'USDT'] as const;
 
 export function isCustodialCrypto(currency: string): boolean {
   return (CUSTODIAL_CRYPTO as readonly string[]).includes(currency);

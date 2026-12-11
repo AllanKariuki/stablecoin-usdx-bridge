@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, FileText, Plus } from 'lucide-react';
-import { apiErrorMessage, newIdempotencyKey, parseAmountInput, type Wallet } from '@damp/web-shared/api';
+import { apiErrorMessage, HELD_CRYPTO, newIdempotencyKey, parseAmountInput, type Wallet } from '@damp/web-shared/api';
 import { paymentsApi, type Invoice, type PaymentIntent } from '@damp/web-shared/api/payments';
 import { featureEnabled } from '@damp/web-shared';
 import { Can } from '@damp/web-shared/auth';
@@ -10,11 +10,11 @@ import ConvertingTracker from '../../components/ConvertingTracker';
 import PayFromPicker, { type PayFromSelection } from '../../components/PayFromPicker';
 import PriceLockCard from '../../components/PriceLockCard';
 import { usePriceLock } from '../../hooks/usePriceLock';
+import { useShowCrypto } from '../../hooks/useShowCrypto';
 import { altCurrency, invoicePayBody } from '../../lib/invoicePay';
 import { useWallets } from '../../hooks/useWallets';
 
 const PRICEABLE = ['USD', 'EUR', 'KES'];
-const CRYPTO_PRICEABLE = ['BTC', 'ETH', 'SOL'];
 
 export default function InvoicesTab() {
   const [role, setRole] = useState<'issued' | 'payer'>('issued');
@@ -96,7 +96,7 @@ export default function InvoicesTab() {
         ]}
       />
 
-      <NewInvoiceModal open={creating} onClose={() => setCreating(false)} onCreated={invoices.reload} />
+      <NewInvoiceModal open={creating} onClose={() => setCreating(false)} onCreated={invoices.reload} wallets={wallets.data ?? []} />
 
       <ConfirmDialog
         open={voiding !== null}
@@ -216,14 +216,15 @@ export function PayInvoiceModal({ invoice, wallets, open, onClose, onPaid }: { i
   );
 }
 
-function NewInvoiceModal({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: () => void }) {
+function NewInvoiceModal({ open, onClose, onCreated, wallets }: { open: boolean; onClose: () => void; onCreated: () => void; wallets: Wallet[] }) {
+  const showCrypto = useShowCrypto(wallets);
   const [form, setForm] = useState({ amount: '', currency: 'USD', payerName: '', payerEmail: '', dueDate: '', description: '' });
   const [alsoAccept, setAlsoAccept] = useState<string[]>([]);
   const [amountError, setAmountError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<Invoice | null>(null);
-  const alternatives = [...PRICEABLE, ...(featureEnabled('crypto') ? CRYPTO_PRICEABLE : [])].filter((c) => c !== form.currency);
+  const alternatives = [...PRICEABLE, ...(featureEnabled('crypto') && showCrypto ? HELD_CRYPTO : [])].filter((c) => c !== form.currency);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const close = () => {

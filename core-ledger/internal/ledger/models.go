@@ -34,7 +34,7 @@ type CurrencyKind string
 
 const (
 	CurrencyFiat   CurrencyKind = "FIAT"   // USD, EUR, KES — held at a custodian
-	CurrencyCrypto CurrencyKind = "CRYPTO" // BTC, ETH, SOL, USDX — held on-chain
+	CurrencyCrypto CurrencyKind = "CRYPTO" // BTC, ETH, SOL, USDT, USDX — held on-chain
 )
 
 // Currency replaces what used to be a hard-coded USDXDecimals constant. Scale
@@ -57,7 +57,7 @@ const USDXCode = "USDX"
 // NativeChain is the single chain a custodial crypto currency lives on, or
 // "" when the currency has none: fiat has no chain, and USD-X exists on both
 // Ethereum and Solana so no one chain is native to it. Custodial crypto is
-// the inverse case — BTC, ETH and SOL each live on exactly one chain, which
+// the inverse case — BTC, ETH, SOL and USDT each live on exactly one chain, which
 // is what lets a wallet in them default its chain instead of asking.
 func NativeChain(code string) string {
 	switch code {
@@ -67,6 +67,8 @@ func NativeChain(code string) string {
 		return "ETHEREUM"
 	case "SOL":
 		return "SOLANA"
+	case "USDT":
+		return "ETHEREUM" // ERC-20 Tether; the platform custodies it like the native coins
 	}
 	return ""
 }

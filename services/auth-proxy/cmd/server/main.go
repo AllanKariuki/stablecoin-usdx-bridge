@@ -64,7 +64,7 @@ type config struct {
 	// DisabledFeatures is a comma-separated list of modules to switch off at
 	// the gateway (loans, insurance, trading, planning, bills, usdx); their
 	// routes answer 404. Launch profile:
-	// loans,insurance,investments,trading,planning,bills,pos,usdx,crypto
+	// loans,insurance,investments,trading,planning,usdx
 	DisabledFeatures string `env:"DISABLED_FEATURES"`
 }
 

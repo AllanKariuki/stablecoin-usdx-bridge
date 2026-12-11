@@ -4,6 +4,8 @@ import { del, get, put } from './client';
 export interface AccountPreferences {
   displayCurrency: string;
   locale: string;
+  /** Mass-market users see shillings and dollars first; crypto is opt-in. */
+  showCrypto: boolean;
 }
 
 export interface AccountSession {

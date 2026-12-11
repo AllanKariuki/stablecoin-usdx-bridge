@@ -155,7 +155,7 @@ export default function Hero() {
             <p className="animate-rise stagger-2 m-0 max-w-xl text-[17px] leading-relaxed text-on-navy-muted">
               {USDX_ON
                 ? 'Keep USD, EUR and KES next to USD-X. Turn fiat into on-chain dollars in minutes, send them anywhere, and redeem them back to your bank. Every step lands on a ledger built to be audited.'
-                : 'Keep dollars and shillings in one account. Top up and cash out with M-Pesa or your bank, convert at a clear rate and send money to anyone. Every step lands on a ledger built to be audited.'}
+                : 'Keep shillings and dollars in one account. Top up and cash out with M-Pesa or your bank, convert at a clear rate and send money to anyone, and pay with crypto too if you hold it. Every step lands on a ledger built to be audited.'}
             </p>
             {!registrationOpen() && <p className="animate-rise stagger-3 m-0 text-[15px] font-bold text-cyan">Opening after our Central Bank of Kenya licence.</p>}
             <div className="animate-rise stagger-3 flex flex-wrap gap-3">

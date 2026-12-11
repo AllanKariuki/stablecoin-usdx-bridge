@@ -7,6 +7,7 @@ vi.mock('./api/client', () => ({
     { code: 'USD', kind: 'FIAT' },
     { code: 'BTC', kind: 'CRYPTO' },
     { code: 'SOL', kind: 'CRYPTO' },
+    { code: 'USDT', kind: 'CRYPTO' },
     { code: 'USDX', kind: 'CRYPTO' },
   ]),
   post: vi.fn(),
@@ -34,8 +35,8 @@ describe('featureEnabled', () => {
     expect(featureEnabled('trading')).toBe(true);
   });
 
-  it('drops BTC/ETH/SOL from the currency list when crypto is off, but keeps USD-X', async () => {
-    expect((await walletsApi.currencies()).map((c) => c.code)).toEqual(['USD', 'BTC', 'SOL', 'USDX']);
+  it('drops BTC/ETH/SOL/USDT from the currency list when crypto is off, but keeps USD-X', async () => {
+    expect((await walletsApi.currencies()).map((c) => c.code)).toEqual(['USD', 'BTC', 'SOL', 'USDT', 'USDX']);
     disable('crypto');
     expect((await walletsApi.currencies()).map((c) => c.code)).toEqual(['USD', 'USDX']);
   });

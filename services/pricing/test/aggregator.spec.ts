@@ -26,7 +26,7 @@ class FakeFeed implements PriceFeed {
   }
 }
 
-const CRYPTO_SYMBOLS = ['BTC/USD', 'ETH/USD', 'SOL/USD'];
+const CRYPTO_SYMBOLS = ['BTC/USD', 'ETH/USD', 'SOL/USD', 'USDT/USD'];
 const FIAT_SYMBOLS = ['USD/EUR', 'USD/GBP', 'USD/KES'];
 
 function obs(mid: string, ageMs: number): PriceObservation {
@@ -65,6 +65,20 @@ describe('median and source counting', () => {
     const result = agg.rateFor('BTC', 'USD');
     expect(formatRate(result.rate)).toBe('100010');
     expect(result.sources).toEqual(['coinbase', 'kraken', 'exchange-c']);
+  });
+
+  it('prices USDT against KES through its USD leg', async () => {
+    const a = new FakeFeed('coinbase', CRYPTO_SYMBOLS);
+    const b = new FakeFeed('kraken', CRYPTO_SYMBOLS);
+    const fiat = new FakeFeed('fiat', FIAT_SYMBOLS);
+    answers(a, { 'USDT/USD': obs('1.0002', 0) });
+    answers(b, { 'USDT/USD': obs('1.0000', 0) });
+    answers(fiat, { 'USD/KES': obs('129.5', 0) });
+    const agg = makeAggregator([a, b, fiat]);
+    await agg.pollNow();
+
+    expect(formatRate(agg.rateFor('USDT', 'USD').rate)).toBe('1.0001');
+    expect(formatRate(agg.rateFor('USDT', 'KES').rate)).toBe('129.51295');
   });
 
   it('means the two middles when the count is even', async () => {

@@ -9,7 +9,7 @@ import { PairsRepository } from '../src/pairs/pairs.repository';
 /**
  * Real Postgres, in pricing_test (infra/postgres/init/07-pricing-database.sql).
  * Under test: every pair-policy change commits or rolls back with its audit
- * event, the migration seeds the 42 ordered pairs with the documented
+ * event, the migration seeds the 56 ordered pairs with the documented
  * policy, and the exposure guard's caps are database properties.
  *
  *   PRICING_TEST_DATABASE_URL=postgres://pricing:pricing@localhost:55433/pricing_test?sslmode=disable \
@@ -58,14 +58,17 @@ describe('pricing audit producer and exposure guard (real Postgres)', () => {
 
   it('seeds every ordered pair with the documented policy', async () => {
     const all = await pairs.list();
-    // 7 quotable currencies, 7*6 ordered pairs — and never USD-X, never an
+    // 8 quotable currencies, 8*7 ordered pairs — and never USD-X, never an
     // identity pair.
-    expect(all).toHaveLength(42);
+    expect(all).toHaveLength(56);
     expect(all.some((p) => p.baseCcy === 'USDX' || p.quoteCcy === 'USDX')).toBe(false);
     expect(all.some((p) => p.baseCcy === p.quoteCcy)).toBe(false);
 
     const btcUsd = await pairs.find('BTC', 'USD');
     expect(btcUsd).toMatchObject({ spreadBps: 100, ttlSeconds: 30, enabled: true, maxNotionalUsd: '10000' });
+
+    const usdtKes = await pairs.find('USDT', 'KES');
+    expect(usdtKes).toMatchObject({ spreadBps: 100, ttlSeconds: 30, enabled: true, maxNotionalUsd: '10000' });
 
     const usdKes = await pairs.find('USD', 'KES');
     expect(usdKes).toMatchObject({ spreadBps: 100, ttlSeconds: 300, maxNotionalUsd: '10000' });

@@ -155,14 +155,32 @@ describe('identity (e2e, against a fake Keycloak + fake core-ledger, real Postgr
       const alice = await asUser(await partyOf('kc-alice'));
       const get = () => request(app.getHttpServer()).get('/me/preferences').set(alice);
 
-      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'USD', locale: 'en-KE' });
+      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'USD', locale: 'en-KE', showCrypto: false });
 
       await request(app.getHttpServer())
         .put('/me/preferences')
         .set(alice)
         .send({ displayCurrency: 'KES', locale: 'sw-KE' })
         .expect(200);
-      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'KES', locale: 'sw-KE' });
+      // Omitting showCrypto leaves it as it was (false); setting it persists.
+      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'KES', locale: 'sw-KE', showCrypto: false });
+      await request(app.getHttpServer())
+        .put('/me/preferences')
+        .set(alice)
+        .send({ displayCurrency: 'KES', locale: 'sw-KE', showCrypto: true })
+        .expect(200);
+      expect((await get().expect(200)).body).toEqual({ displayCurrency: 'KES', locale: 'sw-KE', showCrypto: true });
+      await request(app.getHttpServer())
+        .put('/me/preferences')
+        .set(alice)
+        .send({ displayCurrency: 'KES', locale: 'sw-KE' })
+        .expect(200);
+      expect((await get().expect(200)).body.showCrypto).toBe(true);
+      await request(app.getHttpServer())
+        .put('/me/preferences')
+        .set(alice)
+        .send({ displayCurrency: 'KES', locale: 'sw-KE', showCrypto: 'yes' })
+        .expect(400);
 
       await request(app.getHttpServer()).put('/me/preferences').set(alice).send({ displayCurrency: 'DOGE', locale: 'en-KE' }).expect(400);
       await request(app.getHttpServer()).put('/me/preferences').set(alice).send({ displayCurrency: 'USD', locale: 'xx' }).expect(400);
