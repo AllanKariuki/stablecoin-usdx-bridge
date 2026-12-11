@@ -229,6 +229,19 @@ var Default = Table{
 	compile("POST", "/scheduled-payments/:scheduleId/resume", authz.PermissionPaymentsWriteOwn),
 	compile("POST", "/scheduled-payments/:scheduleId/cancel", authz.PermissionPaymentsWriteOwn),
 
+	// Financial planning (services/payments): budgets, goals, categories, insights.
+	compile("GET", "/planning/transactions", authz.PermissionPaymentsReadOwn),
+	compile("PUT", "/planning/transactions/:intentId/category", authz.PermissionPaymentsWriteOwn),
+	compile("GET", "/planning/budgets", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/planning/budgets", authz.PermissionPaymentsWriteOwn),
+	compile("DELETE", "/planning/budgets/:budgetId", authz.PermissionPaymentsWriteOwn),
+	compile("GET", "/planning/insights", authz.PermissionPaymentsReadOwn),
+	compile("GET", "/planning/goals", authz.PermissionPaymentsReadOwn),
+	compile("POST", "/planning/goals", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/planning/goals/:goalId/contribute", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/planning/goals/:goalId/withdraw", authz.PermissionPaymentsWriteOwn),
+	compile("POST", "/planning/goals/:goalId/close", authz.PermissionPaymentsWriteOwn),
+
 	// Fixed paths precede /merchants/:merchantId so "saved", "review" etc. are
 	// never read as a merchant id. Review has its own permission: company
 	// holds payments:manage:any and must not approve its own merchant.

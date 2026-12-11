@@ -8,3 +8,4 @@ export * from './wallets';
 export * from './fx';
 export * from './rates';
 export * from './orders';
+export * from './planning';
