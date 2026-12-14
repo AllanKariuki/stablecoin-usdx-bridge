@@ -5,6 +5,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## 2026-12-15 — Portal click-through fixes: ledger directions, KYC review, approvals, full-screen reports
 
+### Added
+- Demo user `compliance2@damp.local`: `kyc.approve` needs a second compliance
+  officer, so a flagged KYC case could not be completed locally.
+
 ### Changed
 - KYC review shows the applicant's name, email and country, not only a party
   id. kyc stores what the applicant submitted (migration `003`); older cases
