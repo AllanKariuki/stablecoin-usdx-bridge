@@ -14,6 +14,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   (midnight UTC of the value date); they now show when the transaction was
   created. The home cash flow also skips USD-X issue/redeem and chain bridge
   legs, which are swaps within the customer's own money.
+- Ops Approvals offered Approve/Reject to the person who proposed the
+  request and to roles the policy doesn't allow (the server refused with
+  403). It compared the Keycloak `sub` with a party id. workflow now returns
+  a `viewer` verdict (can decide, and why not) computed by the same rules
+  `decide()` enforces, and the buttons follow it.
 
 ### Security
 - Every Nest service's request log carried the caller's full bearer token,

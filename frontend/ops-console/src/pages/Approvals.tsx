@@ -100,7 +100,9 @@ function ApprovalDrawer({
   const { user } = useAuth();
   const [decision, setDecision] = useState<'approve' | 'reject' | null>(null);
   if (!request) return null;
-  const ownRequest = request.requestedBy === user?.id;
+  // The server judges with the same rules decide() enforces; the id compare is the fallback.
+  const ownRequest = request.viewer ? request.viewer.isRequester : request.requestedBy === user?.id;
+  const blocked = request.viewer ? !request.viewer.canDecide : ownRequest;
   const pending = request.status === 'PENDING';
 
   return (
@@ -111,10 +113,10 @@ function ApprovalDrawer({
       footer={
         pending && (
           <Can anyOf={['approvals:decide']}>
-            <Button variant="warn" icon={<X className="size-4" aria-hidden />} onClick={() => setDecision('reject')} disabled={ownRequest}>
+            <Button variant="warn" icon={<X className="size-4" aria-hidden />} onClick={() => setDecision('reject')} disabled={blocked}>
               Reject…
             </Button>
-            <Button icon={<Check className="size-4" aria-hidden />} onClick={() => setDecision('approve')} disabled={ownRequest}>
+            <Button icon={<Check className="size-4" aria-hidden />} onClick={() => setDecision('approve')} disabled={blocked}>
               Approve…
             </Button>
           </Can>
@@ -122,9 +124,9 @@ function ApprovalDrawer({
       }
     >
       <div className="flex flex-col gap-5">
-        {ownRequest && pending && (
-          <Callout tone="info" title="You opened this request">
-            Someone else has to decide it — the proposer can't approve their own request.
+        {blocked && pending && (
+          <Callout tone="info" title={ownRequest ? 'You opened this request' : "You can't decide this request"}>
+            {request.viewer?.reason ?? "Someone else has to decide it — the proposer can't approve their own request."}
           </Callout>
         )}
         <KeyValueList

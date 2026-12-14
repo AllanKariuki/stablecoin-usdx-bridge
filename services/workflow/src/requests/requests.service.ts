@@ -51,6 +51,52 @@ export interface ApprovalRequest {
   approvals: Array<{ decision: string; decidedBy: string; comment: string; createdAt: Date }>;
 }
 
+/** What the caller of a list/get may do with a request; see viewerOf. */
+export interface Viewer {
+  isRequester: boolean;
+  canDecide: boolean;
+  reason: string | null;
+}
+
+/**
+ * The policy rules a decision is judged against: segregation of duties, then
+ * approver roles. The one place they live — decide() enforces the result and
+ * viewerOf() reports it, so the UI can never promise what decide() refuses.
+ */
+export function decideRefusal(
+  policy: Policy,
+  requestedBy: string,
+  actor: { userId: string; roles: string[] },
+): { audit: string; message: string } | null {
+  // The single most common way maker-checker is defeated in practice: the
+  // maker approves their own work because the UI let them.
+  if (policy.excludeInitiator && requestedBy === actor.userId) {
+    return {
+      audit: 'proposer may not decide their own request',
+      message: 'you proposed this request and cannot also approve it — this policy requires a second person',
+    };
+  }
+  if (policy.approverRoles.length > 0 && !actor.roles.some((role) => policy.approverRoles.includes(role))) {
+    return { audit: 'missing approver role', message: `this action requires one of: ${policy.approverRoles.join(', ')}` };
+  }
+  return null;
+}
+
+/** Whether `actor` can decide `request` right now, and if not, why. */
+export function viewerOf(
+  request: Pick<ApprovalRequest, 'requestedBy' | 'status' | 'approvals'>,
+  policy: Policy | undefined,
+  actor: { userId: string; roles: string[] },
+): Viewer {
+  const isRequester = request.requestedBy === actor.userId;
+  let reason: string | null = null;
+  if (request.status !== 'PENDING') reason = `this request is already ${request.status.toLowerCase()}`;
+  else if (request.approvals.some((a) => a.decidedBy === actor.userId)) reason = 'you have already decided on this request';
+  else if (!policy) reason = 'the policy this request was opened under no longer exists';
+  else reason = decideRefusal(policy, request.requestedBy, actor)?.message ?? null;
+  return { isRequester, canDecide: reason === null, reason };
+}
+
 @Injectable()
 export class RequestsService {
   private readonly logger = new Logger(RequestsService.name);
@@ -227,25 +273,10 @@ export class RequestsService {
         return error;
       };
 
-      // Segregation of duties. Non-negotiable for everything in the seeded
-      // policy set, and the single most common way maker-checker is defeated
-      // in practice: the maker approves their own work because the UI let
-      // them.
-      if (policy.excludeInitiator && request.requested_by === input.decidedBy) {
-        return deny(
-          'proposer may not decide their own request',
-          new ForbiddenException('you proposed this request and cannot also approve it — this policy requires a second person'),
-        );
-      }
-
-      if (policy.approverRoles.length > 0) {
-        const permitted = input.decidedByRoles.some((role) => policy.approverRoles.includes(role));
-        if (!permitted) {
-          return deny(
-            'missing approver role',
-            new ForbiddenException(`this action requires one of: ${policy.approverRoles.join(', ')}`),
-          );
-        }
+      // Segregation of duties and approver roles — see decideRefusal.
+      const refused = decideRefusal(policy, request.requested_by, { userId: input.decidedBy, roles: input.decidedByRoles });
+      if (refused) {
+        return deny(refused.audit, new ForbiddenException(refused.message));
       }
 
       try {
@@ -399,6 +430,12 @@ export class RequestsService {
       [subjectType, subjectId],
     );
     return Promise.all(rows.map((r) => this.hydrate(r)));
+  }
+
+  /** Per-request viewer verdicts for `actor`, in the same order as `requests`. */
+  async viewersFor(requests: ApprovalRequest[], actor: { userId: string; roles: string[] }): Promise<Viewer[]> {
+    const policies = new Map((await this.policies()).map((p) => [p.id, p]));
+    return requests.map((r) => viewerOf(r, policies.get(r.policyId), actor));
   }
 
   async policies(): Promise<Policy[]> {

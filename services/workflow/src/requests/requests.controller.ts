@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { AuditContext, AuditRequest, PlatformException, RequireServiceRole } from '@damp/nest-platform';
-import { Actor, CurrentActor } from '../auth/current-user.decorator';
+import { Actor, CurrentActor, ViewerActor } from '../auth/current-user.decorator';
 import { payloadDigest } from './digest';
-import { ApprovalRequest, RequestsService } from './requests.service';
+import { ApprovalRequest, RequestsService, Viewer } from './requests.service';
 
 /**
  * Maker-checker's HTTP surface.
@@ -28,18 +28,24 @@ export class RequestsController {
   }
 
   @Get('approval-requests')
-  async list(@Query('subjectType') subjectType?: string, @Query('subjectId') subjectId?: string) {
+  async list(
+    @ViewerActor() actor: Actor | null,
+    @Query('subjectType') subjectType?: string,
+    @Query('subjectId') subjectId?: string,
+  ) {
     const requests =
       subjectType && subjectId
         ? await this.requests.forSubject(subjectType, subjectId)
         : await this.requests.pending();
-    return { requests: requests.map(render) };
+    const viewers = actor ? await this.requests.viewersFor(requests, actor) : [];
+    return { requests: requests.map((r, i) => render(r, viewers[i])) };
   }
 
   @Get('approval-requests/:id')
-  async get(@Param('id') id: string) {
+  async get(@ViewerActor() actor: Actor | null, @Param('id') id: string) {
     const request = await this.requests.find(id);
-    return request ? render(request) : { error: 'not found' };
+    if (!request) return { error: 'not found' };
+    return render(request, actor ? (await this.requests.viewersFor([request], actor))[0] : undefined);
   }
 
   @Post('approval-requests')
@@ -157,7 +163,7 @@ function refuseClaimedRoles(body: unknown): void {
   }
 }
 
-function render(request: ApprovalRequest) {
+function render(request: ApprovalRequest, viewer?: Viewer) {
   return {
     id: request.id,
     action: request.action,
@@ -180,5 +186,7 @@ function render(request: ApprovalRequest) {
     expiresAt: request.expiresAt.toISOString(),
     decidedAt: request.decidedAt?.toISOString() ?? null,
     createdAt: request.createdAt.toISOString(),
+    // Only for a human caller (user-proxy): what they may do, by the same rules decide() enforces.
+    ...(viewer ? { viewer } : {}),
   };
 }

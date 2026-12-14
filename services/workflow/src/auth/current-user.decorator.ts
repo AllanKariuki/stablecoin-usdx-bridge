@@ -56,6 +56,19 @@ export const CurrentActor = createParamDecorator((_data: unknown, ctx: Execution
 });
 
 /**
+ * The end user behind a user-proxy call, or null for any other caller.
+ * For read paths that serve services too (kyc, compliance), where
+ * CurrentActor's 401 would break them.
+ */
+export const ViewerActor = createParamDecorator((_data: unknown, ctx: ExecutionContext): Actor | null => {
+  const req = ctx.switchToHttp().getRequest<ServiceAuthRequest>();
+  const roles = req.serviceClaims?.clientRoles[req.serviceAudience ?? 'workflow'] ?? [];
+  if (!roles.includes('workflow.user-proxy')) return null;
+  const identity = serviceIdentityFrom(req);
+  return { userId: identity.userId, roles: identity.roles };
+});
+
+/**
  * The client's Idempotency-Key, required on every write that moves money.
  *
  * Generating one server-side would defeat the point, the same way it would in

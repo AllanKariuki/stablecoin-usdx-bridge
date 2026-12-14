@@ -28,6 +28,8 @@ export interface ApprovalRequest {
   expiresAt: string;
   decidedAt?: string | null;
   createdAt?: string;
+  /** What the caller may do with this request, by the server's decide() rules. Absent on older responses. */
+  viewer?: { isRequester: boolean; canDecide: boolean; reason: string | null };
 }
 
 export const approvalsApi = {
