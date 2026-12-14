@@ -4,9 +4,9 @@ import { categoryLabel } from '@damp/web-shared/api';
 const COLORS = ['#1463d6', '#0e9f8e', '#6d4ed8', '#d97706', '#b42318', '#1fd3e6', '#0e2463', '#6b7790'];
 
 /** Spend by category in one currency. Numbers are plotted only; the legend shows the exact strings. */
-export default function CategoryDonut({ rows, currency }: { rows: Array<{ category: string; amount: string }>; currency: string }) {
-  const data = rows.map(({ category, amount }) => ({ name: categoryLabel(category), value: Number(amount), amount }));
-  if (!data.length) return <p className="text-sm text-muted">No spending this month yet.</p>;
+export default function CategoryDonut({ rows, currency, label = categoryLabel, empty = 'No spending this month yet.' }: { rows: Array<{ category: string; amount: string }>; currency: string; label?: (category: string) => string; empty?: string }) {
+  const data = rows.map(({ category, amount }) => ({ name: label(category), value: Number(amount), amount }));
+  if (!data.length) return <p className="text-sm text-muted">{empty}</p>;
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row">
       <div className="h-44 w-44 shrink-0">

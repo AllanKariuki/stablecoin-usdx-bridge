@@ -2,15 +2,21 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckSquare, Eye, EyeOff, ReceiptText, Star } from 'lucide-react';
 import { approvalsApi, apiErrorMessage, ledgerApi, ratesApi, type Wallet } from '@damp/web-shared/api';
+import { paymentsApi } from '@damp/web-shared/api/payments';
 import { accountApi } from '@damp/web-shared/api/account';
 import { Can, useAuth } from '@damp/web-shared/auth';
 import { useAsync } from '@damp/web-shared/lib';
-import { Badge, Callout, Card, CardHeader, EmptyState, ErrorState, IconButton, LinkButton, Logo, Skeleton, SkeletonRows, StatusBadge } from '@damp/web-shared/ui';
+import { Badge, Callout, Card, CardHeader, EmptyState, ErrorState, IconButton, LinkButton, Skeleton, SkeletonRows, StatusBadge } from '@damp/web-shared/ui';
 import KycBanner from '../components/KycBanner';
 import TransactionDrawer, { TransactionRow } from '../components/TransactionDrawer';
 import MarketsChart from '../components/MarketsChart';
 import QuickSend from '../components/QuickSend';
 import SwapCard from '../components/SwapCard';
+import KpiTiles from '../components/KpiTiles';
+import CashFlowCard from '../components/CashFlowCard';
+import HoldingsCard from '../components/HoldingsCard';
+import UpcomingCard from '../components/UpcomingCard';
+import { cashFlow, fetchRecentTransactions } from '../lib/cashflow';
 import CurrencyIcon from '../components/CurrencyIcon';
 import { boardRates, change24hFor, formatMoney, formatPct, portfolioTotal, walletUsdValue, type RateMap } from '../lib/portfolio';
 import { featureEnabled } from '@damp/web-shared';
@@ -84,6 +90,9 @@ export default function HomePage() {
   const base = currency === 'USDX' ? 'USD' : currency; // USD-X is never quoted
   const valueBoard = useAsync(() => (base === 'USD' ? Promise.resolve(undefined) : ratesApi.rates(base)), [base]);
   const showCrypto = useShowCrypto(dash.data?.wallets);
+  const txs = useAsync(fetchRecentTransactions, []);
+  const scheduled = useAsync(() => paymentsApi.scheduledPayments(), []);
+  const payerInvoices = useAsync(() => paymentsApi.invoices('payer'), []);
   const [openTx, setOpenTx] = useState<string | null>(null);
   const hidden = useBalancesHidden();
 
@@ -91,6 +100,9 @@ export default function HomePage() {
   const rateMap = useMemo(() => boardRates(rates.data), [rates.data]);
   const valueRates = useMemo(() => (base === 'USD' ? rateMap : boardRates(valueBoard.data)), [base, rateMap, valueBoard.data]);
   const total = useMemo(() => portfolioTotal(dash.data?.wallets ?? [], valueRates, base), [dash.data, valueRates, base]);
+  const monthFlow = useMemo(() => (txs.data ? cashFlow(txs.data, ownIds, valueRates, base, 30) : undefined), [txs.data, ownIds, valueRates, base]);
+  const ratesLoading = dash.loading || rates.loading || valueBoard.loading;
+  const reloadUpcoming = () => (scheduled.reload(), payerInvoices.reload());
   const firstName = user?.name.split(' ')[0];
 
   const balanceError = dash.error || rates.error || valueBoard.error;
@@ -139,26 +151,24 @@ export default function HomePage() {
         </Can>
       </div>
 
+      <KpiTiles
+        flow={monthFlow}
+        loading={txs.loading || ratesLoading}
+        error={txs.error}
+        onRetry={txs.reload}
+        currency={currency}
+        hidden={hidden}
+        scheduled={scheduled}
+        invoices={payerInvoices}
+        onRetryUpcoming={reloadUpcoming}
+      />
+
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        {featureEnabled('crypto') && showCrypto && (
-          <div className="lg:col-span-7">
-            <MarketsChart rates={rateMap} />
-          </div>
-        )}
-
-        <div className="flex flex-col gap-5 lg:col-span-5">
-          <section aria-label="Pay with anything" className="relative overflow-hidden rounded-card bg-gradient-to-br from-navy via-[#0E2463] to-[#1463D6] p-6 text-white shadow-card">
-            <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)', backgroundSize: '22px 22px' }} />
-            <div className="relative">
-              <Logo inverted />
-              <h2 className="mt-4 text-xl font-extrabold tracking-tight text-white sm:text-2xl">Pay with anything.</h2>
-              <p className="mt-1 max-w-xs text-sm leading-relaxed text-on-navy-muted">Hold shillings and dollars, pay in either, convert in seconds.</p>
-            </div>
-          </section>
-
-          <QuickSend />
-
-          <SwapCard onChanged={reloadAll} />
+        <div className="lg:col-span-8">
+          <CashFlowCard txs={txs} ownIds={ownIds} rates={valueRates} base={base} currency={currency} hidden={hidden} />
+        </div>
+        <div className="lg:col-span-4">
+          <HoldingsCard wallets={dash.data?.wallets ?? []} loading={ratesLoading} rates={valueRates} base={base} currency={currency} hidden={hidden} />
         </div>
       </div>
 
@@ -203,6 +213,18 @@ export default function HomePage() {
           )}
         </Card>
       </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        <UpcomingCard scheduled={scheduled} invoices={payerInvoices} onRetry={reloadUpcoming} />
+        <QuickSend />
+        <SwapCard onChanged={reloadAll} />
+      </div>
+
+      {featureEnabled('crypto') && showCrypto && (
+        <div className="mt-5">
+          <MarketsChart rates={rateMap} />
+        </div>
+      )}
 
       <TransactionDrawer transactionId={openTx} onClose={() => setOpenTx(null)} />
     </>

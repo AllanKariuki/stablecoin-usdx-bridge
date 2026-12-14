@@ -3,7 +3,19 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## 2026-12-14 — Local port remap; Keycloak sync creates svc-pricing
+## 2026-12-14 — Local port remap; Keycloak sync creates svc-pricing; home dashboard summaries
+
+### Added
+- Portal home opens with summaries. Four tiles show money in, money out and
+  net for the last 30 days, plus upcoming payments. A cash-flow bar chart
+  (7d/30d/90d, with a table view) sits beside a "Where your money is" donut,
+  and an "Upcoming & to-do" card lists scheduled payments and open
+  invoices/requests. The markets chart moves to a full-width row (crypto only).
+  The "Pay with anything" banner is gone (it left a half-width column empty
+  when crypto was hidden); its navy gradient now backs the four tiles, each
+  with its own icon. Figures are aggregated in the browser over the
+  latest 1,000 transactions at most. Internal moves (own-wallet transfers,
+  conversions, holds, releases, reversals) count as neither in nor out.
 
 ### Changed
 - Local gateway (Traefik) moved from host port 18082 to 18092. Mailpit SMTP moved
