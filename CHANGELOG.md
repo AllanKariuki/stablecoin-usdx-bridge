@@ -21,6 +21,9 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   the svc-bff/svc-payments audiences and grants), `ledger.treasury` for svc-rms,
   `rms.exposure.check` and `audit-trail.ingest` for svc-pricing. pricing 401'd
   every bff call until these were added.
+- pricing crashed on boot because `ExposureModule` did not provide the
+  `ServiceTokenClient` that `RmsExposureGuard` injects. With pricing down, the
+  portal home's `/rates` call failed ("This didn't load").
 
 ## 2026-12-09 — Launch profile v2: crypto on, USDT, opt-in crypto (#83)
 
