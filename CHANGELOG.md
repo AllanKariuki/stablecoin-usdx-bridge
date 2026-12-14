@@ -15,6 +15,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   created. The home cash flow also skips USD-X issue/redeem and chain bridge
   legs, which are swaps within the customer's own money.
 
+### Security
+- Every Nest service's request log carried the caller's full bearer token,
+  cookies and workflow callback signatures. pino now redacts them.
+
 ## 2026-12-14 — Local port remap; Keycloak sync creates svc-pricing; home dashboard summaries
 
 ### Added
