@@ -256,7 +256,7 @@ compose_conflicts() {
 	# the worker (18181) now run on the host, so those are owned via pid in
 	# host_conflicts like every other host service.
 	local spec name port holders holder state conflicts=""
-	for spec in gateway:18082; do
+	for spec in gateway:18092; do
 		name=${spec%%:*}
 		port=${spec##*:}
 		holders=$(docker ps --filter "publish=$port" --format '{{.Names}}' 2>/dev/null || true)
@@ -681,10 +681,10 @@ cmd_up() {
 
 
 	# Traefik sometimes comes up without its published host port; recreating
-	# just that container restores the 18082 binding without touching anything
+	# just that container restores the 18092 binding without touching anything
 	# else.
 	if [ -z "$(docker port usdx-traefik 8082 2>/dev/null || true)" ]; then
-		echo "== traefik is missing its 18082 host binding — recreating it"
+		echo "== traefik is missing its 18092 host binding — recreating it"
 		compose up -d --no-build --force-recreate traefik
 	fi
 
@@ -870,7 +870,7 @@ EOF
 	echo
 	echo "portal:      http://localhost:5173"
 	echo "ops console: http://localhost:5174"
-	echo "gateway:     http://localhost:18082/api"
+	echo "gateway:     http://localhost:18092/api"
 	echo "keycloak:    http://localhost:8080"
 }
 

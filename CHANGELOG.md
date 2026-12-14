@@ -3,6 +3,14 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-14 — Local port remap
+
+### Changed
+- Local gateway (Traefik) moved from host port 18082 to 18092. Mailpit SMTP moved
+  from host 1025 to 51025. Both clashed with other local projects' containers.
+  The frontends' default `VITE_API_BASE_URL`, the e2e harness, `stack.sh` and
+  notifications' `SMTP_PORT` follow.
+
 ## 2026-12-09 — Launch profile v2: crypto on, USDT, opt-in crypto (#83)
 
 ### Changed

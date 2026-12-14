@@ -1,7 +1,7 @@
 # E2E money-flow harness
 
 `money-flows.mjs` drives the running local stack through the public gateway
-(`http://localhost:18082/api`) exactly as a real client would, and asserts the
+(`http://localhost:18092/api`) exactly as a real client would, and asserts the
 ledger and the chains stay consistent after every money movement.
 
 It moves real testnet funds. **Run only against a stack you can throw away.**

@@ -54,7 +54,7 @@ services:
     image: traefik:v3.1
     container_name: usdx-traefik
     ports:
-      - "18082:8082"
+      - "18092:8082"
     volumes:
       - ./infra/traefik/traefik.yaml:/etc/traefik/traefik.yaml:ro
       - ./infra/traefik/dynamic.yaml:/etc/traefik/dynamic.yaml:ro
@@ -172,7 +172,7 @@ services:
     container_name: usdx-mailpit
     ports:
       - "58025:8025"   # web UI — per the plan's port map
-      - "1025:1025"    # SMTP
+      - "51025:1025"   # SMTP (host 51025: 1025 clashes with other local mailpits)
     environment:
       MP_MAX_MESSAGES: 5000
 
