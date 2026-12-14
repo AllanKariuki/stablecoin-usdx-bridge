@@ -3,13 +3,24 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## 2026-12-14 — Local port remap
+## 2026-12-14 — Local port remap; Keycloak sync creates svc-pricing
 
 ### Changed
 - Local gateway (Traefik) moved from host port 18082 to 18092. Mailpit SMTP moved
   from host 1025 to 51025. Both clashed with other local projects' containers.
   The frontends' default `VITE_API_BASE_URL`, the e2e harness, `stack.sh` and
   notifications' `SMTP_PORT` follow.
+
+### Fixed
+- `scripts/keycloak-sync.sh` never created the `svc-pricing` client, so its
+  scope grant hit an empty client id and the sync aborted. Every grant after it
+  was skipped, including the bff user-proxy grants. It now creates the client,
+  the `core-ledger:ledger.pricing` role and grant, and svc-pricing's
+  core-ledger/rms/audit-trail audience mappers, matching the realm template.
+- The sync also lacked the whole `pricing` resource client (its four roles,
+  the svc-bff/svc-payments audiences and grants), `ledger.treasury` for svc-rms,
+  `rms.exposure.check` and `audit-trail.ingest` for svc-pricing. pricing 401'd
+  every bff call until these were added.
 
 ## 2026-12-09 — Launch profile v2: crypto on, USDT, opt-in crypto (#83)
 

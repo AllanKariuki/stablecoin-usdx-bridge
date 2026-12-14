@@ -64,6 +64,7 @@ notifications~notifications API (resource)
 identity~identity API (resource)
 audit-trail~audit-trail API (resource)
 indexer~indexer API (resource)
+pricing~pricing API (resource)
 "
 
 # CLIENT_ROLES: "resourceClient~role~description" — the client roles on each
@@ -77,6 +78,7 @@ core-ledger~ledger.enforcement~services/compliance only: POST /chain/enforcement
 core-ledger~ledger.reserves.custodian~services/rms: custodian snapshots + reserve status
 core-ledger~ledger.reserves.chain-supply~services/indexer: chain supply snapshots
 core-ledger~ledger.reports.read~services/reporting: report GET surface
+core-ledger~ledger.pricing~services/pricing: POST /fx/quotes (issue the rates conversions and FX payments consume)
 core-ledger~ledger.holds~services/pricing + services/payments: fund holds + hold-funded FX conversions
 core-ledger~ledger.lending~services/payments: loan product movements
 core-ledger~ledger.insurance~services/payments: insurance product movements
@@ -99,6 +101,12 @@ identity~identity.resolve~svc-auth-proxy + svc-notifications + svc-payments: GET
 audit-trail~audit-trail.user-proxy~services/bff + services/reporting: GET /audit/*
 audit-trail~audit-trail.ingest~every producer's svc client: POST /internal/events
 indexer~indexer.finality~svc-core-ledger-worker: GET /finality/:chain/:txHash
+core-ledger~ledger.treasury~services/rms' treasury desk: POST /treasury/rebalances (rebalance journal entries; the positions read stays on ledger.reserves.custodian)
+rms~rms.exposure.check~services/pricing: POST /exposure/check (bound a quote against the house's crypto exposure limits)
+pricing~pricing.user-proxy~services/bff: the only caller allowed to assert end-user identity headers on pricing routes (X-User-Id for pair-change audits)
+pricing~pricing.quote~services/bff + services/payments: POST /quotes (mint an amount- and party-pinned FX quote)
+pricing~pricing.read~services/bff + services/payments: GET /rates and GET /pairs (indicative mids and pair policy)
+pricing~pricing.admin~services/bff (ops console): PATCH /pairs/:base/:quote (spread, TTL, enabled, max notional)
 "
 
 # SVC_CLIENTS: "clientId~secret" — the confidential client-credentials
@@ -118,6 +126,7 @@ svc-core-ledger~dev-svc-core-ledger-secret
 svc-auth-proxy~dev-svc-auth-proxy-secret
 svc-workflow~dev-svc-workflow-secret
 svc-notifications~dev-svc-notifications-secret
+svc-pricing~dev-svc-pricing-secret
 "
 
 # AUDIENCE_MAPPERS: "clientId~audience" — one aud mapper per resource client
@@ -160,8 +169,13 @@ svc-auth-proxy~identity
 svc-workflow~audit-trail
 svc-notifications~identity
 svc-notifications~audit-trail
+svc-pricing~core-ledger
+svc-pricing~rms
+svc-pricing~audit-trail
 identity-service~core-ledger
 identity-service~audit-trail
+svc-bff~pricing
+svc-payments~pricing
 "
 
 # SCOPE_GRANTS: "resourceClient~targetClient~role" — grant TARGET_CLIENT's
@@ -179,6 +193,7 @@ core-ledger~svc-compliance~ledger.enforcement
 core-ledger~svc-rms~ledger.reserves.custodian
 core-ledger~svc-reporting~ledger.reports.read
 core-ledger~svc-indexer~ledger.reserves.chain-supply
+core-ledger~svc-pricing~ledger.pricing
 core-ledger~svc-pricing~ledger.holds
 core-ledger~svc-payments~ledger.holds
 core-ledger~svc-payments~ledger.lending
@@ -217,6 +232,15 @@ audit-trail~svc-core-ledger-worker~audit-trail.ingest
 audit-trail~svc-workflow~audit-trail.ingest
 audit-trail~svc-notifications~audit-trail.ingest
 indexer~svc-core-ledger-worker~indexer.finality
+core-ledger~svc-rms~ledger.treasury
+rms~svc-pricing~rms.exposure.check
+pricing~svc-bff~pricing.user-proxy
+pricing~svc-bff~pricing.quote
+pricing~svc-bff~pricing.read
+pricing~svc-bff~pricing.admin
+pricing~svc-payments~pricing.quote
+pricing~svc-payments~pricing.read
+audit-trail~svc-pricing~audit-trail.ingest
 "
 
 # ---------------------------------------------------------------------------
