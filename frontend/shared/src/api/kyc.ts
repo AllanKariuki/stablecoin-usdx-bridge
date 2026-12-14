@@ -26,6 +26,10 @@ export interface KycCase {
   submittedAt: string | null;
   decidedAt: string | null;
   createdAt: string;
+  /** Submitted with the case; null for cases submitted before they were recorded. */
+  applicantName: string | null;
+  applicantEmail: string | null;
+  applicantCountry: string | null;
 }
 
 export interface KycDocument {

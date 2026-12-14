@@ -5,6 +5,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## 2026-12-15 — Portal click-through fixes: ledger directions, KYC review, approvals, full-screen reports
 
+### Changed
+- KYC review shows the applicant's name, email and country, not only a party
+  id. kyc stores what the applicant submitted (migration `003`); older cases
+  fall back to the party id.
+
 ### Fixed
 - Every transaction showed as money out, conversion history amounts were
   blank and the home cash-flow tiles were zero. Ledger entries carry the

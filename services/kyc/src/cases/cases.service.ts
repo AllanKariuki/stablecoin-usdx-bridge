@@ -34,6 +34,9 @@ export interface KycCase {
   submittedAt: Date | null;
   decidedAt: Date | null;
   createdAt: Date;
+  applicantName: string | null;
+  applicantEmail: string | null;
+  applicantCountry: string | null;
 }
 
 /**
@@ -147,7 +150,12 @@ export class CasesService {
       throw new BadRequestException(`${tier.name} requires: ${missing.join(', ')}`);
     }
 
-    await this.setStatus(caseId, 'SCREENING', { submitted_at: new Date() });
+    await this.setStatus(caseId, 'SCREENING', {
+      submitted_at: new Date(),
+      applicant_name: subject.fullName,
+      applicant_email: subject.email,
+      applicant_country: subject.country,
+    });
 
     const result = await this.provider.screen({
       partyId,
@@ -527,5 +535,8 @@ function toCase(row: Record<string, any>): KycCase {
     submittedAt: row.submitted_at,
     decidedAt: row.decided_at,
     createdAt: row.created_at,
+    applicantName: row.applicant_name ?? null,
+    applicantEmail: row.applicant_email ?? null,
+    applicantCountry: row.applicant_country ?? null,
   };
 }

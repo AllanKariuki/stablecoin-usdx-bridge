@@ -183,5 +183,8 @@ function render(kycCase: KycCase) {
     submittedAt: kycCase.submittedAt?.toISOString() ?? null,
     decidedAt: kycCase.decidedAt?.toISOString() ?? null,
     createdAt: kycCase.createdAt.toISOString(),
+    applicantName: kycCase.applicantName,
+    applicantEmail: kycCase.applicantEmail,
+    applicantCountry: kycCase.applicantCountry,
   };
 }
