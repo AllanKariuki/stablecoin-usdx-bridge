@@ -356,6 +356,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
   (they multiplied). Non-USD wallets were mis-valued on the dashboard and the
   wallets page. The dashboard now values everything in the user's display currency.
 
+## 2026-12-02 — Switched from npm to pnpm
+
+### Changed
+- Switched `chains/solana` from npm to pnpm. It has its own `pnpm-lock.yaml` and a `pnpm-workspace.yaml` that keeps it out of the root workspace. The frontend Dockerfiles install `serve` with pnpm, and the docs use pnpm.
+
 ## 2026-11-27 — Ops Console refresh: Tamasha-style surfaces and paginated tables
 
 ### Changed — Ops Console look (portal unchanged)

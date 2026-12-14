@@ -65,7 +65,7 @@ given transfer can't be double-processed — mirrored on the Ethereum side by
 ## Setup / deployment (devnet)
 
 ```bash
-npm install
+pnpm install
 
 # 1. Confirm the deployer keypair matches the address you expect
 solana-keygen pubkey ~/.config/solana/id.json
@@ -86,14 +86,14 @@ solana program show <program_id> --url https://api.devnet.solana.com
 #    (one-off per cluster — see scripts/initialize-mint.ts)
 ANCHOR_PROVIDER_URL=https://api.devnet.solana.com \
 ANCHOR_WALLET=~/.config/solana/id.json \
-npm run init-mint
+pnpm run init-mint
 
 # 7. Copy the printed USDX_MINT_ADDRESS into .env
 
 # 8. Create the BridgeConfig PDA (one-off per deployment — see below)
 ANCHOR_PROVIDER_URL=https://api.devnet.solana.com \
 ANCHOR_WALLET=~/.config/solana/id.json \
-npm run init-config
+pnpm run init-config
 ```
 
 ### BridgeConfig (`initialize-config`)

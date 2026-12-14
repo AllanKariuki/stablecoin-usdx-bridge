@@ -1,0 +1,7 @@
+# Standalone project: keeps pnpm from treating this as part of the parent workspace
+packages:
+  - .
+allowBuilds:
+  bufferutil: true
+  esbuild: true
+  utf-8-validate: true
