@@ -9,6 +9,14 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - KYC review shows the applicant's name, email and country, not only a party
   id. kyc stores what the applicant submitted (migration `003`); older cases
   fall back to the party id.
+- Report runs open on their own page (`/reports/runs/:id`) with every row,
+  paging, a browser full-screen view and Download CSV. Reports that need
+  inputs ask for them first: the wallet statement (which always failed with
+  "walletId is required"), the trial balance currency, and the transaction
+  register period. The transaction register follows the ledger cursor instead
+  of stopping at 200 rows (cap 10,000, flagged when hit). The audit extract
+  takes up to 500 and flags a full page, since audit-trail has no cursor.
+  CSV downloads no longer revoke the file before Firefox/Safari save it.
 
 ### Fixed
 - Every transaction showed as money out, conversion history amounts were

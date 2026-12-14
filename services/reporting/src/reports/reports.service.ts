@@ -37,6 +37,9 @@ export interface ReportRun {
   finishedAt: Date | null;
 }
 
+const REPORT_ROW_CAP = 10_000;
+const AUDIT_PAGE_MAX = 500;
+
 /**
  * Running a report.
  *
@@ -295,24 +298,49 @@ export class ReportsService {
   }
 
   private async transactionRegister(params: Record<string, unknown>) {
-    const query = new URLSearchParams({ limit: String(params.limit ?? 200) });
-    if (params.userId) query.set('user_id', String(params.userId));
-
-    const body = await this.getJson(`${this.coreLedgerUrl}/transactions?${query}`, { serviceAuth: true });
-    const rows = ((body.transactions as Array<Record<string, any>>) ?? []).map((tx) => ({
-      id: tx.id,
-      type: tx.type,
-      status: tx.status,
-      value_date: tx.value_date,
-      description: tx.description,
-      external_ref: tx.external_ref,
-      reversed: tx.reversed,
-      created_at: tx.created_at,
-    }));
+    const fromMs = params.from ? Date.parse(String(params.from)) : NaN;
+    // `to` is a calendar date, inclusive: the window ends at the start of the next day.
+    const toMs = params.to ? Date.parse(String(params.to)) + 86_400_000 : NaN;
+    const all: Array<Record<string, any>> = [];
+    let cursor = '';
+    let truncated = false;
+    for (;;) {
+      const query = new URLSearchParams({ limit: String(params.limit ?? 200) });
+      if (params.userId) query.set('user_id', String(params.userId));
+      if (cursor) query.set('cursor', cursor);
+      const body = await this.getJson(`${this.coreLedgerUrl}/transactions?${query}`, { serviceAuth: true });
+      const page = (body.transactions as Array<Record<string, any>>) ?? [];
+      all.push(...page);
+      cursor = body.next_cursor || '';
+      if (!cursor || page.length === 0) break;
+      // The feed is newest-first, so once a page reaches before `from` nothing later can match.
+      if (!Number.isNaN(fromMs) && Date.parse(page[page.length - 1].created_at) < fromMs) break;
+      // shortcut: 10,000 rows held in memory and in the run's JSON row, upgrade to streamed/object-store results if reports need more.
+      if (all.length >= REPORT_ROW_CAP) {
+        truncated = true;
+        break;
+      }
+    }
+    const rows = all
+      .filter((tx) => {
+        const t = Date.parse(tx.created_at);
+        return (Number.isNaN(fromMs) || t >= fromMs) && (Number.isNaN(toMs) || t < toMs);
+      })
+      .slice(0, REPORT_ROW_CAP)
+      .map((tx) => ({
+        id: tx.id,
+        type: tx.type,
+        status: tx.status,
+        value_date: tx.value_date,
+        description: tx.description,
+        external_ref: tx.external_ref,
+        reversed: tx.reversed,
+        created_at: tx.created_at,
+      }));
     return {
       columns: ['id', 'type', 'status', 'value_date', 'description', 'external_ref', 'reversed', 'created_at'],
       rows,
-      summary: { nextCursor: body.next_cursor || null },
+      summary: { nextCursor: cursor || null, ...(truncated && { truncated, rowCap: REPORT_ROW_CAP }) },
     };
   }
 
@@ -320,7 +348,11 @@ export class ReportsService {
     if (!this.auditTrailUrl) {
       throw new BadRequestException('AUDIT_TRAIL_URL is not configured in this environment');
     }
-    const query = new URLSearchParams({ limit: String(params.limit ?? 200) });
+    // audit-trail's /audit/events has no cursor (newest-first, limit clamped to 500), so
+    // one page is all it can give; a full page is flagged rather than passed off as complete.
+    // shortcut: 500 events per extract, upgrade when audit-trail grows a keyset cursor.
+    const limit = Math.min(Number(params.limit ?? 500), AUDIT_PAGE_MAX);
+    const query = new URLSearchParams({ limit: String(limit) });
     for (const key of ['actor', 'action', 'subject_type', 'subject_id']) {
       if (params[key]) query.set(key, String(params[key]));
     }
@@ -341,6 +373,7 @@ export class ReportsService {
     return {
       columns: ['occurred_at', 'actor', 'action', 'subject', 'outcome', 'service', 'hash', 'anchor_id'],
       rows,
+      summary: rows.length >= limit ? { truncated: true, rowCap: limit } : {},
     };
   }
 

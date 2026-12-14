@@ -35,6 +35,7 @@ const Exposure = lazy(() => import('./pages/treasury/Exposure'));
 const PricingPairs = lazy(() => import('./pages/treasury/PricingPairs'));
 const Audit = lazy(() => import('./pages/auditor/Audit'));
 const Reports = lazy(() => import('./pages/auditor/Reports'));
+const ReportRun = lazy(() => import('./pages/auditor/ReportRun'));
 const MerchantReview = lazy(() => import('./pages/admin/MerchantReview'));
 const Directory = lazy(() => import('./pages/admin/Directory'));
 const Waitlist = lazy(() => import('./pages/admin/Waitlist'));
@@ -104,6 +105,7 @@ function ConsoleShell() {
 
           <Route path="audit" element={gated(['audit:read'], <Audit />)} />
           <Route path="reports" element={gated(['reports:read'], <Reports />)} />
+          <Route path="reports/runs/:runId" element={gated(['reports:read'], <ReportRun />)} />
           <Route path="merchants" element={gated(['merchants:review'], <MerchantReview />)} />
           <Route path="directory" element={gated(['admin:users:manage'], <Directory />)} />
           <Route path="waitlist" element={gated(['admin:users:manage'], <Waitlist />)} />
