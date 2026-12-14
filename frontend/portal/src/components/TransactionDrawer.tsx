@@ -1,5 +1,5 @@
 import { ledgerApi, primaryEntryFor, type Transaction } from '@damp/web-shared/api';
-import { formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
+import { formatDate, formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
 import { Callout, DataTable, Drawer, ErrorState, KeyValueList, MonoRef, MoneyText, SkeletonRows, StatusBadge } from '@damp/web-shared/ui';
 import { apiErrorMessage } from '@damp/web-shared/api';
 import SignedAmount from './SignedAmount';
@@ -28,7 +28,7 @@ export default function TransactionDrawer({ transactionId, onClose }: { transact
             items={[
               { label: 'Reference', value: <MonoRef value={tx.data.id} /> },
               { label: 'Description', value: tx.data.description || '—' },
-              { label: 'Value date', value: formatDateTime(tx.data.valueDate) },
+              { label: 'Value date', value: formatDate(tx.data.valueDate) },
               { label: 'Recorded', value: formatDateTime(tx.data.createdAt) },
               ...(tx.data.externalRef ? [{ label: 'External reference', value: <MonoRef value={tx.data.externalRef} /> }] : []),
             ]}
@@ -52,15 +52,15 @@ export default function TransactionDrawer({ transactionId, onClose }: { transact
 }
 
 /** One row of a "recent activity" list: description, date, the viewer's leg. */
-export function TransactionRow({ tx, ownWalletIds, onOpen }: { tx: Transaction; ownWalletIds: ReadonlySet<string>; onOpen: (id: string) => void }) {
-  const leg = primaryEntryFor(tx, ownWalletIds);
+export function TransactionRow({ tx, ownAccountIds, onOpen }: { tx: Transaction; ownAccountIds: ReadonlySet<string>; onOpen: (id: string) => void }) {
+  const leg = primaryEntryFor(tx, ownAccountIds);
   return (
     <li>
       <button type="button" onClick={() => onOpen(tx.id)} className="flex w-full cursor-pointer items-center gap-3 rounded-[14px] px-2 py-2.5 text-left hover:bg-canvas">
         <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-neutral-tint text-[11px] font-bold text-neutral-ink">{tx.type.slice(0, 3).toUpperCase()}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-ink">{tx.description || humanize(tx.type)}</span>
-          <span className="block text-xs text-muted">{formatDateTime(tx.valueDate || tx.createdAt)}</span>
+          <span className="block text-xs text-muted">{formatDateTime(tx.createdAt || tx.valueDate)}</span>
         </span>
         {leg && <SignedAmount money={leg.amount} direction={leg.direction} />}
       </button>

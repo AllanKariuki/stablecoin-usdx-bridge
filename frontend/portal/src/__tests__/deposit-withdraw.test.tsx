@@ -23,6 +23,7 @@ vi.mock('@damp/web-shared/api/payments', async (importOriginal) => {
 
 const kes: Wallet = {
   id: 'w-kes',
+  accountId: 'acct-w-kes',
   userId: 'u1',
   currency: 'KES',
   chain: '',

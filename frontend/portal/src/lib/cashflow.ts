@@ -4,8 +4,11 @@ import { toBase, type RateMap } from './portfolio';
 
 /** Skipped: they never moved (or no longer move) money. PENDING/POSTED/COMPLETED count. */
 const DEAD = new Set(['FAILED', 'REJECTED', 'CANCELLED', 'VOID']);
-/** Moves within the user's own money: a hold parks funds in the shared on-hold account (not an own wallet), a reversal undoes a tx already skipped via `reversed`. */
-const NOT_FLOW = new Set(['FUNDS_HOLD', 'FUNDS_RELEASE', 'REVERSAL', 'FX_CONVERSION']);
+/**
+ * Moves within the user's own money: a hold parks funds in the shared on-hold account (not an own wallet), a reversal undoes a tx already skipped via `reversed`,
+ * and USD-X issue/redeem and chain bridge legs post the two sides of one own-money swap as separate transactions.
+ */
+const NOT_FLOW = new Set(['FUNDS_HOLD', 'FUNDS_RELEASE', 'REVERSAL', 'FX_CONVERSION', 'USDX_ISSUE', 'USDX_REDEEM', 'CHAIN_BRIDGE_IN', 'CHAIN_BRIDGE_OUT', 'BRIDGE_COMPENSATE']);
 const DAY = 86_400_000;
 const PAGE_LIMIT = 200;
 const MAX_PAGES = 5;
@@ -55,7 +58,7 @@ export function cashFlow(txs: Transaction[], own: ReadonlySet<string>, rates: Ra
     if (tx.reversed || DEAD.has(tx.status.toUpperCase()) || NOT_FLOW.has(tx.type.toUpperCase())) continue;
     const diff = today - dayOf(tx.valueDate || tx.createdAt);
     if (!(diff >= 0 && diff < days)) continue;
-    const legs = tx.entries.filter((e) => own.has(e.accountId.split('.').pop() ?? ''));
+    const legs = tx.entries.filter((e) => own.has(e.accountId));
     const outs = legs.filter((e) => isOutgoing(e.amount, e.direction));
     if (!legs.length || (outs.length > 0 && outs.length < legs.length)) continue; // none of mine, or internal
     const bucket = buckets[n - 1 - Math.floor(diff / size)];

@@ -11,6 +11,8 @@ export interface WalletView {
   status: string;
   label: string;
   isDefault: boolean;
+  /** Ledger account uuid; transaction entries reference this, not the wallet id. */
+  accountId: string;
   balance: Money;
 }
 
@@ -23,6 +25,7 @@ interface CoreLedgerWallet {
   status: string;
   label: string;
   is_default: boolean;
+  account_id: string;
   balance: string;
 }
 

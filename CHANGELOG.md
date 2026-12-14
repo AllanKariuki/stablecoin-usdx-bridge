@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-15 — Portal click-through fixes: ledger directions, KYC review, approvals, full-screen reports
+
+### Fixed
+- Every transaction showed as money out, conversion history amounts were
+  blank and the home cash-flow tiles were zero. Ledger entries carry the
+  wallet's ledger account id, but the frontend matched them against wallet
+  ids. core-ledger and the bff now return each wallet's `accountId`, and
+  entries are matched on it. Transaction lists also showed a made-up time
+  (midnight UTC of the value date); they now show when the transaction was
+  created. The home cash flow also skips USD-X issue/redeem and chain bridge
+  legs, which are swaps within the customer's own money.
+
 ## 2026-12-14 — Local port remap; Keycloak sync creates svc-pricing; home dashboard summaries
 
 ### Added

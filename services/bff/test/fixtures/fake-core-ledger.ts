@@ -311,6 +311,7 @@ export class FakeCoreLedger {
       status: 'ACTIVE',
       label: w.label,
       is_default: w.is_default,
+      account_id: `acct-${w.id}`,
       balance: w.balance,
     };
   }

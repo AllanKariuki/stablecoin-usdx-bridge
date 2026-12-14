@@ -4,11 +4,11 @@ import { cashFlow } from './cashflow';
 import type { RateMap } from './portfolio';
 
 const NOW = new Date('2026-12-14T12:00:00Z');
-const own = new Set(['w-usd', 'w-kes']);
+const own = new Set(['acct-w-usd', 'acct-w-kes']);
 const rates: RateMap = new Map([['KES', { currency: 'KES', rate: '100', status: 'OK', sources: [], at: '', change_24h_pct: null }]]);
 
 const entry = (wallet: string, direction: 'DEBIT' | 'CREDIT', amount: string, currency = 'USD') => ({
-  lineNo: 1, accountId: `2100.${currency}.${wallet}`, direction, currency, description: '',
+  lineNo: 1, accountId: `acct-${wallet}`, direction, currency, description: '',
   amount: { amount, currency, decimals: 2, display: amount },
   runningBalance: { amount: '0', currency, decimals: 2, display: '0' },
 });
@@ -45,7 +45,7 @@ describe('cashFlow', () => {
     expect(r.totalIn).toBe('7');
   });
 
-  it('skips reversed, failed, hold, release, reversal and conversion transactions', () => {
+  it('skips reversed, failed, hold, release, reversal, conversion, USD-X and bridge transactions', () => {
     const r = cashFlow([
       tx('a', '2026-12-14', [entry('w-usd', 'CREDIT', '9')], { reversed: true }),
       tx('b', '2026-12-14', [entry('w-usd', 'CREDIT', '9')], { status: 'FAILED' }),
@@ -53,6 +53,8 @@ describe('cashFlow', () => {
       tx('d', '2026-12-14', [entry('w-usd', 'CREDIT', '9')], { type: 'FUNDS_RELEASE' }),
       tx('e', '2026-12-14', [entry('w-usd', 'CREDIT', '9')], { type: 'REVERSAL' }),
       tx('f', '2026-12-14', [entry('w-usd', 'CREDIT', '9')], { type: 'FX_CONVERSION' }),
+      tx('g', '2026-12-14', [entry('w-usd', 'CREDIT', '9')], { type: 'USDX_REDEEM' }),
+      tx('h', '2026-12-14', [entry('w-usd', 'DEBIT', '9')], { type: 'CHAIN_BRIDGE_OUT' }),
     ], own, rates, 'USD', 30, NOW);
     expect(r.totalIn).toBe('0');
     expect(r.totalOut).toBe('0');

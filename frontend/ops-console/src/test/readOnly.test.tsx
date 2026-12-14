@@ -13,6 +13,7 @@ const money = (display: string, amount = '100.00') => ({ amount, currency: 'USD'
 
 const wallet: Wallet = {
   id: 'wal-1',
+  accountId: 'acct-wal-1',
   userId: 'cust-1',
   currency: 'USD',
   chain: '',

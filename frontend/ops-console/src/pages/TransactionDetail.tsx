@@ -4,7 +4,7 @@ import { Undo2 } from 'lucide-react';
 import { apiErrorMessage, ledgerApi, type TransactionEntry } from '@damp/web-shared/api';
 import { ledgerAdminApi } from '@damp/web-shared/api/ledger-admin';
 import { Can } from '@damp/web-shared/auth';
-import { formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
+import { formatDate, formatDateTime, humanize, useAsync } from '@damp/web-shared/lib';
 import {
   Button,
   Callout,
@@ -117,7 +117,7 @@ export default function TransactionDetail() {
                 items={[
                   { label: 'Status', value: <StatusBadge status={t.reversed ? 'REVERSED' : t.status} /> },
                   { label: 'Type', value: humanize(t.type) },
-                  { label: 'Value date', value: formatDateTime(t.valueDate) },
+                  { label: 'Value date', value: formatDate(t.valueDate) },
                   { label: 'Created', value: formatDateTime(t.createdAt) },
                   { label: 'External ref', value: <MonoRef value={t.externalRef} /> },
                 ]}

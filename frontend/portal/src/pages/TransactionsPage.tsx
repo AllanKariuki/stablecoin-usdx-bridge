@@ -10,7 +10,7 @@ import { useWallets } from '../hooks/useWallets';
 /** Full history, newest first, paged by the ledger's cursor (never by offset). */
 export default function TransactionsPage() {
   const wallets = useWallets();
-  const ownIds = useMemo(() => new Set(wallets.data?.map((w) => w.id) ?? []), [wallets.data]);
+  const ownIds = useMemo(() => new Set(wallets.data?.map((w) => w.accountId) ?? []), [wallets.data]);
   const [items, setItems] = useState<Transaction[]>();
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,7 +49,7 @@ export default function TransactionsPage() {
           onRowClick={(t) => setOpenTx(t.id)}
           empty={{ title: 'No transactions yet', body: 'Deposits, transfers and payments will appear here.', icon: <ReceiptText className="size-6" aria-hidden /> }}
           columns={[
-            { key: 'date', header: 'Date', render: (t) => <span className="whitespace-nowrap text-muted">{formatDateTime(t.valueDate || t.createdAt)}</span> },
+            { key: 'date', header: 'Date', render: (t) => <span className="whitespace-nowrap text-muted">{formatDateTime(t.createdAt || t.valueDate)}</span> },
             { key: 'desc', header: 'Description', render: (t) => <span className="font-medium text-ink">{t.description || humanize(t.type)}</span> },
             { key: 'type', header: 'Type', hideOnMobile: true, render: (t) => <span className="text-muted">{humanize(t.type)}</span> },
             { key: 'status', header: 'Status', hideOnMobile: true, render: (t) => <StatusBadge status={t.reversed ? 'REVERSED' : t.status} /> },

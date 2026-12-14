@@ -11,7 +11,7 @@ const PAGE_SIZE = 25;
 
 /** A conversion's two caller legs: money out (the debit) and money in (the credit). */
 function conversionLegs(tx: Transaction, ownIds: ReadonlySet<string>) {
-  const own = tx.entries.filter((e) => ownIds.has(e.accountId.split('.').pop() ?? ''));
+  const own = tx.entries.filter((e) => ownIds.has(e.accountId));
   return {
     out: own.find((e) => e.direction.toUpperCase() === 'DEBIT'),
     into: own.find((e) => e.direction.toUpperCase() === 'CREDIT'),
@@ -21,7 +21,7 @@ function conversionLegs(tx: Transaction, ownIds: ReadonlySet<string>) {
 /** Full conversion history, newest first, paged by the ledger's cursor. */
 export default function ConversionHistory() {
   const wallets = useWallets();
-  const ownIds = useMemo(() => new Set(wallets.data?.map((w) => w.id) ?? []), [wallets.data]);
+  const ownIds = useMemo(() => new Set(wallets.data?.map((w) => w.accountId) ?? []), [wallets.data]);
   const [items, setItems] = useState<Transaction[]>();
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,7 +59,7 @@ export default function ConversionHistory() {
         onRowClick={(t) => setOpenTx(t.id)}
         empty={{ title: 'No conversions yet', body: 'Swaps and USD-X moves will appear here once you make one.', icon: <ArrowLeftRight className="size-6" aria-hidden /> }}
         columns={[
-          { key: 'date', header: 'Date', render: (t) => <span className="whitespace-nowrap text-muted">{formatDateTime(t.valueDate || t.createdAt)}</span> },
+          { key: 'date', header: 'Date', render: (t) => <span className="whitespace-nowrap text-muted">{formatDateTime(t.createdAt || t.valueDate)}</span> },
           {
             key: 'pair',
             header: 'Conversion',

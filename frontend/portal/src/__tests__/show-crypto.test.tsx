@@ -30,6 +30,7 @@ const currencies: Currency[] = [
 
 const wallet = (currency: string): Wallet => ({
   id: `w-${currency}`,
+  accountId: `acct-w-${currency}`,
   userId: 'u1',
   currency,
   chain: '',

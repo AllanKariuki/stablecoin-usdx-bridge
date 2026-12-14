@@ -30,6 +30,7 @@ const disable = (list: string) => {
 
 const btcWallet: Wallet = {
   id: 'w-btc',
+  accountId: 'acct-w-btc',
   userId: 'u1',
   currency: 'BTC',
   chain: '',

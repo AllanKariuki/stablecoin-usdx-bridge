@@ -44,6 +44,7 @@ const wallet = (patch: Partial<Wallet>): Wallet => ({
   status: 'ACTIVE',
   label: '',
   isDefault: true,
+  accountId: `acct-${patch.id ?? 'w-1'}`,
   balance: { amount: '0.10', currency: 'USD', decimals: 2, display: '$0.10' },
   ...patch,
 });
@@ -192,7 +193,7 @@ describe('HomePage', () => {
   it('renders KPI tiles and the cash-flow card from mocked transactions', async () => {
     const today = new Date().toISOString().slice(0, 10);
     const leg = (wallet: string, direction: string, amount: string) => ({
-      lineNo: 1, accountId: `2100.USD.${wallet}`, direction, currency: 'USD', description: '',
+      lineNo: 1, accountId: `acct-${wallet}`, direction, currency: 'USD', description: '',
       amount: { amount, currency: 'USD', decimals: 2, display: `$${amount}` },
       runningBalance: { amount: '0', currency: 'USD', decimals: 2, display: '$0' },
     });

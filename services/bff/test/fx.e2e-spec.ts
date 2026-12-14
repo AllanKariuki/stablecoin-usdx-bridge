@@ -136,6 +136,7 @@ describe('bff portal money api (e2e)', () => {
 
       expect(res.body).toMatchObject({ userId: 'w-btc', currency: 'BTC', chain: 'BITCOIN', label: 'Stack' });
       expect(res.body.isDefault).toBe(false);
+      expect(res.body.accountId).toBe(`acct-${res.body.id}`);
 
       // Idempotent: the same (user, currency) returns the same wallet.
       const again = await request(app.getHttpServer()).post('/wallets').set(as('w-btc')).send({ currency: 'BTC' }).expect(201);

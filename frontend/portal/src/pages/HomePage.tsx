@@ -96,7 +96,7 @@ export default function HomePage() {
   const [openTx, setOpenTx] = useState<string | null>(null);
   const hidden = useBalancesHidden();
 
-  const ownIds = useMemo(() => new Set(dash.data?.wallets.map((w) => w.id) ?? []), [dash.data]);
+  const ownIds = useMemo(() => new Set(dash.data?.wallets.map((w) => w.accountId) ?? []), [dash.data]);
   const rateMap = useMemo(() => boardRates(rates.data), [rates.data]);
   const valueRates = useMemo(() => (base === 'USD' ? rateMap : boardRates(valueBoard.data)), [base, rateMap, valueBoard.data]);
   const total = useMemo(() => portfolioTotal(dash.data?.wallets ?? [], valueRates, base), [dash.data, valueRates, base]);
@@ -203,7 +203,7 @@ export default function HomePage() {
           ) : dash.error ? null : dash.data?.recentTransactions.length ? (
             <ul className="m-0 flex list-none flex-col p-0">
               {dash.data.recentTransactions.slice(0, 6).map((tx) => (
-                <TransactionRow key={tx.id} tx={tx} ownWalletIds={ownIds} onOpen={setOpenTx} />
+                <TransactionRow key={tx.id} tx={tx} ownAccountIds={ownIds} onOpen={setOpenTx} />
               ))}
             </ul>
           ) : (
