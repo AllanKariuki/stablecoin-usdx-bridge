@@ -1393,6 +1393,7 @@ func (h *Handlers) renderWallet(c *fiber.Ctx, w *ledger.Wallet) fiber.Map {
 		"status":     w.Status,
 		"label":      w.Label,
 		"is_default": w.IsDefault,
+		"account_id": w.AccountID,
 	}
 	bal, err := h.repo.Balance(c.Context(), w.AccountID)
 	if err != nil {

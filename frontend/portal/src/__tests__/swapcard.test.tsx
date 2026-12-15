@@ -21,6 +21,7 @@ vi.mock('@damp/web-shared/api', async (importOriginal) => {
 
 const wallet = (patch: Partial<Wallet>): Wallet => ({
   id: 'w-1',
+  accountId: `acct-${patch.id ?? 'w-1'}`,
   userId: 'u1',
   currency: 'USD',
   chain: '',

@@ -149,6 +149,7 @@ function toWalletView(w: CoreLedgerWallet): WalletView {
     status: w.status,
     label: w.label,
     isDefault: w.is_default,
+    accountId: w.account_id,
     balance: toMoney(w.balance, w.currency),
   };
 }

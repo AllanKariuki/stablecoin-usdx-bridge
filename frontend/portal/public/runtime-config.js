@@ -1,5 +1,5 @@
 window.RUNTIME_CONFIG = {
-    VITE_API_BASE_URL: 'http://localhost:18082/api',
+    VITE_API_BASE_URL: 'http://localhost:18092/api',
     VITE_KEYCLOAK_CLIENT_ID: 'damp-portal',
     VITE_KEYCLOAK_AUTHORITY: 'http://localhost:8080/realms/damp',
     VITE_REDIRECT_URI: 'http://localhost:5173/auth/callback',

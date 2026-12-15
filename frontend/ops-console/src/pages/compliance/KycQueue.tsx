@@ -9,7 +9,7 @@ import { PAGE_SIZES, useSearch } from '../../list';
 export default function KycQueue() {
   const navigate = useNavigate();
   const queue = useAsync(() => kycApi.queue(), []);
-  const search = useSearch(queue.data, (c) => [c.partyId, c.requestedTier, c.status]);
+  const search = useSearch(queue.data, (c) => [c.applicantName, c.applicantEmail, c.partyId, c.requestedTier, c.status]);
   const rows = queue.data ?? [];
   const dayAgo = Date.now() - 24 * 3600 * 1000;
   return (
@@ -28,7 +28,7 @@ export default function KycQueue() {
         ]}
       />
       <Card className="reveal">
-        <ListToolbar search={{ value: search.query, onChange: search.setQuery, placeholder: 'Search party or tier' }} />
+        <ListToolbar search={{ value: search.query, onChange: search.setQuery, placeholder: 'Search name, email, party or tier' }} />
         <DataTable
           caption="KYC review queue"
           rows={search.filtered}
@@ -42,7 +42,14 @@ export default function KycQueue() {
           onRowClick={(c) => navigate(`/kyc/${encodeURIComponent(c.id)}`)}
           empty={{ icon: <UserCheck className="size-6" aria-hidden />, title: 'Queue is clear', body: 'No KYC submissions are waiting for review.' }}
           columns={[
-            { key: 'party', header: 'Party', render: (c) => <span className="font-mono text-[12.5px] text-navy">{c.partyId}</span> },
+            { key: 'party', header: 'Party', render: (c) => (
+                <span className="flex flex-col">
+                  <span className="font-semibold text-ink">{c.applicantName || c.partyId}</span>
+                  {c.applicantEmail && <span className="text-[12.5px] text-muted">{c.applicantEmail}</span>}
+                  {c.applicantName && <span className="font-mono text-[11px] text-subtle">{c.partyId}</span>}
+                </span>
+              ),
+            },
             { key: 'tier', header: 'Requested tier', render: (c) => <span className="font-semibold">{c.requestedTier}</span> },
             {
               key: 'risk',

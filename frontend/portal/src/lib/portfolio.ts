@@ -16,18 +16,23 @@ export type RateMap = Map<string, SymbolStatus | undefined>;
 export const boardRates = (board: { entries: SymbolStatus[] } | undefined): RateMap =>
   new Map((board?.entries ?? []).map((e) => [e.currency, e]));
 
+/** `amount` of `currency` in `base`, or null when the rate is unavailable. USD-X is valued as USD. */
+export function toBase(amount: string, currency: string, rates: RateMap, base = 'USD'): string | null {
+  const ccy = isUsdPeg(currency) ? 'USD' : currency;
+  if (ccy === base) return amount;
+  const entry = rates.get(ccy);
+  if (!entry?.rate) return null;
+  // The board quotes units of `currency` per one `base` (KES 129.5 on a USD board), so divide.
+  return divDecimal(amount, entry.rate, 8);
+}
+
 /**
  * A wallet's balance in `base` (the currency `rates` is a board of), or null
  * when the rate is unavailable. USD-X is valued as USD; a wallet already in
  * `base` is not on its own board, so it needs no rate.
  */
 export function walletUsdValue(wallet: Wallet, rates: RateMap, base = 'USD'): string | null {
-  const currency = isUsdPeg(wallet.currency) ? 'USD' : wallet.currency;
-  if (currency === base) return wallet.balance.amount;
-  const entry = rates.get(currency);
-  if (!entry?.rate) return null;
-  // The board quotes units of `currency` per one `base` (KES 129.5 on a USD board), so divide.
-  return divDecimal(wallet.balance.amount, entry.rate, 8);
+  return toBase(wallet.balance.amount, wallet.currency, rates, base);
 }
 
 export interface PortfolioTotal {

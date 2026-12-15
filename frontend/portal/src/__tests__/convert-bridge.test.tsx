@@ -32,6 +32,7 @@ const wallet = (patch: Partial<Wallet>): Wallet => ({
   status: 'ACTIVE',
   label: '',
   isDefault: true,
+  accountId: `acct-${patch.id ?? 'w-1'}`,
   balance: money('1000.00', 'USD', 2, '$1,000.00'),
   ...patch,
 });
@@ -85,15 +86,15 @@ const tx1 = conversion({
   id: 'tx-1',
   fx: { rate: '129.500000', spreadBps: 100 },
   entries: [
-    entry(1, '2100.USD.w-usd', 'DEBIT', 'USD', money('100.00', 'USD', 2, '$100.00')),
-    entry(2, '2100.BTC.w-btc', 'CREDIT', 'BTC', money('0.00166', 'BTC', 8, '0.00166')),
+    entry(1, 'acct-w-usd', 'DEBIT', 'USD', money('100.00', 'USD', 2, '$100.00')),
+    entry(2, 'acct-w-btc', 'CREDIT', 'BTC', money('0.00166', 'BTC', 8, '0.00166')),
   ],
 });
 const tx2 = conversion({
   id: 'tx-2',
   entries: [
-    entry(1, '2100.USD.w-usd', 'DEBIT', 'USD', money('50.00', 'USD', 2, '$50.00')),
-    entry(2, '2100.BTC.w-btc', 'CREDIT', 'BTC', money('0.00083', 'BTC', 8, '0.00083')),
+    entry(1, 'acct-w-usd', 'DEBIT', 'USD', money('50.00', 'USD', 2, '$50.00')),
+    entry(2, 'acct-w-btc', 'CREDIT', 'BTC', money('0.00083', 'BTC', 8, '0.00083')),
   ],
 });
 

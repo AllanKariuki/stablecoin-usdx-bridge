@@ -13,6 +13,12 @@ export interface PlatformLoggingOptions {
   level?: string;
 }
 
+/** pino-http logs full request headers; keep credentials out of every line. */
+export const LOG_REDACT = {
+  paths: ['req.headers.authorization', 'req.headers.cookie', 'req.headers["x-workflow-signature"]', 'res.headers["set-cookie"]'],
+  censor: '[REDACTED]',
+};
+
 /**
  * PlatformLoggingModule wires nestjs-pino as the direct Node equivalent of
  * shared/go/platform/logging.go's NewLogger: pino's default transport is
@@ -51,6 +57,7 @@ export class PlatformLoggingModule {
           pinoHttp: {
             level: options.level ?? 'info',
             base: { service: options.service },
+            redact: LOG_REDACT,
             genReqId: (req: Request) => (req.headers[REQUEST_ID_HEADER] as string | undefined) || randomUUID(),
             customProps: (req: Request) => ({
               request_id: req.id,

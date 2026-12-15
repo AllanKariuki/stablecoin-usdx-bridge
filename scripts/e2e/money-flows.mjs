@@ -3,7 +3,7 @@
  * money-flows.mjs — live end-to-end money-flow harness.
  *
  * Drives the running local stack through the public gateway
- * (http://localhost:18082/api) exactly as a real client would, then asserts
+ * (http://localhost:18092/api) exactly as a real client would, then asserts
  * the ledger and the chains stayed consistent.
  *
  * Zero dependencies; Node >= 20. See scripts/e2e/README.md.
@@ -59,7 +59,7 @@ Steps: wallets, kyc, deposit, p2p, invoice, withdrawal, issuance, bridge,
 // Config (never printed: passwords, RPC URLs carry credentials)
 // ---------------------------------------------------------------------------
 
-const GATEWAY = process.env.E2E_GATEWAY || 'http://localhost:18082/api';
+const GATEWAY = process.env.E2E_GATEWAY || 'http://localhost:18092/api';
 const KEYCLOAK_TOKEN_URL = 'http://localhost:8080/realms/damp/protocol/openid-connect/token';
 const KC_CLIENT_ID = 'damp-portal';
 

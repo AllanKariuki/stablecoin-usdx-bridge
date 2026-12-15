@@ -102,6 +102,9 @@ export default function KycCase() {
               <KeyValueList
                 items={[
                   { label: 'Status', value: <StatusBadge status={c.status} /> },
+                  ...(c.applicantName ? [{ label: 'Applicant', value: c.applicantName }] : []),
+                  ...(c.applicantEmail ? [{ label: 'Email', value: c.applicantEmail }] : []),
+                  ...(c.applicantCountry ? [{ label: 'Country', value: c.applicantCountry }] : []),
                   { label: 'Party', value: <MonoRef value={c.partyId} /> },
                   { label: 'Risk score', value: c.riskScore ?? '—' },
                   { label: 'Submitted', value: formatDateTime(c.submittedAt) },

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ServiceTokenClient } from '@damp/nest-platform';
 import { DbExposureGuard } from './db-exposure.guard';
 import { EXPOSURE_GUARD } from './exposure-guard';
 import { RmsExposureGuard } from './rms-exposure.guard';
@@ -12,6 +13,7 @@ import { RmsExposureGuard } from './rms-exposure.guard';
 @Module({
   providers: [
     DbExposureGuard,
+    ServiceTokenClient,
     { provide: EXPOSURE_GUARD, useClass: RmsExposureGuard },
   ],
   exports: [EXPOSURE_GUARD],

@@ -1,6 +1,6 @@
 # Traefik dynamic configuration: the gateway the frontend's runtime-config.js
-# points VITE_API_BASE_URL at (http://localhost:18082/api; Traefik listens on
-# :8082 inside its container and compose publishes that as 18082 on the host).
+# points VITE_API_BASE_URL at (http://localhost:18092/api; Traefik listens on
+# :8082 inside its container and compose publishes that as 18092 on the host).
 #
 # Local dev topology: Traefik runs in Docker, but core-ledger, auth-proxy,
 # and bff still run on the host (`make run`, `cd services/auth-proxy && go

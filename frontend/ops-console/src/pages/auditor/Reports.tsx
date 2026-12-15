@@ -1,11 +1,17 @@
-import { useState } from 'react';
-import { Download, FileBarChart, Play } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FileBarChart, Play } from 'lucide-react';
 import { apiErrorMessage } from '@damp/web-shared/api';
-import { reportsApi, type ReportRunSummary } from '@damp/web-shared/api/reports';
+import { reportsApi, type ReportDefinition } from '@damp/web-shared/api/reports';
 import { Can } from '@damp/web-shared/auth';
 import { formatDateTime, humanize, timeAgo, useAsync } from '@damp/web-shared/lib';
-import { Button, Callout, Card, CardHeader, DataTable, Drawer, ErrorState, KeyValueList, MonoRef, PageHeader, Pagination, Skeleton, StatusBadge } from '@damp/web-shared/ui';
+import { Button, Callout, Card, CardHeader, DataTable, ErrorState, Field, Input, Modal, PageHeader, Select, Skeleton, StatusBadge } from '@damp/web-shared/ui';
 import { PAGE_SIZES } from '../../list';
+
+// Kinds that take inputs; the rest run directly.
+const NEEDS_INPUTS = new Set(['WALLET_STATEMENT', 'TRIAL_BALANCE', 'TRANSACTION_REGISTER']);
+// No currency-list API exists yet; these are the ledger's currencies.
+const CURRENCIES = ['USD', 'KES', 'USDX'];
 
 /**
  * Report definitions and their runs. Running a report reads data and records
@@ -17,19 +23,40 @@ export default function Reports() {
   const runs = useAsync(() => reportsApi.runs(50), []);
   const [starting, setStarting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<ReportRunSummary | null>(null);
+  const navigate = useNavigate();
+  const [form, setForm] = useState<ReportDefinition | null>(null);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | undefined>();
 
-  const start = async (definitionId: string) => {
+  const start = async (definitionId: string, params: Record<string, string> = {}) => {
     setStarting(definitionId);
     setError(null);
     try {
-      await reportsApi.start(definitionId);
-      runs.reload();
+      const run = await reportsApi.start(definitionId, params);
+      navigate(`/reports/runs/${encodeURIComponent(run.id)}`);
     } catch (err) {
+      setForm(null);
       setError(apiErrorMessage(err));
     } finally {
       setStarting(null);
     }
+  };
+
+  const open = (d: ReportDefinition) => {
+    if (!NEEDS_INPUTS.has(d.kind)) return start(d.id);
+    setValues({});
+    setFormError(undefined);
+    setForm(d);
+  };
+
+  const submitForm = (e: FormEvent) => {
+    e.preventDefault();
+    if (!form) return;
+    if (form.kind === 'WALLET_STATEMENT' && !values.walletId?.trim()) return setFormError('Enter a wallet id.');
+    if (values.from && values.to && values.to < values.from) return setFormError('To must be on or after From.');
+    setFormError(undefined);
+    const params = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
+    return start(form.id, params);
   };
 
   return (
@@ -54,7 +81,7 @@ export default function Reports() {
                     <p className="mt-1 text-[13px] leading-relaxed text-muted">{d.description}</p>
                   </div>
                   <Can anyOf={['reports:read']}>
-                    <Button size="sm" variant="secondary" className="mt-auto self-start" loading={starting === d.id} icon={<Play className="size-3.5" aria-hidden />} onClick={() => start(d.id)}>
+                    <Button size="sm" variant="secondary" className="mt-auto self-start" loading={starting === d.id} icon={<Play className="size-3.5" aria-hidden />} onClick={() => open(d)}>
                       Run report
                     </Button>
                   </Can>
@@ -72,7 +99,7 @@ export default function Reports() {
           error={runs.error ? apiErrorMessage(runs.error) : undefined}
           onRetry={runs.reload}
           rowKey={(r) => r.id}
-          onRowClick={setSelected}
+          onRowClick={(r) => navigate(`/reports/runs/${encodeURIComponent(r.id)}`)}
           empty={{ icon: <FileBarChart className="size-6" aria-hidden />, title: 'No runs yet', body: 'Run a report above to create one.' }}
           columns={[
             { key: 'kind', header: 'Report', render: (r) => <span className="font-semibold">{humanize(r.kind)}</span> },
@@ -83,99 +110,44 @@ export default function Reports() {
           ]}
         />
       </Card>
-      {selected && <RunDrawer runId={selected.id} onClose={() => setSelected(null)} />}
-    </>
-  );
-}
-
-function RunDrawer({ runId, onClose }: { runId: string; onClose: () => void }) {
-  const run = useAsync(() => reportsApi.run(runId), [runId]);
-  const [downloading, setDownloading] = useState(false);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
-  const r = run.data;
-  const columns = r?.result?.columns ?? [];
-  const all = r?.result?.rows ?? [];
-  const [page, setPage] = useState(1);
-  const PREVIEW = 20;
-  const rows = all.slice((page - 1) * PREVIEW, page * PREVIEW);
-
-  return (
-    <Drawer
-      open
-      onClose={onClose}
-      title={r ? humanize(r.kind) : 'Report run'}
-      footer={
-        r?.status === 'COMPLETE' && (
-          <Button
-            icon={<Download className="size-4" aria-hidden />}
-            loading={downloading}
-            onClick={async () => {
-              setDownloading(true);
-              setDownloadError(null);
-              try {
-                await reportsApi.downloadCsv(r.id);
-              } catch (err) {
-                setDownloadError(apiErrorMessage(err));
-              } finally {
-                setDownloading(false);
-              }
-            }}
-          >
-            Download CSV
-          </Button>
-        )
-      }
-    >
-      {run.error ? (
-        <ErrorState message={apiErrorMessage(run.error)} onRetry={run.reload} />
-      ) : !r ? (
-        <Skeleton className="h-64 w-full" />
-      ) : (
-        <div className="flex flex-col gap-5">
-          {downloadError && <Callout tone="danger">{downloadError}</Callout>}
-          {r.error && <Callout tone="danger" title="This run failed">{r.error}</Callout>}
-          <KeyValueList
-            items={[
-              { label: 'Run', value: <MonoRef value={r.id} /> },
-              { label: 'Status', value: <StatusBadge status={r.status} /> },
-              { label: 'Started', value: formatDateTime(r.startedAt) },
-              { label: 'Finished', value: formatDateTime(r.finishedAt) },
-              { label: 'Rows', value: r.rowCount },
-              { label: 'Result hash', value: <MonoRef value={r.resultHash} /> },
-            ]}
-          />
-          {columns.length > 0 && (
-            <div>
-              <p className="eyebrow mb-2 text-[11px]">Preview{r.rowCount > all.length ? ` · ${all.length} of ${r.rowCount} rows returned` : ''}</p>
-              <div className="overflow-x-auto rounded-[12px] border border-line">
-                <table className="w-full border-collapse text-[12.5px]">
-                  <thead className="bg-canvas">
-                    <tr>
-                      {columns.map((c) => (
-                        <th key={c} scope="col" className="px-3 py-2 text-left font-bold whitespace-nowrap text-muted">
-                          {c}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row, i) => (
-                      <tr key={(page - 1) * PREVIEW + i} className="border-t border-line">
-                        {columns.map((c) => (
-                          <td key={c} className="px-3 py-1.5 font-mono whitespace-nowrap text-ink">
-                            {String(row[c] ?? '')}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+      <Modal
+        open={!!form}
+        onClose={() => setForm(null)}
+        title={form ? `Run ${form.name}` : ''}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setForm(null)}>Cancel</Button>
+            <Button form="run-inputs" type="submit" loading={starting === form?.id}>Run report</Button>
+          </>
+        }
+      >
+        {form && (
+          <form id="run-inputs" onSubmit={submitForm} className="flex flex-col gap-4">
+            {form.kind === 'WALLET_STATEMENT' && (
+              <Field label="Wallet id" error={formError} hint="The wallet to produce a statement for.">
+                <Input value={values.walletId ?? ''} onChange={(e) => setValues({ ...values, walletId: e.target.value })} autoFocus />
+              </Field>
+            )}
+            {form.kind === 'TRIAL_BALANCE' && (
+              <Field label="Currency">
+                <Select value={values.currency ?? 'USD'} onChange={(e) => setValues({ ...values, currency: e.target.value })}>
+                  {CURRENCIES.map((c) => <option key={c}>{c}</option>)}
+                </Select>
+              </Field>
+            )}
+            {(form.kind === 'WALLET_STATEMENT' || form.kind === 'TRANSACTION_REGISTER') && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="From" optional>
+                  <Input type="date" value={values.from ?? ''} onChange={(e) => setValues({ ...values, from: e.target.value })} />
+                </Field>
+                <Field label="To" optional error={form.kind === 'TRANSACTION_REGISTER' ? formError : undefined}>
+                  <Input type="date" min={values.from || undefined} value={values.to ?? ''} onChange={(e) => setValues({ ...values, to: e.target.value })} />
+                </Field>
               </div>
-              {all.length > PREVIEW && <Pagination page={page} pageSize={PREVIEW} total={all.length} onPageChange={setPage} className="mt-3 pt-3" />}
-            </div>
-          )}
-        </div>
-      )}
-    </Drawer>
+            )}
+          </form>
+        )}
+      </Modal>
+    </>
   );
 }

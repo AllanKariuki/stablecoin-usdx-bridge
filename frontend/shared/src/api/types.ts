@@ -9,6 +9,8 @@ export interface Wallet {
   address: string;
   status: string;
   label: string;
+  /** Ledger account uuid; transaction entries' accountId matches this, not `id`. */
+  accountId: string;
   /** The default wallet for its currency (meaningful where more than one
    * can exist — the USD-X chains). Optional: bff always renders it, but
    * older fixtures don't. */
@@ -76,11 +78,11 @@ export interface TransactionPage {
 
 /**
  * A transaction's entries carry no "this is your leg" flag: pick the one
- * booked against one of the viewer's wallets (accounts are
- * `2100.<CCY>.<walletID>`), falling back to the first entry.
+ * booked against one of the viewer's wallet accounts (Wallet.accountId),
+ * falling back to the first entry.
  */
-export function primaryEntryFor(tx: Transaction, ownWalletIds: ReadonlySet<string>): TransactionEntry | undefined {
-  return tx.entries.find((e) => ownWalletIds.has(e.accountId.split('.').pop() ?? '')) ?? tx.entries[0];
+export function primaryEntryFor(tx: Transaction, ownAccountIds: ReadonlySet<string>): TransactionEntry | undefined {
+  return tx.entries.find((e) => ownAccountIds.has(e.accountId)) ?? tx.entries[0];
 }
 
 /** services/bff/src/issuance/issuance.types.ts. */

@@ -3,6 +3,78 @@
 All notable changes to this project are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 2026-12-15 — Portal click-through fixes: ledger directions, KYC review, approvals, full-screen reports
+
+### Added
+- Demo user `compliance2@damp.local`: `kyc.approve` needs a second compliance
+  officer, so a flagged KYC case could not be completed locally.
+
+### Changed
+- KYC review shows the applicant's name, email and country, not only a party
+  id. kyc stores what the applicant submitted (migration `003`); older cases
+  fall back to the party id.
+- Report runs open on their own page (`/reports/runs/:id`) with every row,
+  paging, a browser full-screen view and Download CSV. Reports that need
+  inputs ask for them first: the wallet statement (which always failed with
+  "walletId is required"), the trial balance currency, and the transaction
+  register period. The transaction register follows the ledger cursor instead
+  of stopping at 200 rows (cap 10,000, flagged when hit). The audit extract
+  takes up to 500 and flags a full page, since audit-trail has no cursor.
+  CSV downloads no longer revoke the file before Firefox/Safari save it.
+
+### Fixed
+- Every transaction showed as money out, conversion history amounts were
+  blank and the home cash-flow tiles were zero. Ledger entries carry the
+  wallet's ledger account id, but the frontend matched them against wallet
+  ids. core-ledger and the bff now return each wallet's `accountId`, and
+  entries are matched on it. Transaction lists also showed a made-up time
+  (midnight UTC of the value date); they now show when the transaction was
+  created. The home cash flow also skips USD-X issue/redeem and chain bridge
+  legs, which are swaps within the customer's own money.
+- Ops Approvals offered Approve/Reject to the person who proposed the
+  request and to roles the policy doesn't allow (the server refused with
+  403). It compared the Keycloak `sub` with a party id. workflow now returns
+  a `viewer` verdict (can decide, and why not) computed by the same rules
+  `decide()` enforces, and the buttons follow it.
+
+### Security
+- Every Nest service's request log carried the caller's full bearer token,
+  cookies and workflow callback signatures. pino now redacts them.
+
+## 2026-12-14 — Local port remap; Keycloak sync creates svc-pricing; home dashboard summaries
+
+### Added
+- Portal home opens with summaries. Four tiles show money in, money out and
+  net for the last 30 days, plus upcoming payments. A cash-flow bar chart
+  (7d/30d/90d, with a table view) sits beside a "Where your money is" donut,
+  and an "Upcoming & to-do" card lists scheduled payments and open
+  invoices/requests. The markets chart moves to a full-width row (crypto only).
+  The "Pay with anything" banner is gone (it left a half-width column empty
+  when crypto was hidden); its navy gradient now backs the four tiles, each
+  with its own icon. Figures are aggregated in the browser over the
+  latest 1,000 transactions at most. Internal moves (own-wallet transfers,
+  conversions, holds, releases, reversals) count as neither in nor out.
+
+### Changed
+- Local gateway (Traefik) moved from host port 18082 to 18092. Mailpit SMTP moved
+  from host 1025 to 51025. Both clashed with other local projects' containers.
+  The frontends' default `VITE_API_BASE_URL`, the e2e harness, `stack.sh` and
+  notifications' `SMTP_PORT` follow.
+
+### Fixed
+- `scripts/keycloak-sync.sh` never created the `svc-pricing` client, so its
+  scope grant hit an empty client id and the sync aborted. Every grant after it
+  was skipped, including the bff user-proxy grants. It now creates the client,
+  the `core-ledger:ledger.pricing` role and grant, and svc-pricing's
+  core-ledger/rms/audit-trail audience mappers, matching the realm template.
+- The sync also lacked the whole `pricing` resource client (its four roles,
+  the svc-bff/svc-payments audiences and grants), `ledger.treasury` for svc-rms,
+  `rms.exposure.check` and `audit-trail.ingest` for svc-pricing. pricing 401'd
+  every bff call until these were added.
+- pricing crashed on boot because `ExposureModule` did not provide the
+  `ServiceTokenClient` that `RmsExposureGuard` injects. With pricing down, the
+  portal home's `/rates` call failed ("This didn't load").
+
 ## 2026-12-09 — Launch profile v2: crypto on, USDT, opt-in crypto (#83)
 
 ### Changed
@@ -355,6 +427,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - Portfolio values divided the balance by the board rate the wrong way round
   (they multiplied). Non-USD wallets were mis-valued on the dashboard and the
   wallets page. The dashboard now values everything in the user's display currency.
+
+## 2026-12-02 — Switched from npm to pnpm
+
+### Changed
+- Switched `chains/solana` from npm to pnpm. It has its own `pnpm-lock.yaml` and a `pnpm-workspace.yaml` that keeps it out of the root workspace. The frontend Dockerfiles install `serve` with pnpm, and the docs use pnpm.
 
 ## 2026-11-27 — Ops Console refresh: Tamasha-style surfaces and paginated tables
 

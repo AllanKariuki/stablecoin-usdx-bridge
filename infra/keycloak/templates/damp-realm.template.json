@@ -1839,6 +1839,24 @@
       ]
     },
     {
+      "username": "compliance2@damp.local",
+      "email": "compliance2@damp.local",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Second",
+      "lastName": "Reviewer",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "damp-dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "compliance"
+      ]
+    },
+    {
       "username": "auditor@damp.local",
       "email": "auditor@damp.local",
       "enabled": true,

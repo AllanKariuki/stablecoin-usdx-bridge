@@ -50,8 +50,11 @@ export const reportsApi = {
     const a = document.createElement('a');
     a.href = url;
     a.download = name;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    // Revoking synchronously cancels the download in Firefox/Safari.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     return { hash: String(res.headers['x-report-result-hash'] ?? '') };
   },
 };

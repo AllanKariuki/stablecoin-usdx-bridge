@@ -15,6 +15,7 @@ vi.mock('@damp/web-shared/api', async (importOriginal) => {
 
 const usd: Wallet = {
   id: 'w-usd',
+  accountId: 'acct-w-usd',
   userId: 'u1',
   currency: 'USD',
   chain: '',
